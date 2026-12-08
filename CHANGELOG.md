@@ -1,3 +1,9 @@
+## [0.16.1](https://github.com/dockfries/infernus/compare/v0.16.0...v0.16.1) (2026-12-08)
+
+### Bug Fixes
+
+- **core:** native alias and type ([9d46fae](https://github.com/dockfries/infernus/commit/9d46faeca4d6d5c1f33130ec8d844df19801ea66))
+
 ## [0.16.0](https://github.com/dockfries/infernus/compare/v0.15.2...v0.16.0) (2026-11-23)
 
 ### ⚠ BREAKING CHANGES
