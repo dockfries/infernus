@@ -23,7 +23,7 @@ export const Get3DTextLabelPos = (id: number): IObjectPos & ICommonRetVal => {
 };
 
 export const Set3DTextLabelDrawDistance = (id: number, dist: number): boolean => {
-  return !!samp.callNative("Set3DTextLabelDrawDistance", "ii", id, dist);
+  return !!samp.callNative("Set3DTextLabelDrawDistance", "if", id, dist);
 };
 
 export const Get3DTextLabelDrawDistance = (id: number): number => {
@@ -49,7 +49,7 @@ export const Get3DTextLabelVirtualWorld = (id: number): number => {
 export const Get3DTextLabelAttachedData = (id: number): IAttachedData & ICommonRetVal => {
   const [attachedPlayerId = 0, attachedVehicleId = 0, ret]: number[] = samp.callNative(
     "Get3DTextLabelAttachedData",
-    "i",
+    "iII",
     id,
   );
   return { attachedPlayerId, attachedVehicleId, ret: !!ret };

@@ -232,15 +232,7 @@ export class ObjectMp {
   /**
    * @throws {ObjectMpException} When `speed` is less than 0, or greater than 120 seconds worth of movement (likely unintentional).
    */
-  move(
-    x: number,
-    y: number,
-    z: number,
-    speed: number,
-    rx: number,
-    ry: number,
-    rz: number,
-  ): boolean {
+  move(x: number, y: number, z: number, speed: number, rx: number, ry: number, rz: number): number {
     if (this.id === InvalidEnum.OBJECT_ID)
       throw new ObjectMpException("Cannot start moving before create");
     if (speed < 0) {

@@ -230,7 +230,7 @@ export const GetPlayerObjectModel = (playerId: number, objectId: number): number
 };
 
 export const SetPlayerObjectNoCameraCollision = (playerId: number, objectId: number): boolean => {
-  return !!samp.callNative("SetPlayerObjectNoCameraCollision", "ii", playerId, objectId);
+  return !!samp.callNative("SetPlayerObjectNoCameraCol", "ii", playerId, objectId);
 };
 
 export const IsValidPlayerObject = (playerId: number, objectId: number): boolean => {
@@ -251,8 +251,8 @@ export const MovePlayerObject = (
   rotX: number,
   rotY: number,
   rotZ: number,
-): boolean => {
-  return !!samp.callNative(
+): number => {
+  return samp.callNative(
     "MovePlayerObject",
     "iifffffff",
     playerId,

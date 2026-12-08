@@ -267,8 +267,8 @@ export const MoveObject = (
   rotX: number,
   rotY: number,
   rotZ: number,
-): boolean => {
-  return !!samp.callNative("MoveObject", "ifffffff", objectId, x, y, z, speed, rotX, rotY, rotZ);
+): number => {
+  return samp.callNative("MoveObject", "ifffffff", objectId, x, y, z, speed, rotX, rotY, rotZ);
 };
 
 export const StopObject = (objectId: number): boolean => {

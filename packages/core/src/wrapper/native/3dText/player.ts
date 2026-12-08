@@ -27,11 +27,11 @@ export const SetPlayer3DTextLabelDrawDistance = (
   id: number,
   dist: number,
 ): boolean => {
-  return !!samp.callNative("SetPlayer3DTextLabelDrawDistance", "iii", playerId, id, dist);
+  return !!samp.callNative("SetPlayer3DTextLabelDrawDist", "iif", playerId, id, dist);
 };
 
 export const GetPlayer3DTextLabelDrawDistance = (playerId: number, id: number): number => {
-  return samp.callNativeFloat("GetPlayer3DTextLabelDrawDistance", "ii", playerId, id);
+  return samp.callNativeFloat("GetPlayer3DTextLabelDrawDist", "ii", playerId, id);
 };
 
 export const GetPlayer3DTextLabelLOS = (playerId: number, id: number): boolean => {
@@ -43,24 +43,24 @@ export const SetPlayer3DTextLabelLOS = (playerId: number, id: number, status: bo
 };
 
 export const GetPlayer3DTextLabelVirtualWorld = (playerId: number, id: number): number => {
-  return samp.callNative("GetPlayer3DTextLabelVirtualWorld", "ii", playerId, id);
+  return samp.callNative("GetPlayer3DTextLabelVirtualW", "ii", playerId, id);
 };
 
-export const SetPlayer3DTextLabelVirtualWorld = (
-  playerId: number,
-  id: number,
-  worldId: number,
-): boolean => {
-  return !!samp.callNative("SetPlayer3DTextLabelVirtualWorld", "iii", playerId, id, worldId);
-};
+// export const SetPlayer3DTextLabelVirtualWorld = (
+//   playerId: number,
+//   id: number,
+//   worldId: number,
+// ): boolean => {
+//   return !!samp.callNative("SetPlayer3DTextLabelVirtualWorld", "iii", playerId, id, worldId);
+// };
 
 export const GetPlayer3DTextLabelAttachedData = (
   playerId: number,
   id: number,
 ): IAttachedData & ICommonRetVal => {
   const [attachedPlayerId = 0, attachedVehicleId = 0, ret]: number[] = samp.callNative(
-    "GetPlayer3DTextLabelAttachedData",
-    "ii",
+    "GetPlayer3DTextLabelAttached",
+    "iiII",
     playerId,
     id,
   );

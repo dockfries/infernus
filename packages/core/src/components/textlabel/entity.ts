@@ -315,7 +315,7 @@ export class TextLabel {
     if (this.isGlobal()) {
       return TextLabel.__inject__.setVirtualWorld(this.id, world);
     }
-    return TextLabel.__inject__.setPlayerVirtualWorld(this.getPlayerId(), this.id, world);
+    throw new TextLabelException("Not implemented");
   }
 
   getAttachedData() {
@@ -381,7 +381,7 @@ export class TextLabel {
     getPlayerLOS: tp.GetPlayer3DTextLabelLOS,
     setPlayerLOS: tp.SetPlayer3DTextLabelLOS,
     getPlayerVirtualWorld: tp.GetPlayer3DTextLabelVirtualWorld,
-    setPlayerVirtualWorld: tp.SetPlayer3DTextLabelVirtualWorld,
+    // setPlayerVirtualWorld: tp.SetPlayer3DTextLabelVirtualWorld,
     getPlayerAttachedData: tp.GetPlayer3DTextLabelAttachedData,
     isValidPlayer: tp.IsValidPlayer3DTextLabel,
   };

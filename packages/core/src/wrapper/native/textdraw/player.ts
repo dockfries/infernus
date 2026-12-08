@@ -77,7 +77,7 @@ export const PlayerTextDrawGetBoxColor = (playerId: number, textDrawId: number):
 };
 
 export const PlayerTextDrawGetBackgroundColor = (playerId: number, textDrawId: number): number => {
-  return samp.callNative("PlayerTextDrawGetBackgroundColor", "ii", playerId, textDrawId);
+  return samp.callNative("PlayerTextDrawGetBackgroundCol", "ii", playerId, textDrawId);
 };
 
 export const PlayerTextDrawGetShadow = (playerId: number, textDrawId: number): number => {
