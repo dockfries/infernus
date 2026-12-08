@@ -6,6 +6,11 @@
 
 [📚 **Documentation**](https://dockfries.github.io/infernus/)
 
+> [!IMPORTANT]
+> Infernus is no longer maintained, and this repository will be archived.
+> If you are interested in the project, you can fork it and maintain it yourself.
+> You can also help the [open.mp](https://github.com/openmultiplayer) and [omp-node](https://github.com/omp-node) communities build a better ecosystem.
+
 The name "Infernus" comes from the vehicle id 411 in the game.
 
 Node.js library for scripting [Open Multiplayer](https://open.mp).
