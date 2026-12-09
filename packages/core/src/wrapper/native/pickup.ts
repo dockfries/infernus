@@ -67,12 +67,12 @@ export const IsPickupHiddenForPlayer = (playerId: number, pickupId: number): boo
 export const AddStaticPickup = (
   model: number,
   type: number,
-  X: number,
-  Y: number,
-  Z: number,
+  x: number,
+  y: number,
+  z: number,
   virtualWorld: number,
 ): number => {
-  return samp.callNative("AddStaticPickup", "iifffi", model, type, X, Y, Z, virtualWorld);
+  return samp.callNative("AddStaticPickup", "iifffi", model, type, x, y, z, virtualWorld);
 };
 
 export const CreatePickup = (

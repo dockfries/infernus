@@ -188,9 +188,9 @@ export class Vehicle {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;
     return Vehicle.__inject__.changeColors(this.id, color1, color2);
   }
-  setVelocity(X: number, Y: number, Z: number) {
+  setVelocity(x: number, y: number, z: number) {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.setVelocity(this.id, X, Y, Z);
+    return Vehicle.__inject__.setVelocity(this.id, x, y, z);
   }
   getVelocity() {
     return Vehicle.__inject__.getVelocity(this.id);
@@ -200,9 +200,9 @@ export class Vehicle {
     const { x, y, z } = this.getVelocity();
     return VectorSize(x, y, z) * magic;
   }
-  setAngularVelocity(X: number, Y: number, Z: number): boolean {
+  setAngularVelocity(x: number, y: number, z: number): boolean {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.setAngularVelocity(this.id, X, Y, Z);
+    return Vehicle.__inject__.setAngularVelocity(this.id, x, y, z);
   }
   getDamageStatus() {
     return Vehicle.__inject__.getDamageStatus(this.id);
@@ -210,8 +210,8 @@ export class Vehicle {
   updateDamageStatus(panels: number, doors: number, lights: number, tires: number) {
     return Vehicle.__inject__.updateDamageStatus(this.id, panels, doors, lights, tires);
   }
-  getDistanceFromPoint(X: number, Y: number, Z: number): number {
-    return Vehicle.__inject__.getDistanceFromPoint(this.id, X, Y, Z);
+  getDistanceFromPoint(x: number, y: number, z: number): number {
+    return Vehicle.__inject__.getDistanceFromPoint(this.id, x, y, z);
   }
   getModel(): number {
     return Vehicle.__inject__.getModel(this.id);
