@@ -52,6 +52,43 @@ export const [onCheckResponse] = defineEvent({
   },
 });
 
+interface ClientCheckRequest {
+  type: number;
+  memAddr: number;
+  resolve: (result: IClientResRaw) => void;
+  timer: NodeJS.Timeout;
+}
+
+const pendingClientChecks = new Map<Player, Set<ClientCheckRequest>>();
+let hasClientCheckListener = false;
+
+function ensureClientCheckListener() {
+  if (hasClientCheckListener) return;
+  hasClientCheckListener = true;
+  onCheckResponse(({ player, actionId, memAddr, data, next }) => {
+    const requests = pendingClientChecks.get(player);
+    if (requests) {
+      let matched: ClientCheckRequest | undefined;
+      for (const request of requests) {
+        if (
+          request.type === actionId &&
+          (request.type === 72 || request.memAddr >>> 0 === memAddr >>> 0)
+        ) {
+          matched = request;
+          break;
+        }
+      }
+      if (matched) {
+        requests.delete(matched);
+        clearTimeout(matched.timer);
+        matched.resolve({ actionId, memAddr, data });
+        if (requests.size === 0) pendingClientChecks.delete(player);
+      }
+    }
+    return next();
+  });
+}
+
 export const [onLocaleChange, triggerOnLocaleChange] = defineEvent({
   name: "OnPlayerLocaleChange",
   isNative: false,
@@ -786,22 +823,28 @@ export class Player {
       const ping = this.getPing();
       const shouldResTime = (ping >= 200 ? 0 : ping) + 200;
 
-      let timer: NodeJS.Timeout | null = null;
+      ensureClientCheckListener();
 
-      const off = onCheckResponse(({ player, actionId, memAddr, data, next }) => {
-        if (player !== this) return next();
-        if (timer) {
-          clearTimeout(timer);
-          timer = null;
-        }
-        resolve({ actionId, memAddr, data });
-        return next();
-      });
+      const request: ClientCheckRequest = {
+        type,
+        memAddr,
+        resolve,
+        timer: setTimeout(() => {
+          const requests = pendingClientChecks.get(this);
+          if (requests) {
+            requests.delete(request);
+            if (requests.size === 0) pendingClientChecks.delete(this);
+          }
+          reject(new ClientCheckException(timeoutMsg));
+        }, shouldResTime),
+      };
 
-      timer = setTimeout(() => {
-        off();
-        reject(new ClientCheckException(timeoutMsg));
-      }, shouldResTime);
+      let requests = pendingClientChecks.get(this);
+      if (!requests) {
+        requests = new Set();
+        pendingClientChecks.set(this, requests);
+      }
+      requests.add(request);
 
       Player.__inject__.sendClientCheck(this.id, type, memAddr, memOffset, byteCount);
     });

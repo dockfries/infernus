@@ -10,8 +10,6 @@ import { INTERNAL_FLAGS } from "core/components/gamemode/event";
 import { dynamicAreasPool } from "core/utils/pools";
 import { DynamicAreaException } from "core/exceptions";
 
-const FLOAT_INFINITY = 0x7f800000;
-
 export class DynamicArea {
   private sourceInfo: TDynamicArea | null = null;
   private _id: number = s.StreamerMiscellaneous.INVALID_ID;
@@ -52,11 +50,11 @@ export class DynamicArea {
     const { type, extended } = this.sourceInfo;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [-1];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [-1];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
 
       if (type === "circle") {
@@ -100,7 +98,7 @@ export class DynamicArea {
           priority,
         );
       } else if (type === "polygon") {
-        const { points, minZ = -FLOAT_INFINITY, maxZ = FLOAT_INFINITY } = this.sourceInfo;
+        const { points, minZ = -Infinity, maxZ = Infinity } = this.sourceInfo;
         if (points.length % 2 !== 0)
           throw new DynamicAreaException("Cannot create polygon extended with asymmetrical points");
         this._id = DynamicArea.__inject__.createPolygonEx(
@@ -187,7 +185,7 @@ export class DynamicArea {
           priority,
         );
       } else if (type === "polygon") {
-        const { points, minZ = -FLOAT_INFINITY, maxZ = FLOAT_INFINITY } = this.sourceInfo;
+        const { points, minZ = -Infinity, maxZ = Infinity } = this.sourceInfo;
         if (points.length % 2 !== 0)
           throw new DynamicAreaException("Cannot create polygon with asymmetrical points");
         this._id = DynamicArea.__inject__.createPolygon(
@@ -250,7 +248,7 @@ export class DynamicArea {
    * @throws {DynamicAreaException} When called before `create`().
    */
   getType(): StreamerAreaTypes {
-    if (this.id !== s.StreamerMiscellaneous.INVALID_ID)
+    if (this.id === s.StreamerMiscellaneous.INVALID_ID)
       throw new DynamicAreaException("Cannot get type before create");
     return DynamicArea.__inject__.getType(this.id);
   }
@@ -261,7 +259,7 @@ export class DynamicArea {
    * @throws {DynamicAreaException} When called before `create`().
    */
   getPolygonNumberPoints(): number {
-    if (this.id !== s.StreamerMiscellaneous.INVALID_ID)
+    if (this.id === s.StreamerMiscellaneous.INVALID_ID)
       throw new DynamicAreaException("Cannot getPolygonNumberPoints number before create");
     if (this.type !== "polygon")
       throw new DynamicAreaException("getPolygonNumberPoints invalid area type");

@@ -224,9 +224,8 @@ onCommandText(({ player, buffer, cmdText, next }) => {
 
   const mainCmd =
     hasStrict || hasNoStrict ? mainCmdRelations[0][0] || mainCmdRelations[1][0] : undefined;
-  const subcommand: CmdBusCallback["subcommand"] = mainCmd
-    ? fullCommand.replace(mainCmd, "").trim().split(" ")
-    : [];
+  const rest = mainCmd ? matchedCommand.slice(mainCmd.split(/\s+/).length).join(" ").trim() : "";
+  const subcommand: CmdBusCallback["subcommand"] = mainCmd ? (rest ? rest.split(" ") : []) : [];
 
   const triggerParams = [
     fullCommand,

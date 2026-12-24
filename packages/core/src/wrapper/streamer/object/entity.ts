@@ -57,13 +57,13 @@ export class DynamicObject {
     priority ??= 0;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [-1];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [-1];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
-      if (typeof areaId === "number") areaId = [-1];
+      if (typeof areaId === "number") areaId = [areaId];
       else areaId ??= [-1];
 
       this._id = DynamicObject.__inject__.createEx(
@@ -335,7 +335,7 @@ export class DynamicObject {
     modelId: number,
     txdName: string,
     textureName: string,
-    materialColor: string | number = "#000",
+    materialColor: string | number = 0,
   ): number {
     if (this.id === s.StreamerMiscellaneous.INVALID_ID)
       throw new DynamicObjectException("Cannot set material before create");
@@ -385,7 +385,7 @@ export class DynamicObject {
     fontSize = 24,
     bold = 1,
     fontColor: string | number = "#fff",
-    backColor: string | number = "#000",
+    backColor: string | number = 0,
     textAlignment = 0,
   ): number {
     if (this.id === s.StreamerMiscellaneous.INVALID_ID)

@@ -54,21 +54,21 @@ export class Vehicle {
     if (!this.sourceInfo) throw new VehicleException("Cannot create with only id");
     const { modelId, x, y, z, zAngle, color, respawnDelay, addSiren } = this.sourceInfo;
     if (this.isStatic) {
-      if (typeof respawnDelay === "undefined") {
+      if (typeof respawnDelay === "undefined" && !addSiren) {
         this._id = Vehicle.__inject__.addStatic(modelId, x, y, z, zAngle, color[0], color[1]);
-        return;
+      } else {
+        this._id = Vehicle.__inject__.addStaticEx(
+          modelId,
+          x,
+          y,
+          z,
+          zAngle,
+          color[0],
+          color[1],
+          respawnDelay || -1,
+          addSiren || false,
+        );
       }
-      this._id = Vehicle.__inject__.addStaticEx(
-        modelId,
-        x,
-        y,
-        z,
-        zAngle,
-        color[0],
-        color[1],
-        respawnDelay || -1,
-        addSiren || false,
-      );
     } else {
       this._id = Vehicle.__inject__.create(
         modelId,
@@ -494,7 +494,7 @@ export class Vehicle {
     return Vehicle.__inject__.getMaxPassengers(this.getModel());
   }
   countOccupants() {
-    return Vehicle.__inject__.countOccupants(this.getModel());
+    return Vehicle.__inject__.countOccupants(this.id);
   }
   canHaveComponent(componentId: number) {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;

@@ -7,7 +7,7 @@ import {
   DestroyDynamicRaceCP,
   GetPlayerVisibleDynamicRaceCP,
   IsPlayerInDynamicRaceCP,
-  IsValidDynamicCP,
+  IsValidDynamicRaceCP,
   StreamerDistances,
   StreamerItemTypes,
   StreamerMiscellaneous,
@@ -62,13 +62,13 @@ export class DynamicRaceCP {
     priority ??= 0;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [-1];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [-1];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
-      if (typeof areaId === "number") areaId = [-1];
+      if (typeof areaId === "number") areaId = [areaId];
       else areaId ??= [-1];
 
       this._id = DynamicRaceCP.__inject__.createEx(
@@ -144,8 +144,8 @@ export class DynamicRaceCP {
     DynamicRaceCP.__inject__.togglePlayer(player.id, this.id, toggle);
     return this;
   }
-  static togglePlayerAll(player: Player, toggle: boolean): number {
-    return DynamicRaceCP.__inject__.togglePlayerAll(player.id, toggle);
+  static togglePlayerAll(player: Player, toggle: boolean, exceptions: number[] = [-1]): number {
+    return DynamicRaceCP.__inject__.togglePlayerAll(player.id, toggle, exceptions);
   }
   isPlayerIn(player: Player): boolean {
     if (this.id === StreamerMiscellaneous.INVALID_ID) return false;
@@ -166,7 +166,7 @@ export class DynamicRaceCP {
     if (this.id === StreamerMiscellaneous.INVALID_ID) return false;
     return Streamer.isToggleItemCallbacks(StreamerItemTypes.RACE_CP, this.id);
   }
-  static isValid = IsValidDynamicCP;
+  static isValid = IsValidDynamicRaceCP;
   static togglePlayerUpdate(player: Player, update = true) {
     return Streamer.toggleItemUpdate(player, StreamerItemTypes.RACE_CP, update);
   }
@@ -196,7 +196,7 @@ export class DynamicRaceCP {
     destroy: DestroyDynamicRaceCP,
     getPlayerVisible: GetPlayerVisibleDynamicRaceCP,
     isPlayerIn: IsPlayerInDynamicRaceCP,
-    isValid: IsValidDynamicCP,
+    isValid: IsValidDynamicRaceCP,
     togglePlayerAll: TogglePlayerAllDynamicRaceCPs,
     togglePlayer: TogglePlayerDynamicRaceCP,
   };

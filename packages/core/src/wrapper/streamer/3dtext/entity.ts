@@ -75,13 +75,13 @@ export class Dynamic3DTextLabel {
     priority ??= 0;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [-1];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [-1];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
-      if (typeof areaId === "number") areaId = [-1];
+      if (typeof areaId === "number") areaId = [areaId];
       else areaId ??= [-1];
 
       this._id = Dynamic3DTextLabel.__inject__.createEx(
@@ -180,12 +180,13 @@ export class Dynamic3DTextLabel {
   updateText(color: string | number, text: string, charset?: string): number {
     if (this.id === StreamerMiscellaneous.INVALID_ID)
       throw new DynamicTextLabelException("Cannot update text before create");
-    let _charset = "";
+    const _charset = charset || this.sourceInfo?.charset || "utf8";
     if (this.sourceInfo) {
-      _charset = charset || this.sourceInfo.charset || "utf8";
       this.sourceInfo.charset = _charset;
     }
-    return Dynamic3DTextLabel.__inject__.updateText(this.id, rgba(color), text, _charset);
+    const ret = Dynamic3DTextLabel.__inject__.updateText(this.id, rgba(color), text, _charset);
+    if (ret && this.sourceInfo) this.sourceInfo.color = color;
+    return ret;
   }
   /**
    * @throws {DynamicTextLabelException} When called before `create`().

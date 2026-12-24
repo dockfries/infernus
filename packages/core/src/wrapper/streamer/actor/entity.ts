@@ -46,13 +46,13 @@ export class DynamicActor {
     priority ??= 0;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [0];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [0];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
-      if (typeof areaId === "number") areaId = [-1];
+      if (typeof areaId === "number") areaId = [areaId];
       else areaId ??= [-1];
 
       this._id = DynamicActor.__inject__.createEx(

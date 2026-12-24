@@ -38,7 +38,7 @@ const [onDynamicActorStreamOut] = defineEvent({
 
 const [onPlayerGiveDamageDynamicActor] = defineEvent({
   name: "OnPlayerGiveDamageDynamicActor",
-  identifier: "iiiii",
+  identifier: "iifii",
   defaultValue: false,
   beforeEach(
     pid: number,

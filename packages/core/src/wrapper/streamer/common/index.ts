@@ -177,11 +177,14 @@ export class Streamer {
   static setFloatData = s.Streamer_SetFloatData;
   static getIntData = s.Streamer_GetIntData;
   static setIntData = s.Streamer_SetIntData;
+  static removeIntData = s.Streamer_RemoveIntData;
+  static hasIntData = s.Streamer_HasIntData;
   static getArrayData = s.Streamer_GetArrayData;
   static setArrayData = s.Streamer_SetArrayData;
   static isInArrayData = s.Streamer_IsInArrayData;
   static appendArrayData = s.Streamer_AppendArrayData;
   static removeArrayData = s.Streamer_RemoveArrayData;
+  static hasArrayData = s.Streamer_HasArrayData;
   static getArrayDataLength = s.Streamer_GetArrayDataLength;
   static getUpperBound = s.Streamer_GetUpperBound;
   static onPluginError = onPluginError;

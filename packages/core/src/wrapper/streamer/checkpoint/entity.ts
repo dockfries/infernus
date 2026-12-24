@@ -59,13 +59,13 @@ export class DynamicCheckpoint {
     priority ??= 0;
 
     if (extended) {
-      if (typeof worldId === "number") worldId = [-1];
+      if (typeof worldId === "number") worldId = [worldId];
       else worldId ??= [-1];
-      if (typeof interiorId === "number") interiorId = [-1];
+      if (typeof interiorId === "number") interiorId = [interiorId];
       else interiorId ??= [-1];
-      if (typeof playerId === "number") playerId = [-1];
+      if (typeof playerId === "number") playerId = [playerId];
       else playerId ??= [-1];
-      if (typeof areaId === "number") areaId = [-1];
+      if (typeof areaId === "number") areaId = [areaId];
       else areaId ??= [-1];
 
       this._id = DynamicCheckpoint.__inject__.createEx(
@@ -150,8 +150,8 @@ export class DynamicCheckpoint {
     return Streamer.isToggleItemCallbacks(StreamerItemTypes.CP, this.id);
   }
   static isValid = IsValidDynamicCP;
-  static togglePlayerAll(player: Player, toggle: boolean): number {
-    return DynamicCheckpoint.__inject__.togglePlayerAll(player.id, toggle);
+  static togglePlayerAll(player: Player, toggle: boolean, exceptions: number[] = [-1]): number {
+    return DynamicCheckpoint.__inject__.togglePlayerAll(player.id, toggle, exceptions);
   }
   static getPlayerVisible(player: Player) {
     return dynamicCheckpointPool.get(DynamicCheckpoint.__inject__.getPlayerVisible(player.id));
