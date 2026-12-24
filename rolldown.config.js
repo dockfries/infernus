@@ -51,6 +51,7 @@ export default defineConfig({
     dts({
       tsconfig: "./tsconfig.json",
       resolve: ["@infernus/streamer"],
+      generator: "tsrs",
     }),
   ],
 });

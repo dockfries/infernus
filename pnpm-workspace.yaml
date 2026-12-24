@@ -3,3 +3,6 @@ packages:
 allowBuilds:
   esbuild: true
 minimumReleaseAge: 0
+overrides:
+  # Use tsrs-lint for Oxlint's type-aware backend instead of oxlint-tsgolint.
+  "oxlint>oxlint-tsgolint": "-"

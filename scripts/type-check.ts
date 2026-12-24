@@ -1,7 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+import { API, flattenDiagnosticMessage, type Diagnostic } from "typescript/sync";
+
+function reportDiagnostics(diagnostics: readonly Diagnostic[]) {
+  diagnostics.slice(0, 10).forEach((diagnostic) => {
+    const message = flattenDiagnosticMessage(diagnostic, "\n");
+
+    if (diagnostic.fileName && diagnostic.startPosition) {
+      const { line, character } = diagnostic.startPosition;
+      console.log(`${diagnostic.fileName} (${line + 1},${character + 1}): ${message}`);
+    } else {
+      console.log(message);
+    }
+  });
+}
 
 export function typeCheck(packageName?: string) {
   const start = Date.now();
@@ -16,9 +29,8 @@ export function typeCheck(packageName?: string) {
     "weapon-config",
   ];
 
-  const configFile = JSON.parse(
-    fs.readFileSync(path.resolve(process.cwd(), "tsconfig.json"), "utf8"),
-  );
+  const configPath = path.resolve(process.cwd(), "tsconfig.json");
+  const configFile = JSON.parse(fs.readFileSync(configPath, "utf8"));
 
   if (packageName) {
     const includePkgs = new Set([`packages/${packageName}/src/**/*.ts`]);
@@ -34,33 +46,42 @@ export function typeCheck(packageName?: string) {
     configFile.include = Array.from(includePkgs);
   }
 
-  const parsedConfig = ts.parseJsonConfigFileContent(configFile, ts.sys, process.cwd());
+  const api = new API();
 
-  const program = ts.createProgram(parsedConfig.fileNames, parsedConfig.options);
+  try {
+    const parsedConfig = api.parseJsonConfigFileContent(configFile, { configFileName: configPath });
+    const parsedConfigDiagnostics = parsedConfig.errors;
 
-  const diagnostics = ts.getPreEmitDiagnostics(program);
+    if (parsedConfigDiagnostics.length > 0) {
+      reportDiagnostics(parsedConfigDiagnostics);
+      const totalSec = ((Date.now() - start) / 1000).toFixed(2) + "s";
+      throw new Error(`Type-check failed in ${totalSec}`);
+    }
 
-  const end = Date.now();
-  const totalSec = ((end - start) / 1000).toFixed(2) + "s";
+    const program = api.createProgram(parsedConfig.fileNames, parsedConfig.options);
 
-  if (diagnostics.length > 0) {
-    diagnostics.slice(0, 10).forEach((diagnostic) => {
-      if (diagnostic.file) {
-        const { line, character } = ts.getLineAndCharacterOfPosition(
-          diagnostic.file,
-          diagnostic.start!,
-        );
-        const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-        console.log(`${diagnostic.file.fileName} (${line + 1},${character + 1}): ${message}`);
-      } else {
-        console.log(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+    try {
+      const diagnostics = [
+        ...program.getGlobalDiagnostics(),
+        ...program.getProgramDiagnostics(),
+        ...program.getSyntacticDiagnostics(),
+        ...program.getSemanticDiagnostics(),
+      ];
+
+      const totalSec = ((Date.now() - start) / 1000).toFixed(2) + "s";
+
+      if (diagnostics.length > 0) {
+        reportDiagnostics(diagnostics);
+        throw new Error(`Type-check failed in ${totalSec}`);
       }
-    });
 
-    throw new Error(`Type-check failed in ${totalSec}`);
+      console.log(`Type-check Finished in ${totalSec}`);
+    } finally {
+      program.dispose();
+    }
+  } finally {
+    api.close();
   }
-
-  console.log(`Type-check Finished in ${totalSec}`);
 }
 
 // Run as a script (`tsx scripts/type-check.ts [packageName]`), and stay inert

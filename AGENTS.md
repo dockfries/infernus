@@ -28,7 +28,7 @@ pnpm docs:dev             # VitePress dev server
 
 ## Quality
 
-- **lint**: `pnpm lint` (oxlint, with `oxlint-tsgolint` plugin). No eslint.
+- **lint**: `pnpm lint` (oxlint, with `tsrs-lint` as the type-aware backend). No eslint.
 - **format**: `pnpm format` (oxfmt).
 - **type-check**: `tsx scripts/type-check.ts [packageName]`.
 - **test**: `pnpm test` (runs `@infernus/cli`'s `node:test` suite; only the CLI has tests).
@@ -63,7 +63,10 @@ pnpm docs:dev             # VitePress dev server
 
 ## TypeScript
 
-- TypeScript 6.0, `"module": "ESNext"`, `"moduleResolution": "bundler"`, `"strict": true`.
+- TypeScript 7.1, `"module": "ESNext"`, `"moduleResolution": "bundler"`, `"strict": true`.
+- `scripts/type-check.ts` uses the `typescript/sync` API (the default `typescript`
+  export no longer provides the compiler API).
+- `tsrs` provides the type-aware lint backend and the `rolldown-plugin-dts` generator.
 - Uses `experimentalDecorators` and `emitDecoratorMetadata`.
 - Path aliases: `core/*`, `raknet/*`, `filterscript/*`, `shared/*`.
 - No per-package `tsconfig.json` — single root config.

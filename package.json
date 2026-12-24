@@ -44,13 +44,13 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "rolldown": "^1.4.0",
-    "rolldown-plugin-dts": "^0.30.5",
+    "oxlint": "^1.99.0",
+    "rolldown": "^1.6.0",
+    "rolldown-plugin-dts": "^0.31.3",
     "tslib": "^2.9.1",
+    "tsrs": "^7.1.0",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitepress": "^2.0.0-alpha.21"
   }
 }
