@@ -1,15 +1,20 @@
 import { findZ_For2DCoord, rayCastLine, WATER_OBJECT } from "@infernus/colandreas";
-import { DynamicObject, Player, Vehicle, VehicleModelInfoEnum } from "@infernus/core";
+import { DynamicObject, InvalidEnum, Player, Vehicle, VehicleModelInfoEnum } from "@infernus/core";
 import {
   playerUsingVehPara,
   POSITION_FLAG_AIR,
   POSITION_FLAG_GROUND,
+  POSITION_FLAG_UNDERGROUND,
+  POSITION_FLAG_UNDERWATER,
+  POSITION_FLAG_WATER,
+  POSITION_FLAG_WORLD,
+  playerVehicleParachute,
   vehicleParachuteObject,
 } from "../constants";
 import { VehPara } from "../vehPara";
 
 export function isCollisionFlag(a: number, b: number) {
-  return a & b;
+  return (a & b) !== 0;
 }
 
 export function compressRotation(rotation: number): number {
@@ -95,8 +100,18 @@ export function getVehicleCollisionFlags(vehicle: Vehicle): number {
   const groundZ = findZ_For2DCoord(x, y) ?? 0;
   const hitWater = rayCastLine(x, y, z + 10, x, y, z - 100)?.ret === WATER_OBJECT;
 
-  if (z >= groundZ + 2.2 && !hitWater) return POSITION_FLAG_AIR;
-  return POSITION_FLAG_GROUND;
+  let flags = POSITION_FLAG_WORLD;
+  if (hitWater) {
+    flags |= POSITION_FLAG_WATER;
+    if (z < -1.0) flags |= POSITION_FLAG_UNDERWATER;
+  } else if (z >= groundZ + 2.2) {
+    flags |= POSITION_FLAG_AIR;
+  } else if (z < groundZ) {
+    flags |= POSITION_FLAG_UNDERGROUND;
+  } else {
+    flags |= POSITION_FLAG_GROUND;
+  }
+  return flags;
 }
 
 export function togglePlayerUsingVehPara(player: Player, toggle: boolean) {
@@ -108,10 +123,15 @@ export function togglePlayerUsingVehPara(player: Player, toggle: boolean) {
 }
 
 export function startVehicleParachuteAction(player: Player) {
-  togglePlayerUsingVehPara(player, true);
-
-  const veh = player.getVehicle();
+  let veh = player.getVehicle();
+  if (!veh) {
+    const vehicleId = Player.__inject__.getVehicleID(player.id);
+    if (vehicleId === InvalidEnum.VEHICLE_ID) return false;
+    veh = Vehicle.getInstance(vehicleId) ?? new Vehicle(vehicleId);
+  }
   if (!veh) return false;
+  togglePlayerUsingVehPara(player, true);
+  playerVehicleParachute.set(player.id, veh.id);
   const vehObjs = vehicleParachuteObject.get(veh.id);
   if (vehObjs) {
     vehObjs.forEach((obj) => {
@@ -169,11 +189,11 @@ export function startVehicleParachuteAction(player: Player) {
   obj.attachToVehicle(veh, 0.0, 0.0, z + 6.0, 0.0, 0.0, 90.0);
 }
 
-export function stopVehicleParachuteAction(player: Player, vehicle?: Vehicle) {
+export function stopVehicleParachuteAction(player: Player, vehicle?: Vehicle | number) {
   togglePlayerUsingVehPara(player, false);
 
-  const _vehicle = vehicle || player.getVehicle();
-  if (_vehicle) {
-    VehPara.toggle(_vehicle.id, false);
-  }
+  const vehicleId =
+    typeof vehicle === "number" ? vehicle : (vehicle?.id ?? playerVehicleParachute.get(player.id));
+  playerVehicleParachute.delete(player.id);
+  if (vehicleId !== undefined) VehPara.toggle(vehicleId, false);
 }

@@ -1,7 +1,9 @@
 import {
   defineEvent,
   GameMode,
+  InvalidEnum,
   isPressed,
+  KeysEnum,
   Player,
   PlayerEvent,
   PlayerStateEnum,
@@ -10,6 +12,7 @@ import {
 } from "@infernus/core";
 import {
   playerUsingVehPara,
+  playerVehicleParachute,
   POSITION_FLAG_AIR,
   POSITION_FLAG_GROUND,
   vehicleConfigParachute,
@@ -53,11 +56,13 @@ PlayerEvent.onUpdate(({ player, next }) => {
 });
 
 VehicleEvent.onSpawn(({ vehicle, next }) => {
+  if (!vehicle) return next();
   VehPara.toggle(vehicle.id, false);
   return next();
 });
 
 VehicleEvent.onPlayerEnter(({ player, vehicle, next }) => {
+  if (!vehicle) return next();
   const vehObjs = vehicleParachuteObject.get(vehicle.id);
   if (vehObjs && vehObjs.length && vehObjs[0]?.isValid()) {
     VehPara.toggle(vehicle.id, false);
@@ -68,7 +73,7 @@ VehicleEvent.onPlayerEnter(({ player, vehicle, next }) => {
 
 VehicleEvent.onPlayerExit(({ player, vehicle, next }) => {
   if (VehPara.isUsing(player)) {
-    stopVehicleParachuteAction(player);
+    stopVehicleParachuteAction(player, vehicle);
     triggerThrown(player, vehicle);
   }
   return next();
@@ -76,15 +81,16 @@ VehicleEvent.onPlayerExit(({ player, vehicle, next }) => {
 
 PlayerEvent.onStateChange(({ player, oldState, next }) => {
   if (oldState === PlayerStateEnum.DRIVER && VehPara.isUsing(player)) {
-    stopVehicleParachuteAction(player, player.getVehicle());
+    stopVehicleParachuteAction(player);
   }
   return next();
 });
 
 PlayerEvent.onKeyStateChange(({ player, newKeys, oldKeys, next }) => {
   if (player.isInAnyVehicle() && player.getVehicleSeat() === 0) {
-    const veh = player.getVehicle();
-    if (veh && isPressed(newKeys, oldKeys, vehParaConfig.key)) {
+    const vehicleId = Player.__inject__.getVehicleID(player.id);
+    if (vehicleId !== InvalidEnum.VEHICLE_ID && isPressed(newKeys, oldKeys, vehParaConfig.key)) {
+      const veh = Vehicle.getInstance(vehicleId) ?? new Vehicle(vehicleId);
       if (VehPara.isToggle(veh.id)) {
         if (VehPara.isUsing(player)) {
           stopVehicleParachuteAction(player);
@@ -107,6 +113,11 @@ PlayerEvent.onKeyStateChange(({ player, newKeys, oldKeys, next }) => {
 });
 
 PlayerEvent.onDisconnect(({ player, next }) => {
+  stopVehicleParachuteAction(player);
+  return next();
+});
+
+PlayerEvent.onConnect(({ player, next }) => {
   togglePlayerUsingVehPara(player, false);
   return next();
 });
@@ -115,6 +126,8 @@ GameMode.onExit(({ next }) => {
   vehicleConfigParachute.clear();
   vehicleParachuteObject.clear();
   playerUsingVehPara.clear();
+  playerVehicleParachute.clear();
+  vehParaConfig.key = KeysEnum.CROUCH;
   return next();
 });
 

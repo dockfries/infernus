@@ -6,12 +6,9 @@ import { stopVehicleParachuteAction } from "../utils/internal";
 const orig_putPlayerIn = Vehicle.__inject__.putPlayerIn;
 
 function vp_putPlayerInVehicle(playerId: number, vehicleId: number, seatId: number) {
-  const vehicle = Vehicle.getInstance(vehicleId);
-  if (vehicle) {
-    const vehObjs = vehicleParachuteObject.get(vehicleId);
-    if (vehObjs && vehObjs.length && vehObjs[0]?.isValid()) {
-      VehPara.toggle(vehicle.id, false);
-    }
+  const vehObjs = vehicleParachuteObject.get(vehicleId);
+  if (vehObjs && vehObjs.length && vehObjs[0]?.isValid()) {
+    VehPara.toggle(vehicleId, false);
   }
   return orig_putPlayerIn(playerId, vehicleId, seatId);
 }

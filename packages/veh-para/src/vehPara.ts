@@ -26,6 +26,7 @@ export class VehPara {
 
   static toggle(vehicle: Vehicle | number, toggle: boolean) {
     const vehicleId = typeof vehicle === "number" ? vehicle : vehicle.id;
+    if (toggle && VehPara.isToggle(vehicleId)) return;
 
     const vehObjs = vehicleParachuteObject.get(vehicleId);
     if (vehObjs) {
@@ -61,12 +62,30 @@ export class VehPara {
 
         vehicleParachuteObject.set(vehicleId, [undefined, obj1, obj2]);
 
-        const veh = Vehicle.getInstance(vehicleId)!;
-        let { z } = veh.getModelInfo(VehicleModelInfoEnum.SIZE);
+        const modelId = Vehicle.__inject__.getModel(vehicleId);
+        let { z } = Vehicle.getModelInfo(modelId, VehicleModelInfoEnum.SIZE);
         z /= 2.0;
 
-        obj1.attachToVehicle(veh, 0.5, 0.0, z + 0.1, 270.0, 0.0, 35.0);
-        obj2.attachToVehicle(veh, -0.5, 0.0, z + 0.1, 270.0, 0.0, 325.0);
+        DynamicObject.__inject__.attachToVehicle(
+          obj1.id,
+          vehicleId,
+          0.5,
+          0.0,
+          z + 0.1,
+          270.0,
+          0.0,
+          35.0,
+        );
+        DynamicObject.__inject__.attachToVehicle(
+          obj2.id,
+          vehicleId,
+          -0.5,
+          0.0,
+          z + 0.1,
+          270.0,
+          0.0,
+          325.0,
+        );
       }
       vehicleConfigParachute.add(vehicleId);
     } else {
