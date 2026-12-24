@@ -45,6 +45,22 @@ export const Streamer_SetIntData = (
   return samp.callNative("Streamer_SetIntData", "iiii", type, id, data, value);
 };
 
+export const Streamer_RemoveIntData = (
+  type: StreamerItemTypes,
+  id: number,
+  data: E_STREAMER,
+): number => {
+  return samp.callNative("Streamer_RemoveIntData", "iii", type, id, data);
+};
+
+export const Streamer_HasIntData = (
+  type: StreamerItemTypes,
+  id: number,
+  data: E_STREAMER,
+): boolean => {
+  return !!samp.callNative("Streamer_HasIntData", "iii", type, id, data);
+};
+
 export const Streamer_GetArrayData = (
   type: StreamerItemTypes,
   id: number,
@@ -95,6 +111,14 @@ export const Streamer_RemoveArrayData = (
   value: number,
 ): number => {
   return samp.callNative("Streamer_RemoveArrayData", "iiii", type, id, data, value);
+};
+
+export const Streamer_HasArrayData = (
+  type: StreamerItemTypes,
+  id: number,
+  data: StreamerArrayData,
+): boolean => {
+  return !!samp.callNative("Streamer_HasArrayData", "iii", type, id, data);
 };
 
 export const Streamer_GetArrayDataLength = (

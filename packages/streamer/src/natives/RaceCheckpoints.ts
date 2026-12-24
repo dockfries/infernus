@@ -52,8 +52,19 @@ export const TogglePlayerDynamicRaceCP = (
   return samp.callNative("TogglePlayerDynamicRaceCP", "iii", playerId, checkpointId, toggle);
 };
 
-export const TogglePlayerAllDynamicRaceCPs = (playerId: number, toggle: boolean): number => {
-  return samp.callNative("TogglePlayerAllDynamicRaceCPs", "ii", playerId, toggle);
+export const TogglePlayerAllDynamicRaceCPs = (
+  playerId: number,
+  toggle: boolean,
+  exceptions: number[] = [-1],
+): number => {
+  return samp.callNative(
+    "TogglePlayerAllDynamicRaceCPs",
+    "iiai",
+    playerId,
+    toggle,
+    exceptions,
+    exceptions.length,
+  );
 };
 
 export const IsPlayerInDynamicRaceCP = (playerId: number, checkpointId: number): boolean => {

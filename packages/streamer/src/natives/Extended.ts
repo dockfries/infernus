@@ -243,10 +243,10 @@ export const CreateDynamicCircleEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
@@ -272,10 +272,10 @@ export const CreateDynamicCylinderEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
@@ -299,10 +299,10 @@ export const CreateDynamicSphereEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
@@ -326,10 +326,10 @@ export const CreateDynamicRectangleEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
@@ -357,10 +357,10 @@ export const CreateDynamicCuboidEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
@@ -388,17 +388,17 @@ export const CreateDynamicCubeEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 
 export const CreateDynamicPolygonEx = (
   points: number[],
-  minZ: number = -0x7f800000,
-  maxZ: number = 0x7f800000,
+  minZ: number = -Infinity,
+  maxZ: number = Infinity,
   worlds: number[] = [-1],
   interiors: number[] = [-1],
   players: number[] = [-1],
@@ -406,7 +406,7 @@ export const CreateDynamicPolygonEx = (
 ): number => {
   return samp.callNative(
     "CreateDynamicPolygonEx",
-    "affiaaaiiii",
+    "vffiaaaiiii",
     points,
     minZ,
     maxZ,
@@ -414,10 +414,10 @@ export const CreateDynamicPolygonEx = (
     worlds,
     interiors,
     players,
+    priority,
     worlds.length,
     interiors.length,
     players.length,
-    priority,
   );
 };
 

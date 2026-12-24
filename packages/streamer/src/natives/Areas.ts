@@ -126,8 +126,8 @@ export const CreateDynamicCuboid = (
 
 export const CreateDynamicPolygon = (
   points: number[],
-  minZ: number = -0x7f800000,
-  maxZ: number = 0x7f800000,
+  minZ: number = -Infinity,
+  maxZ: number = Infinity,
   worldId = -1,
   interiorId = -1,
   playerId = -1,
@@ -135,7 +135,7 @@ export const CreateDynamicPolygon = (
 ): number => {
   return samp.callNative(
     "CreateDynamicPolygon",
-    "affiiiii",
+    "vffiiiii",
     points,
     minZ,
     maxZ,
@@ -162,7 +162,7 @@ export const GetDynamicAreaType = (areaId: number): number => {
 export const GetDynamicPolygonPoints = (areaId: number) => {
   const [points, ret] = samp.callNative(
     "GetDynamicPolygonPoints",
-    "iAi",
+    "iVi",
     areaId,
     GetDynamicPolygonNumberPoints(areaId),
   ) as [number[], number];
