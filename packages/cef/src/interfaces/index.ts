@@ -3,6 +3,7 @@ import type { Player } from "@infernus/core";
 export interface CefCommonOptions {
   player: Player;
   url: string;
+  browserId?: number;
   width?: number;
   height?: number;
 }

@@ -5,24 +5,36 @@ import { playerBrowserPool } from "../entities/pool";
 
 PlayerEvent.onDisconnect(({ player, next }) => {
   if (playerBrowserPool.has(player)) {
-    CefBrowser.getPlayerInstances(player).forEach((b) => {
-      b.destroy();
-    });
+    for (const browser of CefBrowser.getPlayerInstances(player)) {
+      try {
+        browser.destroy();
+      } catch {
+        // Continue with the remaining browsers during disconnect cleanup.
+      }
+    }
     playerBrowserPool.delete(player);
   }
   return next();
-});
+}, true);
 
 GameMode.onInit(({ next }) => {
   samp.callPublic("patchCefRegisterEvent", "");
   return next();
-});
+}, true);
 
 GameMode.onExit(({ next }) => {
-  CefBrowser.getInstances().forEach(([, group]) => group.forEach((g) => g.destroy()));
+  for (const [, group] of CefBrowser.getInstances()) {
+    for (const browser of group.values()) {
+      try {
+        browser.destroy();
+      } catch {
+        // Continue with the remaining browsers during mode-exit cleanup.
+      }
+    }
+  }
   playerBrowserPool.clear();
   return next();
-});
+}, true);
 
 const [onInitialize] = defineEvent({
   name: "OnCefInitialize",
@@ -80,6 +92,7 @@ const [onBrowserCreated] = defineEvent({
     const player = Player.getInstance(playerId)!;
     return {
       player,
+      browserId,
       browser: CefBrowser.getInstance(browserId, player)!,
       success: !!success,
       code,
@@ -131,11 +144,27 @@ const [onRecv] = defineEvent({
   identifier: "iis",
   beforeEach(playerId: number, browserId: number, raw: string) {
     const player = Player.getInstance(playerId)!;
-    const buffer = JSON.parse(raw);
-    const data = I18n.decodeFromBuf(buffer);
+    let buffer: number[] | undefined;
+    let data: string | undefined;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        Array.isArray(parsed) &&
+        parsed.every(
+          (value) =>
+            typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 255,
+        )
+      ) {
+        buffer = parsed;
+        data = I18n.decodeFromBuf(buffer);
+      }
+    } catch {
+      // Keep malformed client payloads deliverable through raw.
+    }
     return {
       player,
-      browser: CefBrowser.getInstance(browserId, player)!,
+      browserId,
+      browser: CefBrowser.getInstance(browserId, player),
       raw,
       data,
       buffer,

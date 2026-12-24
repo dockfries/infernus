@@ -83,12 +83,12 @@ CefEvent.onReady(({ player, next }) => {
   return next();
 });
 
-CefEvent.onBrowserCreated(({ browser, player, success, code, reason, next }) => {
+CefEvent.onBrowserCreated(({ browser, browserId, player, success, code, reason, next }) => {
   console.log(
-    `Browser id=${browser.getId()} created for playerid=${player.id} success=${success} code=${code} reason=${reason}`,
+    `Browser id=${browserId} created for playerid=${player.id} success=${success} code=${code} reason=${reason}`,
   );
 
-  if (success) {
+  if (success && browser) {
     browser.emitEvent("account:info", { name: player.getName().name });
   }
 

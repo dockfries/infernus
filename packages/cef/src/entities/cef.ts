@@ -4,7 +4,6 @@ import { CefException } from "../exceptions";
 import { INVALID_CEF_ID } from "../constants";
 import {
   CefAudioModeEnum,
-  CefCreateStatusEnum,
   CefEscapeMenuModeEnum,
   CefHudComponentEnum,
   CefPlayerListModeEnum,
@@ -13,13 +12,12 @@ import { playerBrowserPool } from "./pool";
 
 const MAX_CEF_ID = 65536;
 
-function generateId() {
+function generateId(player: Player) {
   const used = new Set<number>();
 
-  for (const map of playerBrowserPool.values()) {
-    for (const key of map.keys()) {
-      used.add(key);
-    }
+  const active = playerBrowserPool.get(player);
+  if (active) {
+    for (const key of active.keys()) used.add(key);
   }
 
   if (used.size >= MAX_CEF_ID) {
@@ -43,38 +41,50 @@ export class CefBrowser {
   }
 
   /**
-   * @throws {CefException} When the browser is already created, no browser id can be generated, or the native creation fails.
+   * @throws {CefException} When the browser is already created, or no browser id can be generated.
    */
   create() {
-    if (this.isValid()) {
+    if (this.browserId !== INVALID_CEF_ID) {
       throw new CefException("Browser is already created");
     }
 
-    let ret: CefCreateStatusEnum;
+    const {
+      type,
+      player,
+      url,
+      height = 0.0,
+      width = 0.0,
+      browserId: requestedBrowserId,
+    } = this.sourceInfo;
 
-    const { type, player, url, height = 0.0, width = 0.0 } = this.sourceInfo;
-
-    const browserId = generateId();
+    const browserId = requestedBrowserId ?? generateId(player);
     if (browserId === INVALID_CEF_ID) {
       throw new CefException("Failed to generate browser id");
+    }
+    if (!Number.isInteger(browserId) || browserId < 0 || browserId >= MAX_CEF_ID) {
+      throw new CefException("Invalid browser id");
+    }
+    if (playerBrowserPool.get(player)?.has(browserId)) {
+      throw new CefException("Browser id is already in use");
+    }
+    if (!CefBrowser.hasPlugin(player)) {
+      throw new CefException("CEF plugin is not ready for this player");
     }
 
     if (type === "2dPlayer") {
       const { focused, controlsChat = true } = this.sourceInfo;
-      ret = samp.callNative(
+      samp.callNative(
         "CEF_CreateBrowser",
-        "iisiiff",
+        "iisii",
         player.id,
         browserId,
         url,
         focused,
         controlsChat,
-        width,
-        height,
-      ) as CefCreateStatusEnum;
+      );
     } else if (type === "3dWorld") {
       const { textureName } = this.sourceInfo;
-      ret = samp.callNative(
+      samp.callNative(
         "CEF_CreateWorldBrowser",
         "iissff",
         player.id,
@@ -83,10 +93,10 @@ export class CefBrowser {
         textureName,
         width,
         height,
-      ) as CefCreateStatusEnum;
+      );
     } else {
       const { worldX, worldY, worldZ, offsetZ = 0.0, pivotX = 0.0, pivotY = 0.0 } = this.sourceInfo;
-      ret = samp.callNative(
+      samp.callNative(
         "CEF_CreateWorld2DBrowser",
         "iisffffffff",
         player.id,
@@ -100,11 +110,7 @@ export class CefBrowser {
         offsetZ,
         pivotX,
         pivotY,
-      ) as CefCreateStatusEnum;
-    }
-
-    if (ret !== CefCreateStatusEnum.SUCCESS) {
-      throw new CefException(`Failed to create browser with ret: ${ret}`);
+      );
     }
 
     this.browserId = browserId;
@@ -155,7 +161,9 @@ export class CefBrowser {
    * @throws {CefException} When the browser is not valid (not created).
    */
   setLayer(layer: number) {
-    this.throwIfInvalid();
+    if (this.browserId === INVALID_CEF_ID) {
+      throw new CefException("Browser is not created");
+    }
     return samp.callNative(
       "CEF_SetBrowserLayer",
       "iii",
@@ -169,17 +177,10 @@ export class CefBrowser {
    * @throws {CefException} When the browser is not valid (not created).
    */
   destroy() {
-    this.throwIfInvalid();
-
-    const { browserId } = this;
-    const group = playerBrowserPool.get(this.sourceInfo.player);
-    if (!group) return 0;
-    group.delete(browserId);
-
-    if (group.size === 0) {
-      playerBrowserPool.delete(this.sourceInfo.player);
+    if (this.browserId === INVALID_CEF_ID) {
+      throw new CefException("Browser is not created");
     }
-
+    const { browserId } = this;
     const ret = samp.callNative(
       "CEF_DestroyBrowser",
       "ii",
@@ -187,8 +188,14 @@ export class CefBrowser {
       this.browserId,
     ) as number;
 
-    this.browserId = INVALID_CEF_ID;
+    const group = playerBrowserPool.get(this.sourceInfo.player);
+    group?.delete(browserId);
 
+    if (group && group.size === 0) {
+      playerBrowserPool.delete(this.sourceInfo.player);
+    }
+
+    this.browserId = INVALID_CEF_ID;
     return ret;
   }
 
@@ -365,11 +372,11 @@ export class CefBrowser {
   }
 
   getWidth() {
-    return this.sourceInfo.width;
+    return this.sourceInfo.width ?? 0;
   }
 
   getHeight() {
-    return this.sourceInfo.height;
+    return this.sourceInfo.height ?? 0;
   }
 
   getPlayer() {
@@ -391,9 +398,7 @@ export class CefBrowser {
   }
 
   static isValid(player: Player, browserId: number) {
-    const playerPool = playerBrowserPool.get(player);
-    if (!playerPool) return false;
-    return playerPool.has(browserId);
+    return !!playerBrowserPool.get(player)?.has(browserId);
   }
 
   static hasPlugin(player: Player) {
