@@ -4,15 +4,32 @@ import { Converter } from "./converter";
 import { Russifier } from "./russifier";
 import { defaultRussCharset } from "../constants";
 
+function toConverterType(type: unknown): ConverterTypes | undefined {
+  if (
+    typeof type !== "number" ||
+    !Number.isInteger(type) ||
+    type < 0 ||
+    type > ConverterTypes.Hungarian
+  ) {
+    return undefined;
+  }
+  return type as ConverterTypes;
+}
+
+export function getRussifierVersion() {
+  return "2.0.11";
+}
+
 export function getRussifierText(type: RussifierType, str: string) {
-  const _type = +type as ConverterTypes;
+  const _type = toConverterType(type);
   let retBytes: number[] = [];
 
-  if (_type < 0 || _type >= ConverterTypes.Hungarian + 1) {
+  if (_type === undefined) {
     return { str: "", buffer: retBytes, ret: false };
   }
 
-  retBytes = Converter.process(I18n.encodeToBuf(str, defaultRussCharset).slice(0, -1), _type);
+  const cString = str.split("\0", 1)[0];
+  retBytes = Converter.process(I18n.encodeToBuf(cString, defaultRussCharset).slice(0, -1), _type);
 
   return {
     str: I18n.decodeFromBuf(retBytes, defaultRussCharset),
@@ -27,8 +44,8 @@ export function setPlayerRussifierType(player: Player, type: RussifierType) {
     return true;
   }
 
-  const _type = +type as ConverterTypes;
-  if (_type < 0 || _type >= ConverterTypes.Hungarian + 1) {
+  const _type = toConverterType(type);
+  if (_type === undefined) {
     return false;
   }
 
@@ -48,8 +65,8 @@ export function setDefaultRussifierType(type: RussifierType) {
     return true;
   }
 
-  const _type = +type as ConverterTypes;
-  if (_type < 0 || _type >= ConverterTypes.Hungarian + 1) {
+  const _type = toConverterType(type);
+  if (_type === undefined) {
     return false;
   }
 

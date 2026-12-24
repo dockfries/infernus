@@ -31,6 +31,7 @@ export class Russifier {
 
   static setDefaultType(type: ConverterTypes) {
     gDefaultType = type;
+    gIsDefaultEnabled = true;
   }
 
   static getDefaultType() {

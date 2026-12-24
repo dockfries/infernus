@@ -12,6 +12,11 @@ export enum RussifierType {
   Hungarian,
 }
 
+// eslint-disable-next-line typescript/no-namespace -- preserve alias without a reverse-map entry
+export namespace RussifierType {
+  export const Ukraine = RussifierType.Ukrainian;
+}
+
 export enum ConverterTypes {
   SanLtd,
   OneC,
