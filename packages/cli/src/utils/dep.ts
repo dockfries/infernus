@@ -57,7 +57,12 @@ function dependencyCachePath(owner?: string, repo?: string) {
   const target = path.resolve(GLOBAL_DEPS_PATH, owner, repo);
   const relative = path.relative(GLOBAL_DEPS_PATH, target);
 
-  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+  if (
+    !relative ||
+    relative === ".." ||
+    relative.startsWith(".." + path.sep) ||
+    path.isAbsolute(relative)
+  ) {
     throw new Error(`dependency name escapes the cache: ${JSON.stringify(name)}`);
   }
 
@@ -700,7 +705,7 @@ function assertInsideProject(value: string, what: string) {
   const target = path.resolve(root, value);
   const relative = path.relative(root, target);
 
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
     throw new Error(
       `refusing to use ${what} ${JSON.stringify(value)}: it resolves outside ${root}`,
     );
@@ -767,7 +772,7 @@ async function projectFilesOf(
     const matches = await fg.glob(pattern, { absolute: true, cwd: context.versionPath });
 
     for (const match of matches) {
-      const target = path.resolve(process.cwd(), destination);
+      const target = assertInsideProject(destination, "file destination");
       const isDirectory = await fs.stat(target).then(
         (stats) => stats.isDirectory(),
         () => false,
@@ -809,9 +814,11 @@ async function applyRemoval(plan: RemovalPlan, record: boolean) {
   await Promise.all(plan.openMp.map((versionPath) => removeOpenMp(versionPath)));
   await Promise.all(plan.files.map((file) => fs.remove(file)));
 
-  if (!record || !config || !lockFile) return;
+  if (!record) return;
 
-  await Promise.all([writeOmpConfig(ompConfig), writeLocalConfig(config), writeLockFile(lockFile)]);
+  await writeOmpConfig(ompConfig);
+  if (config) await writeLocalConfig(config);
+  if (lockFile) await writeLockFile(lockFile);
 }
 
 export interface RemovalOptions {

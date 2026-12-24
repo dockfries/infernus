@@ -3,6 +3,7 @@ import os from "node:os";
 import fs from "fs-extra";
 import chalk from "chalk";
 import type { LocalConfig, GlobalConfig, LockFileContent } from "../types";
+import { parseTag } from "./release";
 
 const globalDir = path.resolve(os.homedir(), ".infernus");
 const globalConfigPath = path.resolve(globalDir, "config.json");
@@ -10,6 +11,16 @@ const globalConfigPath = path.resolve(globalDir, "config.json");
 export const GLOBAL_DEPS_PATH = path.resolve(globalDir, "dependencies");
 export const INF_CONFIG_NAME = "infernus.json";
 export const INF_LOCK_NAME = "infernus-lock.json";
+
+const LOCK_DEPENDENCY_NAME = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+
+function isSafeLockDependency(name: string, version: string) {
+  return (
+    LOCK_DEPENDENCY_NAME.test(name) &&
+    !name.split("/").some((part) => part === "." || part === "..") &&
+    parseTag(version) !== null
+  );
+}
 
 /** the schema shipped with the package, so editors can validate and complete */
 const SCHEMA_URL =
@@ -91,7 +102,13 @@ export async function readLockFile() {
   const dropped: string[] = [];
 
   for (const [name, entry] of Object.entries<any>(dependencies)) {
-    if (entry && typeof entry === "object" && typeof entry.version === "string" && entry.version) {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      typeof entry.version === "string" &&
+      entry.version &&
+      isSafeLockDependency(name, entry.version)
+    ) {
       usable[name] = entry;
     } else {
       dropped.push(name);

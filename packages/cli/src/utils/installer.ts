@@ -379,20 +379,33 @@ export class DependencyInstaller {
       // they are read from. Searching the project instead finds either nothing on
       // a first install, or the copies already placed there, which would then be
       // copied onto themselves.
-      const cached = await globInside(
-        plan.versionPath,
-        loose.map((resource) => resource.name),
-      );
-
-      for (const asset of cached) {
-        await this.placeAsset(asset, pluginFolder, plan.component);
+      for (const resource of loose) {
+        const cached = await globInside(plan.versionPath, resource.name);
+        if (!cached.length) {
+          throw new Error(
+            `missing cached asset ${resource.name} for dependency ${plan.name}@${plan.finalVersion}`,
+          );
+        }
+        for (const asset of cached) {
+          await this.placeAsset(asset, pluginFolder, plan.component);
+        }
       }
       return;
     }
 
+    const missing = loose
+      .map((resource) => resource.name)
+      .filter(
+        (name) =>
+          !plan.matchedRelease.assets.some((asset: { name: string }) => asset.name === name),
+      );
+    if (missing.length) {
+      throw new Error(
+        `missing release assets ${missing.join(", ")} for dependency ${plan.name}@${plan.finalVersion}`,
+      );
+    }
     const names = loose.map((resource) => resource.name);
     const assets = plan.matchedRelease.assets.filter((asset: any) => names.includes(asset.name));
-    if (!assets.length) return;
 
     // A marker left behind only when the transfer failed, so the next install
     // recognises the directory as an incomplete cache and fetches it again
@@ -475,7 +488,11 @@ async function globInside(root: string, patterns: string | string[]) {
     assertInside(root, pattern, "glob pattern");
   }
 
-  return fg.glob(patterns, { absolute: true, cwd: root });
+  const matches = await fg.glob(patterns, { absolute: true, cwd: root });
+  for (const match of matches) {
+    assertInside(root, match, "glob match");
+  }
+  return matches;
 }
 
 /** put `name` at the end of a list, keeping the rest in order */
@@ -504,7 +521,7 @@ function assertInside(root: string, value: string, what: string) {
   const target = path.resolve(root, value);
   const relative = path.relative(root, target);
 
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
     throw new Error(
       `refusing to use ${what} ${JSON.stringify(value)}: it resolves outside ${root}`,
     );
