@@ -15,15 +15,14 @@ const [onFindPathResponse] = defineEvent({
 const taskIdQueue = new Set<number>();
 
 function randomTaskId() {
-  let taskId = null;
-  while (!taskId) {
-    const taskId_ = Math.ceil(Math.random() * 1024);
-    if (!taskIdQueue.has(taskId_)) {
-      taskId = taskId_;
-      taskIdQueue.add(taskId_);
+  for (let attempt = 0; attempt < 4096; attempt++) {
+    const taskId = Math.ceil(Math.random() * 0x7fffffff);
+    if (!taskIdQueue.has(taskId)) {
+      taskIdQueue.add(taskId);
+      return taskId;
     }
   }
-  return taskId;
+  throw new GpsException(GpsError.Internal);
 }
 
 export class GpsPath {
@@ -37,6 +36,7 @@ export class GpsPath {
     if (ret !== GpsError.None) {
       throw new GpsException(ret);
     }
+    this.pathId = INVALID_PATH_ID;
     return this;
   }
 
@@ -112,10 +112,12 @@ export class GpsPath {
       const ret = samp.callPublic("FindPathAsync", "iii", node.nodeId, target.nodeId, taskId);
 
       if (ret !== GpsError.None) {
+        taskIdQueue.delete(taskId);
         return reject(new GpsException(ret));
       }
 
       let isOffExit = false;
+      let offTask: (() => void) | undefined;
 
       const offExit = GameMode.onExit(({ next }) => {
         const ret = next();
@@ -124,17 +126,20 @@ export class GpsPath {
         if (taskIdQueue.has(taskId)) {
           taskIdQueue.delete(taskId);
         }
+        offTask?.();
+        offTask = undefined;
         reject(new GpsException(GpsError.Internal));
         return ret;
       });
 
-      const offTask = onFindPathResponse(({ path, task, next }) => {
+      offTask = onFindPathResponse(({ path, task, next }) => {
         if (task === taskId) {
           if (!isOffExit) {
             offExit();
           }
           const ret = next();
-          offTask();
+          offTask?.();
+          offTask = undefined;
           if (taskIdQueue.has(taskId)) {
             taskIdQueue.delete(taskId);
           }

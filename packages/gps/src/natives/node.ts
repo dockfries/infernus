@@ -5,8 +5,14 @@ import { GpsException } from "../utils";
 export class MapNode {
   constructor(public nodeId = INVALID_MAP_NODE_ID) {}
 
+  /**
+   * @throws {GpsException} When the native call fails (error code in the message).
+   */
   create(x: number, y: number, z: number): this {
-    const [nodeId]: number[] = samp.callNative("CreateMapNode", "fffI", x, y, z);
+    const [nodeId, ret]: number[] = samp.callNative("CreateMapNode", "fffI", x, y, z);
+    if (ret !== GpsError.None) {
+      throw new GpsException(ret);
+    }
     this.nodeId = nodeId;
     return this;
   }
@@ -129,7 +135,10 @@ export class MapNode {
    * @throws {GpsException} When the native call fails (error code in the message).
    */
   static getRandom(): MapNode {
-    const nodeId: number = samp.callNative("GetRandomMapNode", "I");
+    const [nodeId, ret]: number[] = samp.callNative("GetRandomMapNode", "I");
+    if (ret !== GpsError.None) {
+      throw new GpsException(ret);
+    }
     if (nodeId === INVALID_MAP_NODE_ID) {
       throw new GpsException(GpsError.InvalidNode);
     }
@@ -155,6 +164,9 @@ export class MapNode {
     );
     if (ret !== GpsError.None) {
       throw new GpsException(ret);
+    }
+    if (nodeId === INVALID_MAP_NODE_ID) {
+      throw new GpsException(GpsError.InvalidNode);
     }
     return new MapNode(nodeId);
   }

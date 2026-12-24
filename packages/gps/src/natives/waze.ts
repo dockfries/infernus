@@ -1,4 +1,4 @@
-import { GangZone, Player, PlayerEvent, defineEvent } from "@infernus/core";
+import { GameMode, GangZone, Player, PlayerEvent, defineEvent } from "@infernus/core";
 import { MapNode } from "./node";
 import { GpsPath } from "./path";
 import { MAX_WAZE_DOTS, WAZE_UPDATE_TIME } from "../constants";
@@ -32,6 +32,17 @@ PlayerEvent.onDisconnect(({ player, next }) => {
   return next();
 });
 
+GameMode.onExit(({ next }) => {
+  for (const player of [...wazeGPS.keys()]) {
+    try {
+      resetWazeGps(player);
+    } catch {
+      // Keep tearing down the remaining players.
+    }
+  }
+  return next();
+});
+
 async function updateWaze(player: Player, x: number, y: number, z: number) {
   if (player.getInterior() !== 0) return stopWazeGPS(player);
 
@@ -55,15 +66,21 @@ async function updateWaze(player: Player, x: number, y: number, z: number) {
   wazeGPS_.tickPosition = [pos.x, pos.y, pos.z];
 
   wazeGPS.set(player, wazeGPS_);
+  destroyWazeRoutesGPS(player);
 
+  const requestId = (wazeGPS_.requestId ?? 0) + 1;
+  wazeGPS_.requestId = requestId;
   const start = MapNode.getClosestToPoint(pos.x, pos.y, pos.z);
   const target = MapNode.getClosestToPoint(x, y, z);
   return GpsPath.find(start, target).then((path) => {
-    const oldRoutes = wazeGPS_.routes.slice();
-    wazeGPS_.routes = [];
-    onPlayerWazeRouters(path, player);
-    destroyWazeRoutesGPS(player, oldRoutes);
-    return true;
+    try {
+      if (wazeGPS.get(player) !== wazeGPS_ || wazeGPS_.requestId !== requestId) {
+        return false;
+      }
+      return onPlayerWazeRouters(path, player);
+    } finally {
+      if (path.isValid()) path.destroy();
+    }
   });
 }
 
@@ -146,7 +163,9 @@ export function setPlayerWaze(
 
   if (!wazeGPS_.timer) {
     wazeGPS_.timer = setInterval(() => {
-      updateWaze(player, x, y, z);
+      void updateWaze(player, x, y, z).catch(() => {
+        if (wazeGPS.get(player) === wazeGPS_) stopWazeGPS(player);
+      });
     }, updateTime);
   }
 
@@ -176,10 +195,13 @@ function destroyWazeRoutesGPS(player: Player, oldRoutes?: IWazeGps["routes"]) {
   if (!wazeGPS_) return false;
 
   const routes = oldRoutes || wazeGPS_.routes;
-  routes.forEach((route) => {
-    route.destroy();
-  });
-  routes.length = 0;
+  try {
+    for (const route of routes) {
+      if (route.isValid()) route.destroy();
+    }
+  } finally {
+    routes.length = 0;
+  }
 
   wazeGPS.set(player, wazeGPS_);
   return true;
@@ -202,9 +224,7 @@ function createWazePointer(
 
   let flag = true;
   for (let i = 1; i <= points; i++) {
-    const index = i - 1;
-
-    if (index >= MAX_WAZE_DOTS) {
+    if (wazeGPS_.routes.length >= MAX_WAZE_DOTS) {
       flag = false;
       break;
     }

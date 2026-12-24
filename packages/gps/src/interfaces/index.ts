@@ -6,4 +6,5 @@ export interface IWazeGps {
   routes: GangZone[];
   position: [number, number, number];
   tickPosition: [number, number, number];
+  requestId?: number;
 }
