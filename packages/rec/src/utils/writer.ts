@@ -19,7 +19,7 @@ export class BinaryWriter {
     }
   }
 
-  private writeInt(value: number, size: number, field?: CppField): void {
+  private writeInt(value: number, size: number, field?: CppField, unsigned = false): void {
     if (field?.bitWidth !== undefined && field.bitWidth > 0 && field.bitWidth < 8) {
       if (this.position >= this.buffer.length) {
         this.ensureCapacity(1);
@@ -39,13 +39,16 @@ export class BinaryWriter {
       this.ensureCapacity(size);
       switch (size) {
         case 1:
-          this.buffer.writeInt8(value, this.position);
+          if (unsigned) this.buffer.writeUInt8(value, this.position);
+          else this.buffer.writeInt8(value, this.position);
           break;
         case 2:
-          this.buffer.writeInt16LE(value, this.position);
+          if (unsigned) this.buffer.writeUInt16LE(value, this.position);
+          else this.buffer.writeInt16LE(value, this.position);
           break;
         case 4:
-          this.buffer.writeInt32LE(value, this.position);
+          if (unsigned) this.buffer.writeUInt32LE(value, this.position);
+          else this.buffer.writeInt32LE(value, this.position);
           break;
         default:
           throw new RecException("Unsupported integer size");
@@ -85,17 +88,19 @@ export class BinaryWriter {
     } else {
       switch (field.type) {
         case "uint32_t":
-          this.writeInt(field.value as number, 4);
+          this.writeInt(field.value as number, 4, undefined, true);
           break;
         case "int16_t":
-        case "uint16_t":
           this.writeInt(field.value as number, 2);
+          break;
+        case "uint16_t":
+          this.writeInt(field.value as number, 2, undefined, true);
           break;
         case "float":
           this.writeFloat(field.value as number);
           break;
         case "uint8_t":
-          this.writeInt(field.value as number, 1);
+          this.writeInt(field.value as number, 1, undefined, true);
           break;
         case "bool":
           this.writeBool(field.value as boolean);

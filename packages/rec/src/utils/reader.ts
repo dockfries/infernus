@@ -9,10 +9,10 @@ export class BinaryReader {
   private bitOffset = 0;
 
   constructor(data: Buffer) {
-    this.buffer = new DataView(data.buffer);
+    this.buffer = new DataView(data.buffer, data.byteOffset, data.byteLength);
   }
 
-  private readInt(size: number, field: CppField): number {
+  private readInt(size: number, field: CppField, unsigned = false): number {
     let value: number;
 
     if (field.bitWidth !== undefined && field.bitWidth > 0 && field.bitWidth < 8) {
@@ -28,13 +28,19 @@ export class BinaryReader {
     } else {
       switch (size) {
         case 1:
-          value = this.buffer.getInt8(this.position);
+          value = unsigned
+            ? this.buffer.getUint8(this.position)
+            : this.buffer.getInt8(this.position);
           break;
         case 2:
-          value = this.buffer.getInt16(this.position, true);
+          value = unsigned
+            ? this.buffer.getUint16(this.position, true)
+            : this.buffer.getInt16(this.position, true);
           break;
         case 4:
-          value = this.buffer.getInt32(this.position, true);
+          value = unsigned
+            ? this.buffer.getUint32(this.position, true)
+            : this.buffer.getInt32(this.position, true);
           break;
         default:
           throw new RecException("Unsupported integer size");
@@ -69,19 +75,21 @@ export class BinaryReader {
 
   private readSingleField(field: CppField): any {
     if (field.bitWidth !== undefined && field.bitWidth > 0 && field.bitWidth < 8) {
-      return this.readInt(1, field);
+      const value = this.readInt(1, field);
+      return field.type === "bool" ? value !== 0 : value;
     }
 
     switch (field.type) {
       case "uint32_t":
-        return this.readInt(4, field);
+        return this.readInt(4, field, true);
       case "int16_t":
-      case "uint16_t":
         return this.readInt(2, field);
+      case "uint16_t":
+        return this.readInt(2, field, true);
       case "float":
         return this.readFloat();
       case "uint8_t":
-        return this.readInt(1, field);
+        return this.readInt(1, field, true);
       case "bool":
         return this.readBool();
       case "struct":

@@ -17,7 +17,21 @@ export function sizeof(field: CppField): number {
     case "bool":
       return length * 1;
     case "struct": {
-      const size = field.value!.reduce((acc, curr) => acc + sizeof(curr), 0);
+      let size = 0;
+      let bitRun = 0;
+      for (const curr of field.value!) {
+        const bitWidth = curr.bitWidth;
+        if (bitWidth !== undefined && bitWidth > 0 && bitWidth < 8) {
+          bitRun += bitWidth;
+        } else {
+          if (bitRun > 0) {
+            size += Math.ceil(bitRun / 8);
+            bitRun = 0;
+          }
+          size += sizeof(curr);
+        }
+      }
+      if (bitRun > 0) size += Math.ceil(bitRun / 8);
       if (size === 0) {
         throw new RecException(`Invalid struct: ${field.field}`);
       }

@@ -11,7 +11,7 @@ export class HeaderDataBlock extends DataBlock {
   type: number = RecordTypesEnum.NONE;
 
   // Custom field not present in .rec file
-  hydra: boolean = false;
+  hydra: boolean = true;
 }
 
 export class OnFootDataBlock extends DataBlock {
