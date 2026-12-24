@@ -3,16 +3,21 @@ import type {
   DynamicObject,
   FightingStylesEnum,
   KeysEnum,
-  Player,
   SpecialActionsEnum,
   Vehicle,
   WeaponEnum,
   WeaponSkillsEnum,
   WeaponStatesEnum,
 } from "@infernus/core";
-import { LandingGearStateEnum } from "@infernus/core";
+import {
+  InvalidEnum,
+  LandingGearStateEnum,
+  Player,
+  Streamer,
+  StreamerItemTypes,
+} from "@infernus/core";
 import { EntityCheck, EntityMode, MoveMode, MovePathFinding, MoveSpeed, MoveType } from "../enums";
-import { FCNPCInstances } from "../pools";
+import { FCNPCInstances, getPendingFCNPC, setPendingFCNPC } from "../pools";
 import { INVALID_RECORD_ID } from "../constants";
 import type { FCNPCNode } from "./node";
 import type { FCNPCMovePath } from "./movePath";
@@ -24,13 +29,47 @@ export class FCNPC {
   id: number = -1;
   constructor(public readonly name: string) {}
 
-  create() {
-    this.id = samp.callNative("FCNPC_Create", "s", this.name);
+  create(): FCNPC {
+    if (this.id !== -1) {
+      const exist = FCNPC.getInstance(this.id);
+      if (exist) return exist;
+    }
+
+    const previousPending = getPendingFCNPC();
+    setPendingFCNPC(this);
+    let createdId: number;
+    try {
+      createdId = samp.callNative("FCNPC_Create", "s", this.name) as number;
+    } finally {
+      setPendingFCNPC(previousPending);
+    }
+
+    if (createdId === InvalidEnum.PLAYER_ID) {
+      this.id = -1;
+      return this;
+    }
+
+    const existing = FCNPCInstances.get(createdId);
+    if (existing === this) return this;
+    if (existing && existing !== this && existing.isValid()) return existing;
+    if (!samp.callNative("FCNPC_IsValid", "i", createdId)) {
+      this.id = -1;
+      return this;
+    }
+
+    this.id = createdId;
+    FCNPCInstances.set(createdId, this);
     return this;
   }
 
   destroy(): number {
-    const ret = samp.callNative("FCNPC_Destroy", "i", this.id);
+    if (this.id === -1) return 0;
+
+    const id = this.id;
+    const ret = samp.callNative("FCNPC_Destroy", "i", id);
+    if (!ret) return 0;
+
+    if (FCNPCInstances.get(id) === this) FCNPCInstances.delete(id);
     this.id = -1;
     return ret;
   }
@@ -169,7 +208,7 @@ export class FCNPC {
   getArmour(): number {
     return samp.callNativeFloat("FCNPC_GetArmour", "i", this.id);
   }
-  setInvulnerable(bool: boolean): number {
+  setInvulnerable(bool: boolean = true): number {
     return samp.callNative("FCNPC_SetInvulnerable", "ii", this.id, bool);
   }
   isInvulnerable() {
@@ -256,10 +295,10 @@ export class FCNPC {
   }
   setWeaponInfo(
     weaponId: WeaponEnum,
-    reloadTime: number,
-    shootTime: number,
-    clipSize: number,
-    accuracy: number,
+    reloadTime: number = -1,
+    shootTime: number = -1,
+    clipSize: number = -1,
+    accuracy: number = 1.0,
   ): number {
     return samp.callNative(
       "FCNPC_SetWeaponInfo",
@@ -286,10 +325,10 @@ export class FCNPC {
   }
   static setWeaponDefaultInfo(
     weaponId: WeaponEnum,
-    reloadTime: number,
-    shootTime: number,
-    clipSize: number,
-    accuracy: number,
+    reloadTime: number = -1,
+    shootTime: number = -1,
+    clipSize: number = -1,
+    accuracy: number = 1.0,
   ): number {
     return samp.callNative(
       "FCNPC_SetWeaponDefaultInfo",
@@ -399,7 +438,8 @@ export class FCNPC {
     return { animationId, delta, loop, lockX, lockY, freeze, time, ret };
   }
   applyAnimation(
-    animationId: number,
+    animLib: string,
+    animName: string,
     delta: number = 4.1,
     loop: number = 0,
     lockX: number = 1,
@@ -409,9 +449,10 @@ export class FCNPC {
   ): number {
     return samp.callNative(
       "FCNPC_ApplyAnimation",
-      "iifiiiii",
+      "issfiiiii",
       this.id,
-      animationId,
+      animLib,
+      animName,
       delta,
       loop,
       lockX,
@@ -429,13 +470,13 @@ export class FCNPC {
   getFightingStyle(): FightingStylesEnum {
     return samp.callNative("FCNPC_GetFightingStyle", "i", this.id);
   }
-  useReloading(bool: boolean): number {
+  useReloading(bool: boolean = true): number {
     return samp.callNative("FCNPC_UseReloading", "ii", this.id, bool);
   }
   isReloadingUsed(): boolean {
     return !!samp.callNative("FCNPC_IsReloadingUsed", "i", this.id);
   }
-  useInfiniteAmmo(bool: boolean): number {
+  useInfiniteAmmo(bool: boolean = true): number {
     return samp.callNative("FCNPC_UseInfiniteAmmo", "ii", this.id, bool);
   }
   isInfiniteAmmoUsed(): boolean {
@@ -455,7 +496,7 @@ export class FCNPC {
     stopDelay: number = 250,
   ): number {
     return samp.callNative(
-      "FCNPC_Goto",
+      "FCNPC_GoTo",
       "ifffifiififi",
       this.id,
       x,
@@ -480,11 +521,12 @@ export class FCNPC {
     radius: number = 0.0,
     setAngle: boolean = true,
     minDistance: number = 0.0,
+    distCheck: number = 1.5,
     stopDelay: number = 250,
   ) {
     return samp.callNative(
-      "FCNPC_GotoPlayer",
-      "iiifiififi",
+      "FCNPC_GoToPlayer",
+      "iiifiififfi",
       this.id,
       player.id,
       type,
@@ -494,6 +536,7 @@ export class FCNPC {
       radius,
       setAngle,
       minDistance,
+      distCheck,
       stopDelay,
     );
   }
@@ -508,7 +551,7 @@ export class FCNPC {
   }
   getDestination() {
     const [x, y, z, ret]: [number, number, number, number] = samp.callNative(
-      "FCNPC_GetDestination",
+      "FCNPC_GetDestinationPoint",
       "iFFF",
       this.id,
     );
@@ -675,7 +718,7 @@ export class FCNPC {
     if (ret === 0) {
       entityId = -1;
       entityType = -1;
-      ownerId = -1;
+      ownerId = InvalidEnum.PLAYER_ID;
       pointX = 0.0;
       pointY = 0.0;
       pointZ = 0.0;
@@ -687,6 +730,7 @@ export class FCNPC {
       pointX,
       pointY,
       pointZ,
+      ret,
     };
   }
   enterVehicle(vehicle: Vehicle, seatId: number, type: MoveType = MoveType.WALK): number {
@@ -771,10 +815,16 @@ export class FCNPC {
     return samp.callNative("FCNPC_GetSurfingPlayerObject", "i", this.id);
   }
   setSurfingDynamicObject(object: DynamicObject): number {
-    return samp.callNative("FCNPC_SetSurfingDynamicObject", "ii", this.id, object.id);
+    return this.setSurfingPlayerObject(
+      Streamer.getItemInternalID(new Player(this.id), StreamerItemTypes.OBJECT, object.id),
+    );
   }
   getSurfingDynamicObject(): number {
-    return samp.callNative("FCNPC_GetSurfingDynamicObject", "i", this.id);
+    return Streamer.getItemStreamerID(
+      new Player(this.id),
+      StreamerItemTypes.OBJECT,
+      this.getSurfingPlayerObject(),
+    );
   }
 
   stopSurfing(): number {
@@ -782,7 +832,7 @@ export class FCNPC {
   }
 
   startPlayingPlayback(
-    file: string,
+    file: string = "",
     recordId: number = INVALID_RECORD_ID,
     autoUnload: boolean = false,
     deltaX: number = 0.0,

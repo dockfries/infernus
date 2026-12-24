@@ -13,14 +13,13 @@ export class FCNPCNode {
     return samp.callNative("FCNPC_GetNodeType", "i", this.id);
   }
   setPoint(pointId: number) {
-    return !!samp.callNative("FCNPC_SetNodePoint", "ii", this.id, pointId);
+    return samp.callNative("FCNPC_SetNodePoint", "ii", this.id, pointId) as number;
   }
-  getPointPosition(pointId: number) {
+  getPointPosition() {
     const [x, y, z, ret]: [number, number, number, number] = samp.callNative(
       "FCNPC_GetNodePointPosition",
       "iFFF",
       this.id,
-      pointId,
     );
     return { x, y, z, ret };
   }

@@ -5,7 +5,7 @@ import type {
   WeaponStatesEnum,
 } from "@infernus/core";
 import { defineEvent, GameMode, InvalidEnum, Player, Vehicle } from "@infernus/core";
-import { FCNPCInstances } from "../pools";
+import { bindPendingFCNPC, FCNPCInstances } from "../pools";
 
 GameMode.onExit(({ next }) => {
   FCNPCInstances.forEach((npc) => npc.isValid() && npc.destroy());
@@ -22,8 +22,10 @@ const [onCreate] = defineEvent({
   name: "FCNPC_OnCreate",
   identifier: "i",
   beforeEach(npcId: number) {
+    let npc = FCNPCInstances.get(npcId);
+    if (!npc) npc = bindPendingFCNPC(npcId);
     return {
-      npc: FCNPCInstances.get(npcId)!,
+      npc: npc!,
     };
   },
 });
@@ -37,7 +39,7 @@ const [onDestroy] = defineEvent({
     };
   },
   afterEach({ npc }) {
-    if (FCNPCInstances.has(npc.id)) {
+    if (FCNPCInstances.get(npc.id) === npc) {
       FCNPCInstances.delete(npc.id);
     }
   },
@@ -65,7 +67,7 @@ const [onRespawn] = defineEvent({
 
 const [onDeath] = defineEvent({
   name: "FCNPC_OnDeath",
-  identifier: "i",
+  identifier: "iii",
   beforeEach(npcId: number, killerId: number, reason: number) {
     return {
       npc: FCNPCInstances.get(npcId)!,
@@ -197,7 +199,7 @@ const [onStreamOut] = defineEvent({
 
 const [onVehicleEntryComplete] = defineEvent({
   name: "FCNPC_OnVehicleEntryComplete",
-  identifier: "ii",
+  identifier: "iii",
   beforeEach(npcId: number, vehicleId: number, seatId: number) {
     return {
       npc: FCNPCInstances.get(npcId)!,
