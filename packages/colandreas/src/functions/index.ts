@@ -36,7 +36,7 @@ export function rayCastExplode(
 
       const result = rayCastLine(cX, cY, cZ, cX + x, cY + y, cZ + z);
       if (result) {
-        collisions.push({ x, y, z });
+        collisions.push({ x: result.x, y: result.y, z: result.z });
       }
     }
   }

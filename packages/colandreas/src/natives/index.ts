@@ -271,7 +271,7 @@ export function rayCastLineEx(
 
   if (!ret) return null;
 
-  return { x, y, z, rx, ry, rz, rw, cx, cy, cz };
+  return { ret, x, y, z, rx, ry, rz, rw, cx, cy, cz };
 }
 
 export function rayCastLineAngleEx(
@@ -295,7 +295,7 @@ export function rayCastLineAngleEx(
 
   if (!ret) return null;
 
-  return { x, y, z, rx, ry, rz, ocx, ocy, ocz, orx, ory, orz };
+  return { ret, x, y, z, rx, ry, rz, ocx, ocy, ocz, orx, ory, orz };
 }
 
 export function loadFromDff(newId: number, dffFileName: string) {

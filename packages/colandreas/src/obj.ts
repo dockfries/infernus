@@ -35,18 +35,21 @@ export class CA_Object {
       CA_Object.pool.delete(this);
     }
 
+    let destroyed = false;
     if (this.objectInstance && this.objectInstance.isValid()) {
       this.objectInstance.destroy();
-      this.objectInstance = null;
+      destroyed = true;
     }
+    this.objectInstance = null;
 
     const prevId = this.collisionID;
     if (prevId !== INVALID_CA_ID) {
       destroyObject(prevId);
       this.collisionID = INVALID_CA_ID;
+      destroyed = true;
     }
 
-    return prevId;
+    return destroyed ? 1 : 0;
   }
 
   static destroyAll() {
@@ -55,38 +58,44 @@ export class CA_Object {
   }
 
   setPos(x: number, y: number, z: number) {
-    if (this.isValid() <= 0 || !this.objectInstance?.isValid()) return false;
-    this.objectInstance.setPos(x, y, z);
+    if (!this.hasValidCollision()) return false;
+    if (this.objectInstance?.isValid()) this.objectInstance.setPos(x, y, z);
     return setObjectPos(this.collisionID, x, y, z);
   }
 
   setRot(rx: number, ry: number, rz: number) {
-    if (this.isValid() <= 0 || !this.objectInstance?.isValid()) return false;
-    this.objectInstance.setRot(rx, ry, rz);
+    if (!this.hasValidCollision()) return false;
+    if (this.objectInstance?.isValid()) this.objectInstance.setRot(rx, ry, rz);
     return setObjectRot(this.collisionID, rx, ry, rz);
   }
 
   setExtraID(type: number, data: number) {
-    if (this.isValid() <= 0) return false;
+    if (!this.hasValidCollision()) return false;
     return setObjectExtraID(this.collisionID, type, data);
   }
 
   getExtraID(type: number) {
-    if (this.isValid() <= 0) return INVALID_CA_ID;
+    if (!this.hasValidCollision()) return INVALID_CA_ID;
     return getObjectExtraID(this.collisionID, type);
   }
 
+  private hasValidCollision() {
+    return this.collisionID !== INVALID_CA_ID && isValidObject(this.collisionID) > 0;
+  }
+
   isValid() {
-    return isValidObject(this.collisionID);
+    if (this.objectInstance?.isValid()) return true;
+    return this.hasValidCollision();
   }
 
   getCollisionID() {
-    if (this.isValid() <= 0) return -2;
+    if (!this.hasValidCollision()) return -2;
     return this.collisionID;
   }
 
   getObjectId() {
-    if (this.isValid() <= 0) return -2;
-    return this.objectInstance?.id || StreamerMiscellaneous.INVALID_ID;
+    if (this.objectInstance?.isValid()) return this.objectInstance.id;
+    if (!this.isValid()) return -2;
+    return StreamerMiscellaneous.INVALID_ID;
   }
 }
