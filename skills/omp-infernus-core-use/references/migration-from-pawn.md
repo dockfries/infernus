@@ -99,6 +99,32 @@ const result = player.getName();
 console.log(result.name);
 ```
 
+## Float Literals — Do Not Copy Pawn Bit Patterns
+
+Pawn writes typed float constants as bit patterns (`Float:0x...`). The Pawn compiler reinterprets those bits as a float; JavaScript numbers are already numeric values. `samp-node` converts a JS number passed to a `Float:` native argument to a 32-bit float, so copying the hex literal gives a completely different value.
+
+| Pawn                                  | JS / Infernus           |
+| ------------------------------------- | ----------------------- |
+| `Float:0x7F800000`                    | `Infinity`              |
+| `Float:0xFF800000`                    | `-Infinity`             |
+| `Float:0x7FFFFFFF` (NaN sentinel)     | `Number.NaN`            |
+| `Float:0x7F7FFFFF` (max finite float) | `3.4028234663852886e38` |
+| `Float:0x3F800000`                    | `1.0`                   |
+
+```typescript
+// WRONG: 2139095040, not infinity
+player.setHealth(0x7f800000);
+if (health !== 0x7f800000) {
+  /* ... */
+}
+
+// RIGHT
+player.setHealth(Infinity);
+const isValidFloat = Number.isFinite(value);
+```
+
+Integer hex values such as colors (`0xFFFFFFFF`) and bitmasks are unaffected. The trap only applies when a value is a float argument (or is compared/stored as a JS float).
+
 ## Colors
 
 ```pawn

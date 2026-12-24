@@ -43,6 +43,7 @@ The original plugin has the same limitation (its font replaces the same slots). 
 ```typescript
 import {
   RussifierType,
+  getRussifierVersion,
   getRussifierText,
   setPlayerRussifierType,
   getPlayerRussifierType,
@@ -55,10 +56,11 @@ import {
 
 | Function                               | Description                                                                                                                    |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `getRussifierVersion()`                | Returns the upstream plugin version string (`2.0.11`).                                                                         |
 | `getRussifierText(type, str)`          | Convert `str` offline. Returns `{ str, buffer, ret }`; `buffer` is the byte array, `ret` is `false` if `type` is out of range. |
 | `setPlayerRussifierType(player, type)` | Set the player's type, or `RussifierType.Disabled` to disable them. Returns `false` on an invalid type.                        |
 | `getPlayerRussifierType(player)`       | The type the player explicitly set, or `RussifierType.Disabled` if they never did.                                             |
-| `setDefaultRussifierType(type)`        | Default for players who never set their own, or `RussifierType.Disabled` to turn it off.                                       |
+| `setDefaultRussifierType(type)`        | Default for players who never set their own; a valid type also re-enables a disabled default, `Disabled` turns it off.         |
 | `getDefaultRussifierType()`            | Current default type, or `RussifierType.Disabled`.                                                                             |
 | `isDefaultRussifierEnabled()`          | Whether the default is enabled (it is, on import).                                                                             |
 | `toggleDefaultRussifier(enabled)`      | Turn the default on/off.                                                                                                       |

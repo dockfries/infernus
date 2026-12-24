@@ -80,6 +80,8 @@ onPlayerDamage(({ editable, next }) => {
 });
 onPlayerPrepareDeath(({ player, animLib, animName, editable, next }) => {
   editable.respawnTime = 2000;
+  editable.animLib = "PED";
+  editable.animName = "IDLE_stance";
   return next();
 });
 onRejectedHit(({ player, hit, next }) => {
@@ -95,6 +97,10 @@ import {
   getWeaponMaxRange,
   getWeaponShootRate,
   getRespawnTime,
+  getPlayerMaxHealth,
+  getPlayerMaxArmour,
+  getLastDamageHealth,
+  getLastDamageArmour,
   getCbugAllowed,
   getRejectedHit,
   averageHitRate,
@@ -108,14 +114,14 @@ import {
 } from "@infernus/weapon-config";
 ```
 
-| Function                       | Returns                                  | Description                                                                                                                      |
-| ------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `getHealthBarPosition(player)` | `{ ret, x, y }`                          | Get health bar position for a player; pass `InvalidEnum.PLAYER_ID` for the global default (the player arg is **required**)       |
-| `getHealthBarSize(player)`     | `{ ret, x, y }`                          | Get health bar size for a player; pass `InvalidEnum.PLAYER_ID` for the global default (required)                                 |
-| `getHealthBarPadding(player)`  | `{ ret, padding }`                       | Get health bar padding `[top, right, bottom, left]` for a player; pass `InvalidEnum.PLAYER_ID` for the global default (required) |
-| `getHealthBarColor(player?)`   | `{ ret, borderColor, bgColor, fgColor }` | Get health bar colors; the player arg is optional (defaults to `InvalidEnum.PLAYER_ID`)                                          |
+| Function                        | Returns                                  | Description                                                                                                                              |
+| ------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `getHealthBarPosition(player?)` | `{ ret, x, y }`                          | Get health bar position for a player; omit `player` (or pass `InvalidEnum.PLAYER_ID`) for the global default                             |
+| `getHealthBarSize(player?)`     | `{ ret, x, y }`                          | Get health bar size for a player; omit `player` (or pass `InvalidEnum.PLAYER_ID`) for the global default                                 |
+| `getHealthBarPadding(player?)`  | `{ ret, padding }`                       | Get health bar padding `[top, right, bottom, left]` for a player; omit `player` (or pass `InvalidEnum.PLAYER_ID`) for the global default |
+| `getHealthBarColor(player?)`    | `{ ret, borderColor, bgColor, fgColor }` | Get health bar colors; the player arg is optional (defaults to `InvalidEnum.PLAYER_ID`)                                                  |
 
-> `getHealthBarPosition` / `getHealthBarSize` / `getHealthBarPadding` **require** a player argument (pass `InvalidEnum.PLAYER_ID` for global defaults). Only `getHealthBarColor` has a default.
+> `getHealthBarPosition` / `getHealthBarSize` / `getHealthBarPadding` / `getHealthBarColor` all default `player` to `InvalidEnum.PLAYER_ID`, returning the global defaults.
 
 ## Set Functions
 
@@ -125,6 +131,9 @@ import {
   setWeaponMaxRange,
   setWeaponShootRate,
   setRespawnTime,
+  setPlayerMaxHealth,
+  setPlayerMaxArmour,
+  resyncPlayer,
   setCbugAllowed,
   setCbugDeathDelay,
   setCustomArmourRules,

@@ -27,10 +27,10 @@ import {
   rayCastLineID, // → { ret, x, y, z } | null (NO object ID despite the name)
   rayCastLineExtraID, // → (type, ...) → { ret, x, y, z } | null
   rayCastLineAngle, // → { x, y, z, rx, ry, rz } | null
-  rayCastLineAngleEx, // → extended with surface angles
+  rayCastLineAngleEx, // → { ret, x, y, z, rx, ry, rz, ocx, ocy, ocz, orx, ory, orz } | null
   rayCastLineNormal, // → { x, y, z, nx, ny, nz } | null
   rayCastReflectionVector, // → { x, y, z, nx, ny, nz } | null
-  rayCastLineEx, // → extended with rotation/contact
+  rayCastLineEx, // → { ret, x, y, z, rx, ry, rz, rw, cx, cy, cz } | null
   rayCastMultiLine, // → { collisions, x[], y[], z[], dist[], modelIds[] }
   contactTest, // → boolean
 } from "@infernus/colandreas";
@@ -92,7 +92,7 @@ obj.setPos(x, y, z);           // → boolean
 obj.setRot(rx, ry, rz);         // → boolean
 obj.setExtraID(type, data);     // → boolean
 obj.getExtraID(type);           // → number
-obj.isValid();                  // → number
+obj.isValid();                  // → boolean
 obj.getCollisionID();           // → number
 obj.getObjectId();              // → number
 obj.destroy();
@@ -100,12 +100,14 @@ obj.destroy();
 CA_Object.destroyAll();
 ```
 
+`dc` defaults to `false` (static collision without a managed ColAndreas slot). Pass `dc = true` when you need a movable/destroyable managed collision; `newObject = false` creates only the collision, without a visual streamer object.
+
 ## Defines
 
 ```typescript
 MAX_CA_OBJECTS = 50000;
 WATER_OBJECT = 20000;
-FLOAT_INFINITY = 2139095040;
+FLOAT_INFINITY = Infinity;
 MAX_MULTICAST_SIZE = 99;
 INVALID_CA_ID = -1;
 ```

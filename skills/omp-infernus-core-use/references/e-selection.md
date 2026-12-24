@@ -18,7 +18,7 @@ const menu = new ModelSelectionMenu({
   player,
   models: [{ modelId: 0 }, { modelId: 29, modelText: "Cool people only" }],
   headerText: "Select a skin",
-  maxItemPerPage: 20,
+  maxItemPerPage: 18,
   bannerColor: "#333",
   menuBgColor: "#222",
   menuTextColor: "#fff",
@@ -31,6 +31,8 @@ const model: IModelData | null = await menu.show();
 
 menu.setPage(page); // → boolean, navigate to page
 ```
+
+`maxItemPerPage` defaults to 18 and must be an integer from 1 to 18; the layout fits 3 rows of 6 items.
 
 ## Interfaces
 

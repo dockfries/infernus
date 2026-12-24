@@ -12,6 +12,14 @@ File format converter from `.rec` to `.json` and vice versa, which NPCs use in S
 
 Special thanks to [samp-rec-to-csv](https://github.com/WoutProvost/samp-rec-to-csv).
 
+## Notice
+
+Standard JSON cannot preserve negative zero (`JSON.stringify(-0)` outputs `"0"`).
+`.rec` files can contain negative-zero floats in `rotation`. Passing the array
+returned by `recToJson()` directly to `jsonToRec()` preserves the original bytes,
+but after `JSON.stringify` / `JSON.parse` those values become `0`, changing the
+float sign bit in the written file. They remain numerically equivalent.
+
 ## Example
 
 ```ts

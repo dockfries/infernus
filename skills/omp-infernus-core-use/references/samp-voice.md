@@ -88,7 +88,8 @@ SampVoiceStream.getInstances(type?);               // → SampVoiceStream[]
 
 // Local stream extra methods (SampVoiceLocalStream extends SampVoiceStream)
 localStream.updateDistance(distance);
-localStream.updatePosition(x, y, z);
+// Point streams only (SampVoicePointStream extends SampVoiceLocalStream)
+pointStream.updatePosition(x, y, z);
 
 // Dynamic local streams (include maxPlayers param)
 const dynPlayer = new DynamicLocalPlayerStream(distance, maxPlayers, player, color = SV_NULL, name);
@@ -147,7 +148,7 @@ const empty   = new EmptyEffect();
 // Base SampVoiceEffect methods
 effect.attachStream(stream);
 effect.detachStream(stream);
-effect.appendFilter(filter: SvFilterEnum, ...args);   // → boolean
+effect.appendFilter(filter: SvFilterEnum, priority, ...args);   // → boolean
 effect.removeFilter(filter: SvFilterEnum, priority);   // → boolean
 effect.delete();
 
@@ -156,7 +157,8 @@ SampVoiceEffect.getInstance(ptr);                      // → SampVoiceEffect | 
 SampVoiceEffect.getInstances();                        // → SampVoiceEffect[]
 ```
 
-Each effect's `appendFilter` accepts filter-specific args (use `SvFilterEnum`):
+`appendFilter` takes the filter priority named explicitly, followed by the
+filter-specific args (use `SvFilterEnum`):
 
 | Filter        | Args                                                                                                                                          |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -213,6 +215,8 @@ enum SvTargetEnum {
 ```typescript
 SV_NULL = 0;
 SV_INFINITY = -1;
-SV_VERSION = 11;
+SV_VERSION = 0x04000000;
 SV_CHANNELS_ALL = -1;
+SV_FALSE = false;
+SV_TRUE = true;
 ```

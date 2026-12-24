@@ -32,6 +32,10 @@ Drift.isDamageCheckEnabled(player?);
 Drift.isPlayerDrifting(player);     // → boolean
 ```
 
+Per-player detection and damage flags start disabled (matching upstream). Enable
+them with `Drift.enableDetection(player)` / `Drift.enableDamageCheck(player)`;
+the optional no-player calls only change the global flag.
+
 ## DriftEvent
 
 ```typescript

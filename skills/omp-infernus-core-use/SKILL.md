@@ -108,6 +108,7 @@ If they ask about **ecosystem context** (polyfills, versions, omp-node), read `r
 - **`getInstance(id, player?)` looks up by numeric entity ID** in either the global pool or the per-player pool. It does NOT accept config objects. `getInstances(player?)` returns all instances optionally filtered by player.
 - **Events use a middleware pipeline** — call `next()` to continue, return `true`/`false` to override native default.
 - **Colors accept multiple formats**: `"#fff"`, `"#ff0000"`, `-1` (ARGB), `"(255,0,0,255)"` (rgba).
+- **Never copy Pawn `Float:0x...` bit-pattern literals into JS.** A JS `f` argument is converted numerically by samp-node: use `Infinity` / `-Infinity` / `NaN` / `3.4028234663852886e38` instead. See `references/migration-from-pawn.md#float-literals--do-not-copy-pawn-bit-patterns`.
 - **Russian text needs `cp1251` on `GameText`/`TextDraw` when using `@infernus/rustext`.** Its glyph table is cp1251-indexed, and the defaults (`win1252`, `ISO-8859-1`) turn Cyrillic into `?` before the package can see it. See `references/rustext.md`.
 - **Charset is split by direction (0.16+).** `player.inputCharset` decodes what the player sends (name, chat, commands); `player.outputCharset` encodes what the player receives (messages, dialogs, chat bubbles). `player.charset` no longer exists — assign both to keep the old behavior.
 - **Reference [open.mp docs](https://open.mp/docs)** for native parameter ranges and behavior.

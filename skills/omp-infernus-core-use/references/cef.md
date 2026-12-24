@@ -17,11 +17,12 @@ import { CefBrowser, CefEvent } from "@infernus/cef";
 const browser = new CefBrowser({
     type: "2dPlayer",
     player, url: "http://example.com",
-    width: 800, height: 600,
     focused: true,
     controlsChat: false,
 });
 browser.create();
+// create() sends an asynchronous request. Wait for
+// CefEvent.onBrowserCreated { success: true } before using the browser.
 
 // Methods
 browser.setVisible(visible);              // show/hide
@@ -91,7 +92,7 @@ CefEvent.onDownloadFinish(({ player, next }) => {
 CefEvent.onReady(({ player, next }) => {
   return next();
 });
-CefEvent.onBrowserCreated(({ player, browser, success, code, reason, next }) => {
+CefEvent.onBrowserCreated(({ player, browserId, browser, success, code, reason, next }) => {
   return next();
 });
 CefEvent.onPressKey(({ player, key, scanCode, modifiers, down, repeat, next }) => {
@@ -100,7 +101,7 @@ CefEvent.onPressKey(({ player, key, scanCode, modifiers, down, repeat, next }) =
 CefEvent.onChatInputState(({ player, open, next }) => {
   return next();
 });
-CefEvent.onRecv(({ player, browser, raw, data, buffer, next }) => {
+CefEvent.onRecv(({ player, browserId, browser, raw, data, buffer, next }) => {
   return next();
 });
 ```
@@ -141,7 +142,8 @@ enum CefHudComponentEnum {
 
 ## Exception
 
-`CefException` is thrown on browser creation failure, invalid resource operations, or native errors.
+`CefException` is thrown on invalid browser state or id-generation failure. Asynchronous
+creation failure is reported by `CefEvent.onBrowserCreated` with `success: false`.
 
 ```typescript
 import { CefException } from "@infernus/cef";
@@ -166,6 +168,8 @@ interface CefBrowserOptions extends CefCommonOptions {
 interface CefWorldBrowserOptions extends CefCommonOptions {
   type: "3dWorld";
   textureName: string;
+  width: number;
+  height: number;
 }
 interface CefWorld2DBrowserOptions extends CefCommonOptions {
   type: "2dWorld";

@@ -67,6 +67,14 @@ recToJson(filePath); // → Promise<any[]>  — parse .rec file to JSON
 jsonToRec(filePath, data); // → Promise<void> — write JSON to .rec file
 ```
 
+## JSON round-trip limitation
+
+Standard JSON has no negative zero: `JSON.stringify(-0)` produces `"0"`. Real
+`.rec` files can contain `-0` in `rotation`, so passing the `recToJson()` data
+through `JSON.stringify` / `JSON.parse` before `jsonToRec()` loses the sign bit
+and writes different bytes (the values remain numerically equivalent). Passing
+the returned array directly to `jsonToRec()` preserves the original bytes.
+
 ## Enums
 
 ```typescript

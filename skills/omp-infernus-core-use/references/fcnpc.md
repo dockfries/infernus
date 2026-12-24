@@ -32,7 +32,7 @@ npc.setVelocity(x, y, z);          npc.getVelocity();
 npc.giveVelocity(x, y, z);         npc.setSpeed(speed);
 npc.getSpeed();                    npc.getDestination();
 npc.goto(x, y, z, type, speed, mode, pathFinding, radius, setAngle, minDist, stopDelay);
-npc.gotoPlayer(player, ...);
+npc.gotoPlayer(player, type, speed, mode, pathFinding, radius, setAngle, minDist, distCheck, stopDelay);
 npc.stop();                        npc.isMoving();
 
 // Aiming & Combat
@@ -67,7 +67,7 @@ npc.getCustomSkin();
 npc.setAnimation(animId, delta, loop, lockX, lockY, freeze, time);
 npc.setAnimationByName(name, ...);
 npc.resetAnimation();              npc.getAnimation();
-npc.applyAnimation(...);           npc.clearAnimations();
+npc.applyAnimation(animLib, animName, delta, loop, lockX, lockY, freeze, time); npc.clearAnimations();
 npc.setFightingStyle(style);
 
 // Vehicle
