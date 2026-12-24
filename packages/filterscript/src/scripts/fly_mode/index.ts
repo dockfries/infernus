@@ -33,20 +33,15 @@ function getMoveDirectionFromKeys(ud: KeysEnum, lr: KeysEnum) {
   let direction = 0;
 
   if (lr < 0) {
-    if (ud < 0)
-      direction = Move.FORWARD_LEFT; // Up & Left key pressed
-    else if (ud > 0)
-      direction = Move.BACK_LEFT; // Back & Left key pressed
+    if (ud < 0) direction = Move.FORWARD_LEFT; // Up & Left key pressed
+    else if (ud > 0) direction = Move.BACK_LEFT; // Back & Left key pressed
     else direction = Move.LEFT; // Left key pressed
   } else if (lr > 0) {
     // Right pressed
-    if (ud < 0)
-      direction = Move.FORWARD_RIGHT; // Up & Right key pressed
-    else if (ud > 0)
-      direction = Move.BACK_RIGHT; // Back & Right key pressed
+    if (ud < 0) direction = Move.FORWARD_RIGHT; // Up & Right key pressed
+    else if (ud > 0) direction = Move.BACK_RIGHT; // Back & Right key pressed
     else direction = Move.RIGHT; // Right key pressed
-  } else if (ud < 0)
-    direction = Move.FORWARD; // Up key pressed
+  } else if (ud < 0) direction = Move.FORWARD; // Up key pressed
   else if (ud > 0) direction = Move.BACK; // Down key pressed
 
   return direction;
