@@ -44,7 +44,7 @@ const [onDriveByShot] = defineEvent({
 
 const [onStunt] = defineEvent({
   name: "OnPlayerStunt",
-  identifier: "iiia",
+  identifier: "iiiai",
   beforeEach(
     playerId: number,
     stuntId: number,
@@ -62,7 +62,7 @@ const [onStunt] = defineEvent({
 
 const [onResolutionChange] = defineEvent({
   name: "OnPlayerResolutionChange",
-  identifier: "iiia",
+  identifier: "iii",
   beforeEach(playerId: number, x: number, y: number) {
     return {
       player: Player.getInstance(playerId)!,
@@ -114,7 +114,8 @@ const [onChangeRadioStation] = defineEvent({
     return {
       player: Player.getInstance(playerId)!,
       stationId,
-      vehicle: Vehicle.getInstance(vehicleId)!,
+      vehicleId,
+      vehicle: Vehicle.getInstance(vehicleId),
     };
   },
 });
@@ -129,18 +130,18 @@ const [onDrinkSprunk] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPKey] = defineEvent({
-//   name: "OnPlayerSAMPPKey",
-//   identifier: "iiis",
-//   beforeEach(playerId: number, keyId: number, keyState: number, action: string) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       keyId,
-//       keyState,
-//       action,
-//     };
-//   },
-// });
+const [onPlayerSAMPPKey] = defineEvent({
+  name: "OnPlayerSAMPPKey",
+  identifier: "iiis",
+  beforeEach(playerId: number, keyId: number, keyState: number, action: string) {
+    return {
+      player: Player.getInstance(playerId)!,
+      keyId,
+      keyState,
+      action,
+    };
+  },
+});
 
 const [onReady] = defineEvent({
   name: "OnPlayerOMPPlusReady",
@@ -165,29 +166,29 @@ const [onKey] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPTargetMode] = defineEvent({
-//   name: "OnPlayerSAMPPTargetMode",
-//   identifier: "iii",
-//   beforeEach(playerId: number, targetId: number, opened: number) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       targetId,
-//       opened: !!opened,
-//     };
-//   },
-// });
+const [onPlayerSAMPPTargetMode] = defineEvent({
+  name: "OnPlayerSAMPPTargetMode",
+  identifier: "iii",
+  beforeEach(playerId: number, targetId: number, opened: number) {
+    return {
+      player: Player.getInstance(playerId)!,
+      targetId,
+      opened: !!opened,
+    };
+  },
+});
 
-// const [onPlayerSAMPPTargetSelect] = defineEvent({
-//   name: "OnPlayerSAMPPTargetSelect",
-//   identifier: "iii",
-//   beforeEach(playerId: number, targetId: number, optionId: number) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       targetId,
-//       optionId,
-//     };
-//   },
-// });
+const [onPlayerSAMPPTargetSelect] = defineEvent({
+  name: "OnPlayerSAMPPTargetSelect",
+  identifier: "iii",
+  beforeEach(playerId: number, targetId: number, optionId: number) {
+    return {
+      player: Player.getInstance(playerId)!,
+      targetId,
+      optionId,
+    };
+  },
+});
 
 const [onTargetMode] = defineEvent({
   name: "OnPlayerOMPPlusTargetMode",
@@ -213,192 +214,192 @@ const [onTargetSelect] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPBuildSelect] = defineEvent({
-//   name: "OnPlayerSAMPPBuildSelect",
-//   identifier: "iii",
-//   beforeEach(playerId: number, sessionId: number, partId: number) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildSelect] = defineEvent({
+  name: "OnPlayerSAMPPBuildSelect",
+  identifier: "iii",
+  beforeEach(playerId: number, sessionId: number, partId: number) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPlace] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPlace",
-//   identifier: "iiiii",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPlace] = defineEvent({
+  name: "OnPlayerSAMPPBuildPlace",
+  identifier: "iiiii",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPlaceEx] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPlaceEx",
-//   identifier: "iiiiiifff",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//     hasAimHit: number,
-//     aimX: number,
-//     aimY: number,
-//     aimZ: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//       hasAimHit: !!hasAimHit,
-//       aimX,
-//       aimY,
-//       aimZ,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPlaceEx] = defineEvent({
+  name: "OnPlayerSAMPPBuildPlaceEx",
+  identifier: "iiiiiifff",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+    hasAimHit: number,
+    aimX: number,
+    aimY: number,
+    aimZ: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+      hasAimHit: !!hasAimHit,
+      aimX,
+      aimY,
+      aimZ,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPlaceGroundEx] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPlaceGroundEx",
-//   identifier: "iiiiiifffiff",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//     hasAimHit,
-//     aimX: number,
-//     aimY: number,
-//     aimZ: number,
-//     aimSurfaceState: number,
-//     footprintMinGroundZ: number,
-//     footprintMaxGroundZ: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//       hasAimHit: !!hasAimHit,
-//       aimX,
-//       aimY,
-//       aimZ,
-//       aimSurfaceState,
-//       footprintMinGroundZ,
-//       footprintMaxGroundZ,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPlaceGroundEx] = defineEvent({
+  name: "OnPlayerSAMPPBuildPlaceGroundEx",
+  identifier: "iiiiiifffiff",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+    hasAimHit,
+    aimX: number,
+    aimY: number,
+    aimZ: number,
+    aimSurfaceState: number,
+    footprintMinGroundZ: number,
+    footprintMaxGroundZ: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+      hasAimHit: !!hasAimHit,
+      aimX,
+      aimY,
+      aimZ,
+      aimSurfaceState,
+      footprintMinGroundZ,
+      footprintMaxGroundZ,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildCancel] = defineEvent({
-//   name: "OnPlayerSAMPPBuildCancel",
-//   identifier: "ii",
-//   beforeEach(playerId: number, sessionId: number) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildCancel] = defineEvent({
+  name: "OnPlayerSAMPPBuildCancel",
+  identifier: "ii",
+  beforeEach(playerId: number, sessionId: number) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPreview] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPreview",
-//   identifier: "iiiii",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPreview] = defineEvent({
+  name: "OnPlayerSAMPPBuildPreview",
+  identifier: "iiiii",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPreviewEx] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPreviewEx",
-//   identifier: "iiiiiifff",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//     hasAimHit: number,
-//     aimX: number,
-//     aimY: number,
-//     aimZ: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//       hasAimHit: !!hasAimHit,
-//       aimX,
-//       aimY,
-//       aimZ,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPreviewEx] = defineEvent({
+  name: "OnPlayerSAMPPBuildPreviewEx",
+  identifier: "iiiiiifff",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+    hasAimHit: number,
+    aimX: number,
+    aimY: number,
+    aimZ: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+      hasAimHit: !!hasAimHit,
+      aimX,
+      aimY,
+      aimZ,
+    };
+  },
+});
 
-// const [onPlayerSAMPPBuildPreviewGroundEx] = defineEvent({
-//   name: "OnPlayerSAMPPBuildPreviewGroundEx",
-//   identifier: "iiiiiifffiff",
-//   beforeEach(
-//     playerId: number,
-//     sessionId: number,
-//     partId: number,
-//     rotationStep: number,
-//     flipped: number,
-//     hasAimHit: number,
-//     aimX: number,
-//     aimY: number,
-//     aimZ: number,
-//     aimSurfaceState: number,
-//     footprintMinGroundZ: number,
-//     footprintMaxGroundZ: number,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       sessionId,
-//       partId,
-//       rotationStep,
-//       flipped: !!flipped,
-//       hasAimHit: !!hasAimHit,
-//       aimX,
-//       aimY,
-//       aimZ,
-//       aimSurfaceState,
-//       footprintMinGroundZ,
-//       footprintMaxGroundZ,
-//     };
-//   },
-// });
+const [onPlayerSAMPPBuildPreviewGroundEx] = defineEvent({
+  name: "OnPlayerSAMPPBuildPreviewGroundEx",
+  identifier: "iiiiiifffiff",
+  beforeEach(
+    playerId: number,
+    sessionId: number,
+    partId: number,
+    rotationStep: number,
+    flipped: number,
+    hasAimHit: number,
+    aimX: number,
+    aimY: number,
+    aimZ: number,
+    aimSurfaceState: number,
+    footprintMinGroundZ: number,
+    footprintMaxGroundZ: number,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      sessionId,
+      partId,
+      rotationStep,
+      flipped: !!flipped,
+      hasAimHit: !!hasAimHit,
+      aimX,
+      aimY,
+      aimZ,
+      aimSurfaceState,
+      footprintMinGroundZ,
+      footprintMaxGroundZ,
+    };
+  },
+});
 
 const [onBuildSelect] = defineEvent({
   name: "OnPlayerOMPPlusBuildSelect",
@@ -554,7 +555,7 @@ const [onBuildPreviewEx] = defineEvent({
 });
 
 const [onBuildPreviewGroundEx] = defineEvent({
-  name: "onPlayerOMPPlusBuildPreviewGroundEx",
+  name: "OnPlayerOMPPlusBuildPreviewGroundEx",
   identifier: "iiiiiifffiff",
   beforeEach(
     playerId: number,
@@ -587,27 +588,27 @@ const [onBuildPreviewGroundEx] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPUIEvent] = defineEvent({
-//   name: "OnPlayerSAMPPUIEvent",
-//   identifier: "isiiss",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     eventType: number,
-//     slot: number,
-//     element: string,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       eventType,
-//       slot,
-//       element,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPUIEvent] = defineEvent({
+  name: "OnPlayerSAMPPUIEvent",
+  identifier: "isiiss",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    eventType: number,
+    slot: number,
+    element: string,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      eventType,
+      slot,
+      element,
+      payload,
+    };
+  },
+});
 
 const [onUIEvent] = defineEvent({
   name: "OnPlayerOMPPlusUIEvent",
@@ -631,25 +632,25 @@ const [onUIEvent] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPInventoryClick] = defineEvent({
-//   name: "OnPlayerSAMPPInventoryClick",
-//   identifier: "isiis",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     slot: number,
-//     eventType: number,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       eventType,
-//       slot,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPInventoryClick] = defineEvent({
+  name: "OnPlayerSAMPPInventoryClick",
+  identifier: "isiis",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    slot: number,
+    eventType: number,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      eventType,
+      slot,
+      payload,
+    };
+  },
+});
 
 const [onInventoryClick] = defineEvent({
   name: "OnPlayerOMPPlusInventoryClick",
@@ -671,25 +672,25 @@ const [onInventoryClick] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPInventoryDrop] = defineEvent({
-//   name: "OnPlayerSAMPPInventoryDrop",
-//   identifier: "isiis",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     fromSlot: number,
-//     toSlot: number,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       fromSlot,
-//       toSlot,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPInventoryDrop] = defineEvent({
+  name: "OnPlayerSAMPPInventoryDrop",
+  identifier: "isiis",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    fromSlot: number,
+    toSlot: number,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      fromSlot,
+      toSlot,
+      payload,
+    };
+  },
+});
 
 const [onInventoryDrop] = defineEvent({
   name: "OnPlayerOMPPlusInventoryDrop",
@@ -711,19 +712,19 @@ const [onInventoryDrop] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPInventoryAction] = defineEvent({
-//   name: "OnPlayerSAMPPInventoryAction",
-//   identifier: "isiss",
-//   beforeEach(playerId: number, documentId: string, slot: number, action: string, payload: string) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       slot,
-//       action,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPInventoryAction] = defineEvent({
+  name: "OnPlayerSAMPPInventoryAction",
+  identifier: "isiss",
+  beforeEach(playerId: number, documentId: string, slot: number, action: string, payload: string) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      slot,
+      action,
+      payload,
+    };
+  },
+});
 
 const [onInventoryAction] = defineEvent({
   name: "OnPlayerOMPPlusInventoryAction",
@@ -739,19 +740,19 @@ const [onInventoryAction] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPInventorySplit] = defineEvent({
-//   name: "OnPlayerSAMPPInventorySplit",
-//   identifier: "isiis",
-//   beforeEach(playerId: number, documentId: string, slot: number, amount: number, payload: string) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       slot,
-//       amount,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPInventorySplit] = defineEvent({
+  name: "OnPlayerSAMPPInventorySplit",
+  identifier: "isiis",
+  beforeEach(playerId: number, documentId: string, slot: number, amount: number, payload: string) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      slot,
+      amount,
+      payload,
+    };
+  },
+});
 
 const [onInventorySplit] = defineEvent({
   name: "OnPlayerOMPPlusInventorySplit",
@@ -767,31 +768,31 @@ const [onInventorySplit] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPWorkspaceDrop] = defineEvent({
-//   name: "OnPlayerSAMPPWorkspaceDrop",
-//   identifier: "issisiis",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     fromPane: string,
-//     fromSlot: number,
-//     toPane: string,
-//     toSlot: number,
-//     amount: number,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       fromPane,
-//       fromSlot,
-//       toPane,
-//       toSlot,
-//       amount,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPWorkspaceDrop] = defineEvent({
+  name: "OnPlayerSAMPPWorkspaceDrop",
+  identifier: "issisiis",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    fromPane: string,
+    fromSlot: number,
+    toPane: string,
+    toSlot: number,
+    amount: number,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      fromPane,
+      fromSlot,
+      toPane,
+      toSlot,
+      amount,
+      payload,
+    };
+  },
+});
 
 const [onWorkspaceDrop] = defineEvent({
   name: "OnPlayerOMPPlusWorkspaceDrop",
@@ -819,27 +820,27 @@ const [onWorkspaceDrop] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPWorkspaceAction] = defineEvent({
-//   name: "OnPlayerSAMPPWorkspaceAction",
-//   identifier: "ississ",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     paneId: string,
-//     slot: number,
-//     action: string,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       paneId,
-//       slot,
-//       action,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPWorkspaceAction] = defineEvent({
+  name: "OnPlayerSAMPPWorkspaceAction",
+  identifier: "ississ",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    paneId: string,
+    slot: number,
+    action: string,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      paneId,
+      slot,
+      action,
+      payload,
+    };
+  },
+});
 
 const [onWorkspaceAction] = defineEvent({
   name: "OnPlayerOMPPlusWorkspaceAction",
@@ -863,27 +864,27 @@ const [onWorkspaceAction] = defineEvent({
   },
 });
 
-// const [onPlayerSAMPPWorkspaceSplit] = defineEvent({
-//   name: "OnPlayerSAMPPWorkspaceSplit",
-//   identifier: "issiis",
-//   beforeEach(
-//     playerId: number,
-//     documentId: string,
-//     paneId: string,
-//     slot: number,
-//     amount: number,
-//     payload: string,
-//   ) {
-//     return {
-//       player: Player.getInstance(playerId)!,
-//       documentId,
-//       paneId,
-//       slot,
-//       amount,
-//       payload,
-//     };
-//   },
-// });
+const [onPlayerSAMPPWorkspaceSplit] = defineEvent({
+  name: "OnPlayerSAMPPWorkspaceSplit",
+  identifier: "issiis",
+  beforeEach(
+    playerId: number,
+    documentId: string,
+    paneId: string,
+    slot: number,
+    amount: number,
+    payload: string,
+  ) {
+    return {
+      player: Player.getInstance(playerId)!,
+      documentId,
+      paneId,
+      slot,
+      amount,
+      payload,
+    };
+  },
+});
 
 const [onWorkspaceSplit] = defineEvent({
   name: "OnPlayerOMPPlusWorkspaceSplit",
@@ -939,4 +940,23 @@ export const OMPPEvent = {
   onWorkspaceDrop,
   onWorkspaceAction,
   onWorkspaceSplit,
+  onPlayerSAMPPKey,
+  onPlayerSAMPPTargetMode,
+  onPlayerSAMPPTargetSelect,
+  onPlayerSAMPPBuildSelect,
+  onPlayerSAMPPBuildPlace,
+  onPlayerSAMPPBuildPlaceEx,
+  onPlayerSAMPPBuildPlaceGroundEx,
+  onPlayerSAMPPBuildCancel,
+  onPlayerSAMPPBuildPreview,
+  onPlayerSAMPPBuildPreviewEx,
+  onPlayerSAMPPBuildPreviewGroundEx,
+  onPlayerSAMPPUIEvent,
+  onPlayerSAMPPInventoryClick,
+  onPlayerSAMPPInventoryDrop,
+  onPlayerSAMPPInventoryAction,
+  onPlayerSAMPPInventorySplit,
+  onPlayerSAMPPWorkspaceDrop,
+  onPlayerSAMPPWorkspaceAction,
+  onPlayerSAMPPWorkspaceSplit,
 };

@@ -32,7 +32,7 @@ export class OMPP {
   ) {
     return samp.callNative(
       "SetPlayerCheckpointEx",
-      "ifffiiifii",
+      "iffffiifii",
       player.id,
       x,
       y,
@@ -66,7 +66,7 @@ export class OMPP {
   ) {
     return samp.callNative(
       "SetPlayerRaceCheckpointEx",
-      "iiffffffiiifi",
+      "iifffffffiifi",
       player.id,
       type,
       x,
@@ -119,7 +119,7 @@ export class OMPP {
   }
 
   static isInPauseMenu(player: Player) {
-    return samp.callNative("IsPlayerInPauseMenu", "i", player.id) as boolean;
+    return !!samp.callNative("IsPlayerInPauseMenu", "i", player.id);
   }
 
   static setHUDComponentColour(player: Player, componentId: number, colour: number | string) {
@@ -162,6 +162,10 @@ export class OMPP {
 
   static isUsing(player: Player) {
     return !!samp.callNative("IsUsingOMPPlus", "i", player.id);
+  }
+
+  static isUsingSAMPP(player: Player) {
+    return !!samp.callNative("IsUsingSAMPP", "i", player.id);
   }
 
   static hasFeature(player: Player, feature: number) {
@@ -312,7 +316,7 @@ export class OMPP {
       ttlMs,
       flags,
       action,
-    );
+    ) as number;
   }
 
   static endKeyCapture(player: Player, key: number, action = "") {
@@ -566,7 +570,7 @@ export class OMPP {
     player: Player,
     documentId: string,
     slot: number,
-    actions: string[],
+    actions: string,
   ) {
     return samp.callNative(
       "SAMPP_InventorySetSlotActions",

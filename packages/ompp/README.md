@@ -10,6 +10,14 @@ A wrapper of the popular [OpenMP-Plus component](https://github.com/Rohatcengizh
 pnpm add @infernus/core @infernus/ompp
 ```
 
+### `OnPlayerStunt` details
+
+Upstream declares `OnPlayerStunt(playerid, stuntid, money, details[])`.
+The wrapper registers the identifier `iiiai`: the `a` specifier reads the
+cell following the details pointer as the array length. The trailing `i` only
+consumes that length cell and is ignored by `samp-node`. The callback context
+contains `player`, `stuntId`, `money`, and `details`.
+
 ## Example
 
 TODO
