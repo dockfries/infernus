@@ -70,16 +70,18 @@ export const NPC_Move = (
   targetPosZ: number,
   moveType: number,
   moveSpeed: number,
+  stopRange: number = 0.2,
 ) => {
   return !!samp.callNative(
     "NPC_Move",
-    "ifffif",
+    "ifffiff",
     id,
     targetPosX,
     targetPosY,
     targetPosZ,
     moveType,
     moveSpeed,
+    stopRange,
   );
 };
 
@@ -88,8 +90,21 @@ export const NPC_MoveToPlayer = (
   playerId: number,
   moveType: number,
   moveSpeed: number,
+  stopRange: number = 0.2,
+  updateDelayMS: number = 500,
+  autoRestart: boolean = false,
 ) => {
-  return !!samp.callNative("NPC_MoveToPlayer", "iiif", id, playerId, moveType, moveSpeed);
+  return !!samp.callNative(
+    "NPC_MoveToPlayer",
+    "iiiffii",
+    id,
+    playerId,
+    moveType,
+    moveSpeed,
+    stopRange,
+    updateDelayMS,
+    autoRestart,
+  );
 };
 
 export const NPC_StopMove = (id: number) => {
@@ -158,11 +173,10 @@ export const NPC_ApplyAnimation = (
   lockY: boolean,
   freeze: boolean,
   time: number,
-  sync: number,
 ) => {
   return !!samp.callNative(
     "NPC_ApplyAnimation",
-    "issfiiiiii",
+    "issfiiiii",
     id,
     animLib,
     animName,
@@ -172,7 +186,6 @@ export const NPC_ApplyAnimation = (
     lockY,
     freeze,
     time,
-    sync,
   );
 };
 
@@ -275,7 +288,7 @@ export const NPC_GetAmmoInClip = (id: number) => {
 
 export const NPC_Shoot = (
   id: number,
-  weapon: WeaponStatesEnum,
+  weapon: WeaponEnum,
   hitId: number,
   hitType: BulletHitTypesEnum,
   endPointX: number,
@@ -289,7 +302,7 @@ export const NPC_Shoot = (
 ) => {
   return !!samp.callNative(
     "NPC_Shoot",
-    "iiiffffffii",
+    "iiiiffffffii",
     id,
     weapon,
     hitId,
@@ -672,7 +685,7 @@ export const NPC_IsPlayingNode = (id: number) => {
 };
 
 export const NPC_ChangeNode = (id: number, nodeId: number, link: number) => {
-  return !!samp.callNative("NPC_ChangeNode", "iii", id, nodeId, link);
+  return samp.callNative("NPC_ChangeNode", "iii", id, nodeId, link) as number;
 };
 
 export const NPC_UpdateNodePoint = (id: number, pointId: number) => {

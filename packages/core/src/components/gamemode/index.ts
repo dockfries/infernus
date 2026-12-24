@@ -25,6 +25,7 @@ export class GameMode {
 
   static onInit = onInit;
   static onExit = onExit;
+  static exit = w.GameModeExit;
   static onIncomingConnection = onIncomingConnection;
   static onRconCommand = onRconCommand;
   static onRconLoginAttempt = onRconLoginAttempt;
@@ -79,7 +80,6 @@ export class GameMode {
     w.SetWorldTime(hour);
   }
   static getWorldTime = w.GetWorldTime;
-  static setTeamCount = w.SetTeamCount;
   static sendRconCommand = SendRconCommand;
   static addPlayerClass = w.AddPlayerClass;
   static addPlayerClassEx = w.AddPlayerClassEx;
@@ -168,7 +168,6 @@ export class GameMode {
     return true;
   }
   static isValidCustomModel = w.IsValidCustomModel;
-  static getCustomModePath = w.GetCustomModePath;
   /**
    * @throws {I18nException} When `charset` is an unknown character encoding (via `I18n.decodeFromBuf`).
    */
@@ -224,8 +223,6 @@ export class GameMode {
   static getConsoleVarAsInt = w.GetConsoleVarAsInt;
   static getConsoleVarAsBool = w.GetConsoleVarAsBool;
   static getWeather = w.GetWeather;
-  static getServerRuleFlag = w.GetServerRuleFlags;
-  static setServerRuleFlags = w.SetServerRuleFlags;
   static getAnimationName = w.GetAnimationName;
   // static setModelDownloadAtConnect = w.SetModelDownloadAtConnect;
 }

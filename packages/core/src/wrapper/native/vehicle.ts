@@ -5,7 +5,6 @@ import {
   VehicleParamsEnum,
 } from "core/enums";
 import type { IVehColor, IVehMatrix, IVehSpawnInfo } from "./interfaces/Vehicle";
-import { rgba } from "core/utils/color";
 import { ICommonRetVal } from "core/interfaces";
 
 export const GetVehicleSpawnInfo = (vehicleId: number): IVehSpawnInfo & ICommonRetVal => {
@@ -88,10 +87,6 @@ export const GetVehicleOccupiedTick = (vehicleId: number): number => {
   return samp.callNative("GetVehicleOccupiedTick", "i", vehicleId);
 };
 
-export const SetVehicleOccupiedTick = (vehicleId: number, ticks: number): number => {
-  return samp.callNative("SetVehicleOccupiedTick", "ii", vehicleId, ticks);
-};
-
 export const HasVehicleBeenOccupied = (vehicleId: number): boolean => {
   return !!samp.callNative("HasVehicleBeenOccupied", "i", vehicleId);
 };
@@ -104,20 +99,8 @@ export const GetVehicleRespawnTick = (vehicleId: number): number => {
   return samp.callNative("GetVehicleRespawnTick", "i", vehicleId);
 };
 
-export const SetVehicleRespawnTick = (vehicleId: number, ticks: number): number => {
-  return samp.callNative("SetVehicleRespawnTick", "ii", vehicleId, ticks);
-};
-
 export const IsVehicleDead = (vehicleId: number): boolean => {
   return !!samp.callNative("IsVehicleDead", "i", vehicleId);
-};
-
-export const SetVehicleDead = (vehicleId: number, dead: boolean) => {
-  return !!samp.callNative("SetVehicleDead", "ii", vehicleId, dead);
-};
-
-export const SetVehicleBeenOccupied = (vehicleId: number, occupied: boolean) => {
-  return !!samp.callNative("SetVehicleBeenOccupied", "ii", vehicleId, occupied);
 };
 
 export const ToggleVehicleSirenEnabled = (vehicleId: number, enabled: boolean): boolean => {
@@ -160,7 +143,7 @@ export const GetVehicleLandingGearState = (vehicleId: number): LandingGearStateE
 };
 
 export const GetVehicleHydraReactorAngle = (vehicleId: number): number => {
-  return samp.callNativeFloat("GetVehicleHydraReactorAngle", "i", vehicleId);
+  return samp.callNative("GetVehicleHydraReactorAngle", "i", vehicleId);
 };
 
 export const GetVehicleTrainSpeed = (vehicleId: number): number => {
@@ -205,8 +188,8 @@ export const CreateVehicle = (
   y: number,
   z: number,
   rotation: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ): number => {
@@ -218,8 +201,8 @@ export const CreateVehicle = (
     y,
     z,
     rotation,
-    rgba(color1),
-    rgba(color2),
+    color1,
+    color2,
     respawnDelay,
     addSiren,
   );
@@ -437,12 +420,8 @@ export const RemoveVehicleComponent = (vehicleId: number, componentId: number) =
   return !!samp.callNative("RemoveVehicleComponent", "ii", vehicleId, componentId);
 };
 
-export const ChangeVehicleColors = (
-  vehicleId: number,
-  color1: string | number,
-  color2: string | number,
-): boolean => {
-  return !!samp.callNative("ChangeVehicleColor", "iii", vehicleId, rgba(color1), rgba(color2));
+export const ChangeVehicleColors = (vehicleId: number, color1: number, color2: number): boolean => {
+  return !!samp.callNative("ChangeVehicleColor", "iii", vehicleId, color1, color2);
 };
 
 export const ChangeVehiclePaintjob = (vehicleId: number, paintjobId: number): boolean => {
@@ -579,8 +558,8 @@ export const AddStaticVehicle = (
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
 ): number => {
   return samp.callNative(
     "AddStaticVehicle",
@@ -590,8 +569,8 @@ export const AddStaticVehicle = (
     spawnY,
     spawnZ,
     zAngle,
-    rgba(color1),
-    rgba(color2),
+    color1,
+    color2,
   );
 };
 
@@ -601,8 +580,8 @@ export const AddStaticVehicleEx = (
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ): number => {
@@ -614,23 +593,11 @@ export const AddStaticVehicleEx = (
     spawnY,
     spawnZ,
     zAngle,
-    rgba(color1),
-    rgba(color2),
+    color1,
+    color2,
     respawnDelay,
     addSiren,
   );
-};
-
-export const ShowVehicle = (vehicleId: number) => {
-  return !!samp.callNative("ShowVehicle", "i", vehicleId);
-};
-
-export const HideVehicle = (vehicleId: number) => {
-  return !!samp.callNative("HideVehicle", "i", vehicleId);
-};
-
-export const IsVehicleHidden = (vehicleId: number) => {
-  return !!samp.callNative("IsVehicleHidden", "i", vehicleId);
 };
 
 export const IsPlayerInModShop = (playerId: number): boolean => {

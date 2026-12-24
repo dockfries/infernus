@@ -514,8 +514,8 @@ export function wc_CreateVehicle(
   y: number,
   z: number,
   rotation: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ) {
@@ -546,8 +546,8 @@ export function wc_AddStaticVehicle(
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
 ) {
   const id = orig_AddStaticVehicle(modelId, spawnX, spawnY, spawnZ, zAngle, color1, color2);
   if (id > 0 && id < LimitsEnum.MAX_VEHICLES) {
@@ -564,8 +564,8 @@ export function wc_AddStaticVehicleEx(
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ) {

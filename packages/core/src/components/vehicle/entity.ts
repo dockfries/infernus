@@ -7,7 +7,6 @@ import {
 import { InvalidEnum, LimitsEnum } from "core/enums";
 import type { IVehicle } from "core/interfaces";
 import type { Player } from "../player/entity";
-import { rgba } from "core/utils/color";
 import * as v from "core/wrapper/native";
 import { VectorSize } from "core/wrapper/native";
 import { vehiclePool, playerPool } from "core/utils/pools";
@@ -184,7 +183,7 @@ export class Vehicle {
     }
     return Vehicle.__inject__.setNumberPlate(this.id, numberplate);
   }
-  changeColors(color1: string | number, color2: string | number): boolean {
+  changeColors(color1: number, color2: number): boolean {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;
     return Vehicle.__inject__.changeColors(this.id, color1, color2);
   }
@@ -415,21 +414,9 @@ export class Vehicle {
     if (this.id === InvalidEnum.VEHICLE_ID) return true;
     return Vehicle.__inject__.isDead(this.id);
   }
-  setDead(dead: boolean): boolean {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.setDead(this.id, dead);
-  }
-  setBeenOccupied(occupied: boolean) {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.setBeenOccupied(this.id, occupied);
-  }
   getRespawnTick(): number {
     if (this.id === InvalidEnum.VEHICLE_ID) return 0;
     return Vehicle.__inject__.getRespawnTick(this.id);
-  }
-  setRespawnTick(ticks: number) {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.setRespawnTick(this.id, ticks);
   }
   isOccupied(): boolean {
     if (this.id === InvalidEnum.VEHICLE_ID) return false;
@@ -442,10 +429,6 @@ export class Vehicle {
   getOccupiedTick(): number {
     if (this.id === InvalidEnum.VEHICLE_ID) return 0;
     return Vehicle.__inject__.getOccupiedTick(this.id);
-  }
-  setOccupiedTick(ticks: number): number {
-    if (this.id === InvalidEnum.VEHICLE_ID) return 0;
-    return Vehicle.__inject__.setOccupiedTick(this.id, ticks);
   }
   getCab(): number {
     if (this.id === InvalidEnum.VEHICLE_ID) return 0;
@@ -479,8 +462,8 @@ export class Vehicle {
     fY: number,
     fZ: number,
     fAngle: number,
-    color1: string | number,
-    color2: string | number,
+    color1: number,
+    color2: number,
     respawnTime = -2,
     interior = -2,
   ): boolean {
@@ -492,8 +475,8 @@ export class Vehicle {
       fY,
       fZ,
       fAngle,
-      rgba(color1),
-      rgba(color2),
+      color1,
+      color2,
       respawnTime,
       interior,
     );
@@ -503,18 +486,6 @@ export class Vehicle {
   }
   getRandomColorPair() {
     return Vehicle.__inject__.getRandomColorPair(this.getModel());
-  }
-  show() {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.show(this.id);
-  }
-  hide() {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.hide(this.id);
-  }
-  isHidden() {
-    if (this.id === InvalidEnum.VEHICLE_ID) return false;
-    return Vehicle.__inject__.isHidden(this.id);
   }
   getOccupant(seatId: number) {
     return Vehicle.__inject__.getOccupant(this.id, seatId);
@@ -624,14 +595,10 @@ export class Vehicle {
     toggleSirenEnabled: v.ToggleVehicleSirenEnabled,
     setParamsSirenState: v.SetVehicleParamsSirenState,
     isDead: v.IsVehicleDead,
-    setDead: v.SetVehicleDead,
-    setBeenOccupied: v.SetVehicleBeenOccupied,
     getRespawnTick: v.GetVehicleRespawnTick,
-    setRespawnTick: v.SetVehicleRespawnTick,
     isOccupied: v.IsVehicleOccupied,
     hasBeenOccupied: v.HasVehicleBeenOccupied,
     getOccupiedTick: v.GetVehicleOccupiedTick,
-    setOccupiedTick: v.SetVehicleOccupiedTick,
     getCab: v.GetVehicleCab,
     getRespawnDelay: v.GetVehicleRespawnDelay,
     setRespawnDelay: v.SetVehicleRespawnDelay,
@@ -642,9 +609,6 @@ export class Vehicle {
     setSpawnInfo: v.SetVehicleSpawnInfo,
     getSpawnInfo: v.GetVehicleSpawnInfo,
     getRandomColorPair: v.GetRandomVehicleColorPair,
-    show: v.ShowVehicle,
-    hide: v.HideVehicle,
-    isHidden: v.IsVehicleHidden,
     getOccupant: v.GetVehicleOccupant,
     getMaxPassengers: v.GetVehicleMaxPassengers,
     countOccupants: v.CountVehicleOccupants,

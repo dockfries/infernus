@@ -74,14 +74,6 @@ export const GetWeather = (): number => {
   return samp.callNative("GetWeather", "");
 };
 
-export const GetServerRuleFlags = (rule: string): number => {
-  return samp.callNative("GetServerRuleFlags", "s", rule);
-};
-
-export const SetServerRuleFlags = (rule: string, flags: number) => {
-  return !!samp.callNative("SetServerRuleFlags", "si", rule, flags);
-};
-
 export const SetModeRestartTime = (seconds: number) => {
   return !!samp.callNative("SetModeRestartTime", "f", seconds);
 };
@@ -190,10 +182,6 @@ export const LimitGlobalChatRadius = (chatRadius: number): boolean => {
 
 export const LimitPlayerMarkerRadius = (markerRadius: number): boolean => {
   return !!samp.callNative("LimitPlayerMarkerRadius", "f", markerRadius);
-};
-
-export const ConnectNPC = (name: string, script: string): number => {
-  return samp.callNative("ConnectNPC", "ss", name, script);
 };
 
 export const GetServerTickRate = (): number => {

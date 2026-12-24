@@ -567,14 +567,6 @@ export class ObjectMp {
     return ObjectMp.__inject__.getDrawDistancePlayer(this.getPlayerId(), this.id);
   }
 
-  setMoveSpeed(speed: number): boolean {
-    if (this.id === InvalidEnum.OBJECT_ID) return false;
-    if (this.isGlobal()) {
-      return ObjectMp.__inject__.setMoveSpeed(this.id, speed);
-    }
-    return ObjectMp.__inject__.setMoveSpeedPlayer(this.getPlayerId(), this.id, speed);
-  }
-
   getMoveSpeed() {
     if (this.id === InvalidEnum.OBJECT_ID) return 0.0;
     if (this.isGlobal()) {
@@ -588,6 +580,13 @@ export class ObjectMp {
       return ObjectMp.__inject__.getMovingTargetPos(this.id);
     }
     return ObjectMp.__inject__.getMovingTargetPosPlayer(this.getPlayerId(), this.id);
+  }
+
+  getMovingTargetRot() {
+    if (this.isGlobal()) {
+      return ObjectMp.__inject__.getMovingTargetRot(this.id);
+    }
+    return ObjectMp.__inject__.getMovingTargetRotPlayer(this.getPlayerId(), this.id);
   }
 
   getSyncRotation() {
@@ -604,6 +603,13 @@ export class ObjectMp {
     return ObjectMp.__inject__.getAttachedOffsetPlayer(this.getPlayerId(), this.id);
   }
 
+  getAttachedData() {
+    if (this.isGlobal()) {
+      return ObjectMp.__inject__.getAttachedData(this.id);
+    }
+    return ObjectMp.__inject__.getAttachedDataPlayer(this.getPlayerId(), this.id);
+  }
+
   getTarget() {
     if (this.isGlobal()) {
       return ObjectMp.__inject__.getTarget(this.id);
@@ -616,6 +622,10 @@ export class ObjectMp {
     return typeof playerId === "undefined"
       ? ObjectMp.__inject__.isValid(objectId)
       : ObjectMp.__inject__.isValidPlayer(playerId, objectId);
+  }
+
+  static getObjectType(playerId: number, objectId: number): number {
+    return ObjectMp.__inject__.getObjectType(playerId, objectId);
   }
 
   static getInstance(objectId: number, player?: Player) {
@@ -651,22 +661,25 @@ export class ObjectMp {
     isNoCameraColPlayer: o.IsPlayerObjectNoCameraCol,
     getDrawDistance: o.GetObjectDrawDistance,
     getDrawDistancePlayer: o.GetPlayerObjectDrawDistance,
-    setMoveSpeed: o.SetObjectMoveSpeed,
-    setMoveSpeedPlayer: o.SetPlayerObjectMoveSpeed,
     getMoveSpeed: o.GetObjectMoveSpeed,
     getMoveSpeedPlayer: o.GetPlayerObjectMoveSpeed,
     getMovingTargetPos: o.GetObjectMovingTargetPos,
     getMovingTargetPosPlayer: o.GetPlayerObjectMovingTargetPos,
+    getMovingTargetRot: o.GetObjectMovingTargetRot,
+    getMovingTargetRotPlayer: o.GetPlayerObjectMovingTargetRot,
     getSyncRotation: o.GetObjectSyncRotation,
     getSyncRotationPlayer: o.GetPlayerObjectSyncRotation,
     getAttachedOffset: o.GetObjectAttachedOffset,
     getAttachedOffsetPlayer: o.GetPlayerObjectAttachedOffset,
+    getAttachedData: o.GetObjectAttachedData,
+    getAttachedDataPlayer: o.GetPlayerObjectAttachedData,
     getTarget: o.GetObjectTarget,
     getTargetPlayer: o.GetPlayerObjectTarget,
     isValid: o.IsValidObject,
     isValidPlayer: o.IsValidPlayerObject,
     getModel: o.GetObjectModel,
     getModelPlayer: o.GetPlayerObjectModel,
+    getObjectType: o.GetObjectType,
     getPos: o.GetObjectPos,
     getPosPlayer: o.GetPlayerObjectPos,
     getRot: o.GetObjectRot,

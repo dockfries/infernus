@@ -1,6 +1,5 @@
 import { BodyPartsEnum, InvalidEnum, PlayerStateEnum, WeaponEnum } from "core/enums";
 import { defineEvent } from "../../utils/bus";
-import { I18n } from "../../utils/i18n";
 import { Npc } from "./entity";
 import { Player } from "../player";
 import { GameMode } from "../gamemode";
@@ -34,18 +33,6 @@ GameMode.onExit(({ next }) => {
   });
   npcRecordPool.clear();
   return next();
-});
-
-const [onClientMessage] = defineEvent({
-  name: "OnClientMessageI18n",
-  identifier: "iai",
-  beforeEach(color: number, buffer: number[]) {
-    return {
-      color,
-      buffer,
-      string: I18n.decodeFromBuf(buffer),
-    };
-  },
 });
 
 const [onFinishMove] = defineEvent({
@@ -97,7 +84,7 @@ const [onWeaponStateChange] = defineEvent({
 
 const [onTakeDamage] = defineEvent({
   name: "OnNPCTakeDamage",
-  identifier: "iiiii",
+  identifier: "iifii",
   beforeEach(
     id: number,
     damager: number,
@@ -117,7 +104,7 @@ const [onTakeDamage] = defineEvent({
 
 const [onGiveDamage] = defineEvent({
   name: "OnNPCGiveDamage",
-  identifier: "iiiii",
+  identifier: "iifii",
   beforeEach(
     id: number,
     damager: number,
@@ -277,7 +264,6 @@ const [onFinishMovePathPoint] = defineEvent({
 });
 
 export const NpcEvent = Object.freeze({
-  onClientMessage,
   onFinishMove,
   onCreate,
   onDestroy,

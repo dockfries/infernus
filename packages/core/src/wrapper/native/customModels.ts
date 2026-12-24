@@ -52,7 +52,7 @@ export const RedirectDownload = (playerId: number, url: string): boolean => {
 };
 
 export const GetCustomModelPath = (modelId: number) => {
-  const [dffPath, txdPath, ret]: [number, number, number] = samp.callNative(
+  const [dffPath, txdPath, ret]: [string, string, number] = samp.callNative(
     "GetCustomModelPath",
     "iSiSi",
     modelId,

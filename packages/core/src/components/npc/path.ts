@@ -43,7 +43,7 @@ export class NpcPath {
   getPoint(pointIndex: number) {
     const [x, y, z, stopRange = 0.2, ret]: number[] = samp.callNative(
       "NPC_GetPathPoint",
-      "ii",
+      "iiFFFF",
       this._id,
       pointIndex,
     );
@@ -71,16 +71,7 @@ export class NpcPath {
     );
   }
   hasPointInRadius(x: number, y: number, z: number, radius: number) {
-    return !!samp.callNative(
-      "NPC_HasPathPointInRange",
-      "iiffff",
-      this._id,
-      this._id,
-      x,
-      y,
-      z,
-      radius,
-    );
+    return !!samp.callNative("NPC_HasPathPointInRange", "iffff", this._id, x, y, z, radius);
   }
   static destroyAll() {
     const ret = !!samp.callNative("NPC_DestroyAllPath", "");

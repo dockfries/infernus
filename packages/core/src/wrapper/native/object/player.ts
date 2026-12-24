@@ -6,10 +6,6 @@ export const GetPlayerObjectDrawDistance = (playerId: number, objectId: number):
   return samp.callNativeFloat("GetPlayerObjectDrawDistance", "ii", playerId, objectId);
 };
 
-export const SetPlayerObjectMoveSpeed = (playerId: number, objectId: number, fSpeed: number) => {
-  return !!samp.callNativeFloat("SetPlayerObjectMoveSpeed", "iif", playerId, objectId, fSpeed);
-};
-
 export const GetPlayerObjectMoveSpeed = (playerId: number, objectId: number): number => {
   return samp.callNativeFloat("GetPlayerObjectMoveSpeed", "ii", playerId, objectId);
 };
@@ -79,7 +75,7 @@ export const GetPlayerObjectSyncRotation = (playerId: number, objectId: number):
   return !!samp.callNative("GetPlayerObjectSyncRotation", "ii", playerId, objectId);
 };
 
-// Return values: 1 = material, 2 = material text
+// Returns whether the material slot is used.
 export const IsPlayerObjectMaterialSlotUsed = (
   playerId: number,
   objectId: number,
@@ -192,7 +188,7 @@ export const SetPlayerObjectPos = (
   y: number,
   z: number,
 ): boolean => {
-  return samp.callNative("SetPlayerObjectPos", "iifff", playerId, objectId, x, y, z);
+  return !!samp.callNative("SetPlayerObjectPos", "iifff", playerId, objectId, x, y, z);
 };
 
 export const GetPlayerObjectPos = (playerId: number, objectId: number) => {
@@ -212,7 +208,7 @@ export const SetPlayerObjectRot = (
   rotY: number,
   rotZ: number,
 ): boolean => {
-  return samp.callNative("SetPlayerObjectRot", "iifff", playerId, objectId, rotX, rotY, rotZ);
+  return !!samp.callNative("SetPlayerObjectRot", "iifff", playerId, objectId, rotX, rotY, rotZ);
 };
 
 export const GetPlayerObjectRot = (playerId: number, objectId: number) => {

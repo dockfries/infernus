@@ -666,6 +666,10 @@ export class Player {
     const pid = Player.__inject__.getTargetPlayer(this.id);
     return Player.getInstance(pid);
   }
+  getTargetActor(): Actor | undefined {
+    const target = Player.__inject__.getTargetActor(this.id);
+    return actorPool.get(target);
+  }
   getLastShotVectors() {
     return Player.__inject__.getLastShotVectors(this.id);
   }
@@ -872,12 +876,6 @@ export class Player {
   getAnimationFlags(): number {
     return Player.__inject__.getAnimationFlags(this.id);
   }
-  getLastSyncedTrailerID(): number {
-    return Player.__inject__.getLastSyncedTrailerID(this.id);
-  }
-  getLastSyncedVehicleID(): number {
-    return Player.__inject__.getLastSyncedVehicleID(this.id);
-  }
   toggleWidescreen(set: boolean) {
     return Player.__inject__.toggleWidescreen(this.id, set);
   }
@@ -926,7 +924,7 @@ export class Player {
   getSpectateType(): SpectateModesEnum {
     return Player.__inject__.getSpectateType(this.id);
   }
-  getRawIp(): string {
+  getRawIp(): number {
     return Player.__inject__.getRawIp(this.id);
   }
   setGravity(gravity: number) {
@@ -1131,6 +1129,7 @@ export class Player {
     getDistanceFromPoint: w.GetPlayerDistanceFromPoint,
     getCustomSkin: w.GetPlayerCustomSkin,
     getTargetPlayer: w.GetPlayerTargetPlayer,
+    getTargetActor: w.GetPlayerTargetActor,
     getLastShotVectors: w.GetPlayerLastShotVectors,
     getWeapon: w.GetPlayerWeapon,
     getWeaponData: w.GetPlayerWeaponData,
@@ -1191,8 +1190,6 @@ export class Player {
     isUsingOmp: w.IsPlayerUsingOmp,
     hasClockEnabled: w.PlayerHasClockEnabled,
     getAnimationFlags: w.GetPlayerAnimationFlags,
-    getLastSyncedTrailerID: w.GetPlayerLastSyncedTrailerID,
-    getLastSyncedVehicleID: w.GetPlayerLastSyncedVehicleID,
     // isLeavingSpectatorMode: w.IsPlayerLeavingSpectatorMode,
     // startDownload: w.StartDownloadForPlayer,
     // isBuildingRemoved: w.IsBuildingRemovedForPlayer,

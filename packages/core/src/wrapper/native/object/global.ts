@@ -8,7 +8,6 @@ import type {
 } from "../interfaces/Object";
 import type { BoneIdsEnum } from "core/enums/player";
 import { ICommonRetVal } from "core/interfaces";
-import { IsValidCustomModel } from "../customModels";
 
 export const GetObjectDrawDistance = (objectId: number): number => {
   return samp.callNativeFloat("GetObjectDrawDistance", "i", objectId) as number;
@@ -16,10 +15,6 @@ export const GetObjectDrawDistance = (objectId: number): number => {
 
 export const GetObjectMoveSpeed = (objectId: number): number => {
   return samp.callNativeFloat("GetObjectMoveSpeed", "i", objectId) as number;
-};
-
-export const SetObjectMoveSpeed = (objectId: number, fSpeed: number) => {
-  return !!samp.callNativeFloat("SetObjectMoveSpeed", "if", objectId, fSpeed);
 };
 
 export const GetObjectMovingTargetPos = (objectId: number): IObjectPos & ICommonRetVal => {
@@ -51,13 +46,13 @@ export const GetObjectMovingTargetRot = (objectId: number): IObjectPos & ICommon
 
 export const GetObjectAttachedData = (objectId: number): IAttachedData & ICommonRetVal => {
   const [attachedVehicleId = 0, attachedObjectId = 0, attachedPlayerId = 0, ret]: number[] =
-    samp.callNative("GetObjectAttachedData", "i", objectId);
+    samp.callNative("GetObjectAttachedData", "iIII", objectId);
   return { attachedVehicleId, attachedObjectId, attachedPlayerId, ret: !!ret };
 };
 
 export const GetObjectAttachedOffset = (objectId: number): IObjectRotPos & ICommonRetVal => {
   const [fX = 0.0, fY = 0.0, fZ = 0.0, fRotX = 0.0, fRotY = 0.0, fRotZ = 0.0, ret]: number[] =
-    samp.callNative("GetObjectAttachedOffset", "i", objectId);
+    samp.callNative("GetObjectAttachedOffset", "iFFFFFF", objectId);
   return { fX, fY, fZ, fRotX, fRotY, fRotZ, ret: !!ret };
 };
 
@@ -65,7 +60,7 @@ export const GetObjectSyncRotation = (objectId: number): boolean => {
   return !!samp.callNative("GetObjectSyncRotation", "i", objectId);
 };
 
-// Return values: 1 = material, 2 = material tex
+// Returns whether the material slot is used.
 export const IsObjectMaterialSlotUsed = (objectId: number, materialIndex: number): boolean => {
   return !!samp.callNative("IsObjectMaterialSlotUsed", "ii", objectId, materialIndex);
 };
@@ -82,10 +77,6 @@ export const GetObjectMaterial = (
     number,
   ] = samp.callNative("GetObjectMaterial", "iiISiSiI", objectId, materialIndex, 64, 64);
   return { modelId, txdName, textureName, materialColor, ret: !!ret };
-};
-
-export const HasObjectCameraCollision = (objectId: number): boolean => {
-  return !!samp.callNative("HasObjectCameraCollision", "i", objectId);
 };
 
 export const CreateObject = (
@@ -399,26 +390,6 @@ export const IsPlayerAttachedObjectSlotUsed = (playerId: number, index: number):
   return !!samp.callNative("IsPlayerAttachedObjectSlotUsed", "ii", playerId, index);
 };
 
-export const GetCustomModePath = (modelId: number) => {
-  if (!IsValidCustomModel(modelId)) return null;
-  const [dffPath, txdPath, ret]: [string, string, number] = samp.callNative(
-    "GetCustomModePath",
-    "iSiSi",
-    modelId,
-    255,
-    255,
-  );
-  return { dffPath, txdPath, ret };
-};
-
 export const GetPlayerAnimationFlags = (playerId: number): number => {
   return samp.callNative("GetPlayerAnimationFlags", "i", playerId);
-};
-
-export const GetPlayerLastSyncedTrailerID = (playerId: number): number => {
-  return samp.callNative("GetPlayerLastSyncedTrailerID", "i", playerId);
-};
-
-export const GetPlayerLastSyncedVehicleID = (playerId: number): number => {
-  return samp.callNative("GetPlayerLastSyncedVehicleID", "i", playerId);
 };

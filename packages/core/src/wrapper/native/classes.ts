@@ -77,10 +77,6 @@ export const EditPlayerClass = (
   );
 };
 
-export const SetTeamCount = (count: number): number => {
-  return samp.callNative("SetTeamCount", "i", count);
-};
-
 export const AddPlayerClass = (
   modelId: number,
   spawnX: number,

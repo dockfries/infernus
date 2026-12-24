@@ -170,7 +170,6 @@ GameMode.isCmdCaseSensitive();
 
 // Extra config
 GameMode.addPlayerClassEx(skin, team, x, y, z, angle, w1, a1, w2, a2, w3, a3);
-GameMode.setTeamCount(count);
 GameMode.blockIpAddress(ip, ms);     GameMode.unBlockIpAddress(ip);
 GameMode.addCharModel(baseId, newId, dff, txd);
 GameMode.addSimpleModel(vw, baseId, newId, dff, txd);

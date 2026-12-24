@@ -112,7 +112,7 @@ export const IsBanned = (ipAddress: string): boolean => {
   return !!samp.callNative("IsBanned", "s", ipAddress);
 };
 
-export const GetPlayerRawIp = (playerId: number): string => {
+export const GetPlayerRawIp = (playerId: number): number => {
   return samp.callNative("GetPlayerRawIp", "i", playerId);
 };
 

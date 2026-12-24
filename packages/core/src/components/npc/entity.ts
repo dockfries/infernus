@@ -330,7 +330,6 @@ export class Npc {
     lockY: boolean,
     freeze: boolean,
     time: number,
-    sync: number,
   ) {
     if (this.id === InvalidEnum.NPC_ID) {
       throw new NpcException("Cannot applyAnimation before create");
@@ -345,7 +344,6 @@ export class Npc {
       lockY,
       freeze,
       time,
-      sync,
     );
     return this;
   }
@@ -516,7 +514,7 @@ export class Npc {
    * @throws {NpcException} When called before `create`().
    */
   shoot(
-    weapon: WeaponStatesEnum,
+    weapon: WeaponEnum,
     hitId: number,
     hitType: BulletHitTypesEnum,
     endPointX: number,

@@ -28,7 +28,7 @@ export interface IVehicle {
   y: number;
   z: number;
   zAngle: number;
-  color: [string | number, string | number];
+  color: [number, number];
   respawnDelay?: number;
   addSiren?: boolean;
 }

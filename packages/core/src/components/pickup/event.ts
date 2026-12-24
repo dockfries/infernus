@@ -38,28 +38,6 @@ const [onPlayerPickUpGlobal] = defineEvent({
   },
 });
 
-const [onStreamInGlobal] = defineEvent({
-  name: "OnPickupStreamIn",
-  identifier: "ii",
-  beforeEach(playerId: number, pickupId: number) {
-    return {
-      player: Player.getInstance(playerId)!,
-      pickup: Pickup.getInstance(pickupId)!,
-    };
-  },
-});
-
-const [onStreamOutGlobal] = defineEvent({
-  name: "OnPickupStreamOut",
-  identifier: "ii",
-  beforeEach(playerId: number, pickupId: number) {
-    return {
-      player: Player.getInstance(playerId)!,
-      pickup: Pickup.getInstance(pickupId)!,
-    };
-  },
-});
-
 const [onPlayerPickupPlayer] = defineEvent({
   name: "OnPlayerPickUpPlayerPickup",
   identifier: "ii",
@@ -72,35 +50,7 @@ const [onPlayerPickupPlayer] = defineEvent({
   },
 });
 
-const [onStreamInPlayer] = defineEvent({
-  name: "OnPlayerPickupStreamIn",
-  identifier: "ii",
-  beforeEach(playerId: number, pickupId: number) {
-    const player = Player.getInstance(playerId)!;
-    return {
-      player,
-      pickup: Pickup.getInstance(pickupId, player)!,
-    };
-  },
-});
-
-const [onStreamOutPlayer] = defineEvent({
-  name: "OnPlayerPickupStreamOut",
-  identifier: "ii",
-  beforeEach(playerId: number, pickupId: number) {
-    const player = Player.getInstance(playerId)!;
-    return {
-      player,
-      pickup: Pickup.getInstance(pickupId, player)!,
-    };
-  },
-});
-
 export const PickUpEvent = Object.freeze({
   onPlayerPickUpGlobal,
-  onStreamInGlobal,
-  onStreamOutGlobal,
   onPlayerPickupPlayer,
-  onStreamInPlayer,
-  onStreamOutPlayer,
 });

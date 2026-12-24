@@ -25,8 +25,8 @@ export function vp_createVehicle(
   y: number,
   z: number,
   rotation: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ) {
@@ -54,8 +54,8 @@ export function vp_addStaticVehicle(
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
 ) {
   const vehicleId = orig_addStatic(modelId, spawnX, spawnY, spawnZ, zAngle, color1, color2);
   VehPara.toggle(vehicleId, false);
@@ -70,8 +70,8 @@ export function vp_addStaticVehicleEx(
   spawnY: number,
   spawnZ: number,
   zAngle: number,
-  color1: string | number,
-  color2: string | number,
+  color1: number,
+  color2: number,
   respawnDelay: number,
   addSiren: boolean,
 ) {

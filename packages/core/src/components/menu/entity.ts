@@ -152,6 +152,11 @@ export class Menu {
     return Menu.__inject__.getItems(this.id, column);
   }
 
+  getColumns(): number {
+    if (this._id === InvalidEnum.MENU) return 0;
+    return Menu.__inject__.getColumns(this.id);
+  }
+
   getPos() {
     return Menu.__inject__.getPos(this.id);
   }
@@ -212,6 +217,7 @@ export class Menu {
     isDisabled: w.IsMenuDisabled,
     isRowDisabled: w.IsMenuRowDisabled,
     getItems: w.GetMenuItems,
+    getColumns: w.GetMenuColumns,
     getPos: w.GetMenuPos,
     getColumnWidth: w.GetMenuColumnWidth,
     getColumnHeader: GetMenuColumnHeader,

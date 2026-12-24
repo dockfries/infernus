@@ -146,7 +146,7 @@ export const IsPlayerTeleportAllowed = (playerId: number): boolean => {
 };
 
 export const AllowPlayerWeapons = (playerId: number, allow: boolean): boolean => {
-  return !!samp.callNative("AllowPlayerWeapons", "i", playerId, allow);
+  return !!samp.callNative("AllowPlayerWeapons", "ii", playerId, allow);
 };
 
 export const ArePlayerWeaponsAllowed = (playerId: number): boolean => {
@@ -274,8 +274,8 @@ export const GetPlayerTargetPlayer = (playerId: number): number => {
   return samp.callNative("GetPlayerTargetPlayer", "i", playerId);
 };
 
-export const GetPlayerTargetActor = (playerId: number): boolean => {
-  return !!samp.callNative("GetPlayerTargetActor", "i", playerId);
+export const GetPlayerTargetActor = (playerId: number): number => {
+  return samp.callNative("GetPlayerTargetActor", "i", playerId);
 };
 
 export const SetPlayerTeam = (playerId: number, teamId: number): boolean => {
@@ -542,8 +542,8 @@ export const GetPlayerVehicleSeat = (playerId: number): number => {
   return samp.callNative("GetPlayerVehicleSeat", "i", playerId);
 };
 
-export const RemovePlayerFromVehicle = (playerId: number): boolean => {
-  return !!samp.callNative("RemovePlayerFromVehicle", "i", playerId);
+export const RemovePlayerFromVehicle = (playerId: number, force: boolean = false): boolean => {
+  return !!samp.callNative("RemovePlayerFromVehicle", "ii", playerId, force);
 };
 
 export const TogglePlayerControllable = (playerId: number, toggle: boolean): boolean => {

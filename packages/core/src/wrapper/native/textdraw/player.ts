@@ -285,7 +285,7 @@ export const PlayerTextDrawSetPreviewVehicleColors = (
     "iiii",
     playerId,
     text,
-    color1,
-    color2,
+    rgba(color1),
+    rgba(color2),
   );
 };

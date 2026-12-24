@@ -349,10 +349,10 @@ npc.setInvulnerable(true);                npc.destroy();
 NpcEvent.onCreate(({ npc, next }) => { return next(); });
 NpcEvent.onSpawn(({ npc, next }) => { return next(); });
 NpcEvent.onDeath(({ npc, reason, next }) => { return next(); });
-// 18 events total: onCreate, onDestroy, onSpawn, onRespawn, onDeath, onFinishMove,
+// 17 events total: onCreate, onDestroy, onSpawn, onRespawn, onDeath, onFinishMove,
 // onWeaponStateChange, onTakeDamage, onGiveDamage, onWeaponShot,
 // onPlaybackStart, onPlaybackEnd, onFinishNode, onFinishNodePoint, onChangeNode,
-// onFinishMovePath, onFinishMovePathPoint, onClientMessage
+// onFinishMovePath, onFinishMovePathPoint
 
 // Static
 Npc.getInstance(id);     Npc.getInstances();
@@ -426,10 +426,6 @@ Pickup.getInstances(player?);
 
 PickUpEvent.onPlayerPickUpGlobal(({ player, pickup, next }) => { return next(); });
 PickUpEvent.onPlayerPickupPlayer(({ player, pickup, next }) => { return next(); });
-PickUpEvent.onStreamInGlobal(({ player, pickup, next }) => { return next(); });
-PickUpEvent.onStreamOutGlobal(({ player, pickup, next }) => { return next(); });
-PickUpEvent.onStreamInPlayer(({ player, pickup, next }) => { return next(); });
-PickUpEvent.onStreamOutPlayer(({ player, pickup, next }) => { return next(); });
 
 // Static
 Pickup.getInstance(pickupId, player?);  Pickup.getInstances(player?);

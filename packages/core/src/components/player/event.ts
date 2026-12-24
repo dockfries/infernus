@@ -57,7 +57,7 @@ export const [onText] = defineEvent({
 });
 
 export const [onEnterExitModShop] = defineEvent({
-  name: "OnPlayerEnterExitModShop",
+  name: "OnEnterExitModShop",
   identifier: "iii",
   beforeEach(id: number, enterExit: number, interior: number) {
     return {
@@ -111,7 +111,7 @@ export const [onDeath] = defineEvent({
 
 export const [onGiveDamage] = defineEvent({
   name: "OnPlayerGiveDamage",
-  identifier: "iiiii",
+  identifier: "iifii",
   defaultValue: false,
   beforeEach(
     id: number,
@@ -201,7 +201,7 @@ export const [onStreamOut] = defineEvent({
 
 export const [onTakeDamage] = defineEvent({
   name: "OnPlayerTakeDamage",
-  identifier: "iiiii",
+  identifier: "iifii",
   defaultValue: false,
   beforeEach(
     id: number,
