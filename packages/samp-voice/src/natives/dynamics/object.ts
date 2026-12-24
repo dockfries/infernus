@@ -7,7 +7,7 @@ export class DynamicLocalObjectStream extends SampVoiceLocalStream {
     maxPlayers: number,
     objectId: number,
     color: number = SV_NULL,
-    name: string,
+    name: string = "",
   ) {
     const ptr = samp.callNative(
       "SvCreateDLStreamAtObject",
@@ -18,14 +18,15 @@ export class DynamicLocalObjectStream extends SampVoiceLocalStream {
       color,
       name,
     );
-    super(ptr, DynamicLocalObjectStream.name);
+    super(ptr, "DynamicLocalObjectStream");
   }
 
   static getInstance(ptr: number) {
-    return super.getInstance(ptr) as DynamicLocalObjectStream;
+    const stream = super.getInstance(ptr);
+    return stream instanceof DynamicLocalObjectStream ? stream : undefined;
   }
 
   static getInstances() {
-    return super.getInstances(DynamicLocalObjectStream.name) as DynamicLocalObjectStream[];
+    return super.getInstances("DynamicLocalObjectStream") as DynamicLocalObjectStream[];
   }
 }

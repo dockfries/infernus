@@ -2,7 +2,7 @@ import { SampVoiceLocalStream } from "../local";
 import { SV_NULL } from "../../constants";
 
 export class StaticLocalObjectStream extends SampVoiceLocalStream {
-  constructor(distance: number, objectId: number, color: number = SV_NULL, name: string) {
+  constructor(distance: number, objectId: number, color: number = SV_NULL, name: string = "") {
     const ptr = samp.callNative(
       "SvCreateSLStreamAtObject",
       "fiis",
@@ -11,14 +11,15 @@ export class StaticLocalObjectStream extends SampVoiceLocalStream {
       color,
       name,
     );
-    super(ptr, StaticLocalObjectStream.name);
+    super(ptr, "StaticLocalObjectStream");
   }
 
   static getInstance(ptr: number) {
-    return super.getInstance(ptr) as StaticLocalObjectStream;
+    const stream = super.getInstance(ptr);
+    return stream instanceof StaticLocalObjectStream ? stream : undefined;
   }
 
   static getInstances() {
-    return super.getInstances(StaticLocalObjectStream.name) as StaticLocalObjectStream[];
+    return super.getInstances("StaticLocalObjectStream") as StaticLocalObjectStream[];
   }
 }

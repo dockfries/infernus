@@ -22,16 +22,17 @@ export abstract class SampVoiceEffect {
       return effectPools.get(ptr)!;
     }
     this._ptr = ptr;
+    if (this._ptr !== SV_NULL) effectPools.set(this._ptr, this);
   }
 
   attachStream(stream: SampVoiceStream) {
-    if (this._ptr === SV_NULL) return;
-    samp.callNative("SvEffectAttachStream", "ii", this._ptr, stream);
+    if (this._ptr === SV_NULL || stream.ptr === SV_NULL) return;
+    samp.callNative("SvEffectAttachStream", "ii", this._ptr, stream.ptr);
   }
 
   detachStream(stream: SampVoiceStream) {
-    if (this._ptr === SV_NULL) return;
-    samp.callNative("SvEffectDetachStream", "ii", this._ptr, stream);
+    if (this._ptr === SV_NULL || stream.ptr === SV_NULL) return;
+    samp.callNative("SvEffectDetachStream", "ii", this._ptr, stream.ptr);
   }
 
   delete() {
@@ -44,10 +45,10 @@ export abstract class SampVoiceEffect {
   /**
    * @throws {SampVoiceException} When `filter` is unsupported or `args` does not match the filter's expected argument count.
    */
-  appendFilter(filter: SvFilterEnum, ...args: number[]) {
+  appendFilter(filter: SvFilterEnum, priority: number, ...args: number[]) {
     if (this._ptr === SV_NULL) return false;
     this.checkFilter(filter, ...args);
-    let paramTypes = "iiir[";
+    let paramTypes = "iii";
     switch (filter) {
       case SvFilterEnum.CHORUS:
         paramTypes += "ffffifi";
@@ -85,8 +86,14 @@ export abstract class SampVoiceEffect {
         paramTypes += "ffff";
         break;
     }
-    paramTypes += "]";
-    return !!samp.callNative("SvEffectAppendFilter", paramTypes, this._ptr, filter, ...args);
+    return !!samp.callNative(
+      "SvEffectAppendFilter",
+      paramTypes,
+      this._ptr,
+      filter,
+      priority,
+      ...args,
+    );
   }
 
   removeFilter(filter: SvFilterEnum, priority: number) {
@@ -97,7 +104,7 @@ export abstract class SampVoiceEffect {
   private checkFilter(filter: SvFilterEnum, ...args: number[]) {
     switch (filter) {
       case SvFilterEnum.CHORUS:
-        if (args.length !== 8) {
+        if (args.length !== 7) {
           throw new SampVoiceException(
             `Invalid number of arguments for CHORUS filter: ${args.length}`,
           );
@@ -105,7 +112,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.COMPRESSOR:
-        if (args.length !== 7) {
+        if (args.length !== 6) {
           throw new SampVoiceException(
             `Invalid number of arguments for COMPRESSOR filter: ${args.length}`,
           );
@@ -113,7 +120,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.DISTORTION:
-        if (args.length !== 6) {
+        if (args.length !== 5) {
           throw new SampVoiceException(
             `Invalid number of arguments for DISTORTION filter: ${args.length}`,
           );
@@ -121,7 +128,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.ECHO:
-        if (args.length !== 6) {
+        if (args.length !== 5) {
           throw new SampVoiceException(
             `Invalid number of arguments for ECHO filter: ${args.length}`,
           );
@@ -129,7 +136,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.FLANGER:
-        if (args.length !== 8) {
+        if (args.length !== 7) {
           throw new SampVoiceException(
             `Invalid number of arguments for FLANGER filter: ${args.length}`,
           );
@@ -137,7 +144,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.GARGLE:
-        if (args.length !== 3) {
+        if (args.length !== 2) {
           throw new SampVoiceException(
             `Invalid number of arguments for GARGLE filter: ${args.length}`,
           );
@@ -145,7 +152,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.I3DL2REVERB:
-        if (args.length !== 13) {
+        if (args.length !== 12) {
           throw new SampVoiceException(
             `Invalid number of arguments for I3DL2REVERB filter: ${args.length}`,
           );
@@ -153,7 +160,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.PARAMEQ:
-        if (args.length !== 4) {
+        if (args.length !== 3) {
           throw new SampVoiceException(
             `Invalid number of arguments for PARAMEQ filter: ${args.length}`,
           );
@@ -161,7 +168,7 @@ export abstract class SampVoiceEffect {
         break;
 
       case SvFilterEnum.REVERB:
-        if (args.length !== 5) {
+        if (args.length !== 4) {
           throw new SampVoiceException(
             `Invalid number of arguments for REVERB filter: ${args.length}`,
           );

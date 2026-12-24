@@ -28,7 +28,7 @@ export abstract class SampVoiceStream {
     }
     this._ptr = ptr;
     this._type = type;
-    streamPools.set(this._ptr, this);
+    if (this._ptr !== SV_NULL) streamPools.set(this._ptr, this);
   }
 
   attachListener(player: Player) {

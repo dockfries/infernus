@@ -1,7 +1,7 @@
 import { SV_NULL } from "../../constants";
-import { SampVoiceLocalStream } from "../local";
+import { SampVoicePointStream } from "../local";
 
-export class DynamicLocalPointStream extends SampVoiceLocalStream {
+export class DynamicLocalPointStream extends SampVoicePointStream {
   constructor(
     distance: number,
     maxPlayers: number,
@@ -9,7 +9,7 @@ export class DynamicLocalPointStream extends SampVoiceLocalStream {
     posY: number,
     posZ: number,
     color: number = SV_NULL,
-    name: string,
+    name: string = "",
   ) {
     const ptr = samp.callNative(
       "SvCreateDLStreamAtPoint",
@@ -22,14 +22,15 @@ export class DynamicLocalPointStream extends SampVoiceLocalStream {
       color,
       name,
     );
-    super(ptr, DynamicLocalPointStream.name);
+    super(ptr, "DynamicLocalPointStream");
   }
 
   static getInstance(ptr: number) {
-    return super.getInstance(ptr) as DynamicLocalPointStream;
+    const stream = super.getInstance(ptr);
+    return stream instanceof DynamicLocalPointStream ? stream : undefined;
   }
 
   static getInstances() {
-    return super.getInstances(DynamicLocalPointStream.name) as DynamicLocalPointStream[];
+    return super.getInstances("DynamicLocalPointStream") as DynamicLocalPointStream[];
   }
 }

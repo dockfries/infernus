@@ -1,7 +1,7 @@
 import { defineEvent, Player } from "@infernus/core";
 
 const [onPlayerActivationKeyPress] = defineEvent({
-  name: "onPlayerActivationKeyPress",
+  name: "OnPlayerActivationKeyPress",
   identifier: "ii",
   beforeEach(playerId: number, keyId: number) {
     return {
@@ -12,7 +12,7 @@ const [onPlayerActivationKeyPress] = defineEvent({
 });
 
 const [onPlayerActivationKeyRelease] = defineEvent({
-  name: "onPlayerActivationKeyRelease",
+  name: "OnPlayerActivationKeyRelease",
   identifier: "ii",
   beforeEach(playerId: number, keyId: number) {
     return {
