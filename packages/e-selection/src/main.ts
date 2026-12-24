@@ -40,6 +40,18 @@ export interface IModelOptions {
   coolDownMs?: number;
 }
 
+function cloneModels(models: IModelData[]): IModelData[] {
+  return models.map((model) => {
+    const copy = { ...model };
+    if (model.vehColor) copy.vehColor = [model.vehColor[0], model.vehColor[1]];
+    return copy;
+  });
+}
+
+function getPageCount(modelCount: number, pageSize: number) {
+  return Math.max(1, Math.ceil(modelCount / pageSize));
+}
+
 interface IInternalModelProps {
   rightArrow: TextDraw | null;
   leftArrow: TextDraw | null;
@@ -109,6 +121,7 @@ export class ModelSelectionMenu {
 
   private headerTd: TextDraw | null = null;
   private itemsTextTd: TextDraw[];
+  private readonly sourceModels: IModelData[];
 
   private pageNumber: TextDraw | null = null;
   private readonly player: Player;
@@ -122,23 +135,29 @@ export class ModelSelectionMenu {
   constructor(options: IModelOptions) {
     this.player = options.player;
 
-    this[internalPropsKey].models = options.models;
-    this[internalPropsKey].maxItemPerPage = options.maxItemPerPage || 18;
-    this[internalPropsKey].coolDownMs = options.coolDownMs || 600;
+    const maxItemPerPage = options.maxItemPerPage ?? 18;
+    if (!Number.isInteger(maxItemPerPage) || maxItemPerPage < 1 || maxItemPerPage > 18) {
+      throw new RangeError("maxItemPerPage must be an integer between 1 and 18");
+    }
 
-    this.headerText = options.headerText || "header";
+    this.sourceModels = options.models;
+    this[internalPropsKey].models = cloneModels(options.models);
+    this[internalPropsKey].maxItemPerPage = maxItemPerPage;
+    this[internalPropsKey].coolDownMs = options.coolDownMs ?? 600;
 
-    this.menuBgColor = options.menuBgColor || 0x000000dd;
-    this.bannerColor = options.bannerColor || 0x808080ff;
-    this.menuTextColor = options.menuTextColor || 0xc0c0c0ff;
-    this.itemBgColor = options.itemBgColor || 0xd3d3d344;
-    this.itemTextColor = options.itemTextColor || 0xd3d3d3aa;
+    this.headerText = options.headerText ?? "header";
+
+    this.menuBgColor = options.menuBgColor ?? 0x000000dd;
+    this.bannerColor = options.bannerColor ?? 0x808080ff;
+    this.menuTextColor = options.menuTextColor ?? 0xc0c0c0ff;
+    this.itemBgColor = options.itemBgColor ?? 0xd3d3d344;
+    this.itemTextColor = options.itemTextColor ?? 0xd3d3d3aa;
 
     this[internalPropsKey].currentPage = 1;
-    this[internalPropsKey].pageCount = Math.ceil(
-      this[internalPropsKey].models.length / this[internalPropsKey].maxItemPerPage,
+    this[internalPropsKey].pageCount = getPageCount(
+      this[internalPropsKey].models.length,
+      this[internalPropsKey].maxItemPerPage,
     );
-    this[internalPropsKey].coolDownTick = Date.now();
     this[internalPropsKey].itemsTd = [];
     this.itemsTextTd = [];
   }
@@ -306,13 +325,14 @@ export class ModelSelectionMenu {
         x += 62.0;
       }
 
-      this[internalPropsKey].itemsTd[i] = new TextDraw({
+      const itemTd = new TextDraw({
         player: this.player,
         x,
         y,
         text: "_",
-      })
-        .create()
+      }).create();
+      this[internalPropsKey].itemsTd[i] = itemTd;
+      itemTd
         .setBackgroundColors(this.itemBgColor)
         .setFont(TextDrawFontsEnum.PREVIEW)
         .setLetterSize(1.43, 5.7)
@@ -324,13 +344,14 @@ export class ModelSelectionMenu {
         .setTextSize(61.0, 54.0)
         .setSelectable(true);
 
-      this.itemsTextTd[i] = new TextDraw({
+      const itemTextTd = new TextDraw({
         player: this.player,
         x: x + 31,
         y,
         text: "_",
-      })
-        .create()
+      }).create();
+      this.itemsTextTd[i] = itemTextTd;
+      itemTextTd
         .setFont(TextDrawFontsEnum.SPACEAGE)
         .setLetterSize(0.199999, 0.6)
         .setAlignment(TextDrawAlignEnum.CENTER)
@@ -353,6 +374,14 @@ export class ModelSelectionMenu {
         reject("[ModelSelectionMenu]: player not connected");
         return;
       }
+
+      this[internalPropsKey].models = cloneModels(this.sourceModels);
+      this[internalPropsKey].currentPage = 1;
+      this[internalPropsKey].pageCount = getPageCount(
+        this[internalPropsKey].models.length,
+        this[internalPropsKey].maxItemPerPage,
+      );
+      this[internalPropsKey].coolDownTick = Date.now();
 
       this[internalPropsKey].backgroundTd = this.createBackground();
       this[internalPropsKey].rightArrow = this.createRightArrow();
@@ -408,7 +437,15 @@ export class ModelSelectionMenu {
     td.setPreviewRot(model.rotX || 0, model.rotY || 0, model.rotZ || 0, model.zoom);
 
     if (model.vehColor) {
-      td.setPreviewVehColors(model.vehColor[0], model.vehColor[1]);
+      const primary = model.vehColor[0];
+      const secondary = model.vehColor[1];
+      if (primary !== -1) {
+        td.setPreviewVehColors(primary, secondary === -1 ? primary : secondary);
+      } else {
+        td.setPreviewVehColors(-1, -1);
+      }
+    } else {
+      td.setPreviewVehColors(-1, -1);
     }
 
     if (model.modelText) {
@@ -420,7 +457,13 @@ export class ModelSelectionMenu {
   }
 
   setPage(page: number) {
-    if (page < 1 || page > this[internalPropsKey].pageCount) return false;
+    if (
+      playerMenus.get(this.player) !== this ||
+      !Number.isInteger(page) ||
+      page < 1 ||
+      page > this[internalPropsKey].pageCount
+    )
+      return false;
 
     const start = this[internalPropsKey].maxItemPerPage * (page - 1);
 
@@ -465,15 +508,6 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, defaultValue, next }) => 
 
   const modelSelection = playerMenus.get(player)!;
 
-  if (
-    Date.now() - modelSelection[internalPropsKey].coolDownTick <=
-    modelSelection[internalPropsKey].coolDownMs
-  )
-    return next();
-
-  modelSelection[internalPropsKey].coolDownTick =
-    Date.now() + modelSelection[internalPropsKey].coolDownMs;
-
   const task = modelSelectionTask.get(player)!;
 
   if (textDraw === InvalidEnum.TEXT_DRAW) {
@@ -483,7 +517,7 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, defaultValue, next }) => 
 
   if (textDraw === modelSelection[internalPropsKey].closeButton) {
     task.resolve(null);
-    return defaultValue;
+    return next();
   }
 
   if (textDraw === modelSelection[internalPropsKey].rightArrow) {
@@ -502,11 +536,16 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, defaultValue, next }) => 
   let index = 0;
   for (const item of modelSelection[internalPropsKey].itemsTd) {
     if (item === textDraw) {
+      if (
+        Date.now() - modelSelection[internalPropsKey].coolDownTick <=
+        modelSelection[internalPropsKey].coolDownMs
+      )
+        return next();
       const start =
         modelSelection[internalPropsKey].maxItemPerPage *
         (modelSelection[internalPropsKey].currentPage - 1);
       task.resolve(modelSelection[internalPropsKey].models[start + index]);
-      return defaultValue;
+      return next();
     }
     index++;
   }
