@@ -33,9 +33,9 @@ export function makePacket<T extends RequestPacket>(options: Options<T>): Buffer
   packet.writeUInt8(ipBytes[2], 6);
   packet.writeUInt8(ipBytes[3], 7);
 
-  packet.writeUint16LE(options.port || 7777, 8);
+  packet.writeUint16LE(options.port ?? 7777, 8);
 
-  packet.writeUInt8(options.opcode || RequestPacket.INFORMATION, 10);
+  packet.writeUInt8(options.opcode ?? RequestPacket.INFORMATION, 10);
   return packet;
 }
 
@@ -44,7 +44,50 @@ export async function parseResponse(
   requestType: RequestPacket = RequestPacket.INFORMATION,
   rtt: number,
 ) {
+  if (
+    response.length < REQUEST_HEADER_LEN ||
+    response.subarray(0, 4).toString("ascii") !== "SAMP" ||
+    response[10] !== requestType
+  ) {
+    throw new QueryException("Invalid response header");
+  }
+
   let reader = REQUEST_HEADER_LEN;
+  const requireBytes = (count: number) => {
+    if (!Number.isInteger(count) || count < 0 || reader + count > response.length) {
+      throw new QueryException("Malformed response");
+    }
+  };
+  const readU8 = () => {
+    requireBytes(1);
+    const value = response.readUInt8(reader);
+    reader += 1;
+    return value;
+  };
+  const readU16 = () => {
+    requireBytes(2);
+    const value = response.readUInt16LE(reader);
+    reader += 2;
+    return value;
+  };
+  const readU32 = () => {
+    requireBytes(4);
+    const value = response.readUInt32LE(reader);
+    reader += 4;
+    return value;
+  };
+  const readI32 = () => {
+    requireBytes(4);
+    const value = response.readInt32LE(reader);
+    reader += 4;
+    return value;
+  };
+  const readBytes = (length: number) => {
+    requireBytes(length);
+    const value = response.subarray(reader, reader + length);
+    reader += length;
+    return value;
+  };
 
   switch (requestType) {
     case RequestPacket.INFORMATION: {
@@ -61,105 +104,70 @@ export async function parseResponse(
         rtt,
       };
 
-      info.isPassword = !!response.readUInt8(reader);
-      reader += 1;
+      info.isPassword = !!readU8();
+      info.playerCount = readU16();
+      info.maxPlayers = readU16();
 
-      info.playerCount = response.readUint16LE(reader);
-      reader += 2;
-
-      info.maxPlayers = response.readUInt16LE(reader);
-      reader += 2;
-
-      const hostnameLen = response.readUint32LE(reader);
-      reader += 4;
-
-      info.hostnameBuffer = response.subarray(reader, reader + hostnameLen);
+      const hostnameLen = readU32();
+      info.hostnameBuffer = readBytes(hostnameLen);
       info.hostname = (await detectAndDecode(info.hostnameBuffer))[0];
-      reader += hostnameLen;
 
-      const gameModeLen = response.readUint32LE(reader);
-      reader += 4;
-
-      info.gameModeBuffer = response.subarray(reader, reader + gameModeLen);
+      const gameModeLen = readU32();
+      info.gameModeBuffer = readBytes(gameModeLen);
       info.gameMode = (await detectAndDecode(info.gameModeBuffer))[0];
-      reader += gameModeLen;
 
-      const languageLen = response.readUint32LE(reader);
-      reader += 4;
-
-      info.languageBuffer = response.subarray(reader, reader + languageLen);
+      const languageLen = readU32();
+      info.languageBuffer = readBytes(languageLen);
       info.language = (await detectAndDecode(info.languageBuffer))[0];
-      // reader += languageLen;
       return info;
     }
     case RequestPacket.RULES: {
-      const ruleCount = response.readUInt16LE(reader);
-      reader += 2;
+      const ruleCount = readU16();
 
       const rules: ServerRule[] = [];
 
       for (let i = 0; i < ruleCount; i++) {
-        const ruleNameLen = response.readUInt8(reader);
-        reader += 1;
-
-        const ruleNameBuffer = response.subarray(reader, reader + ruleNameLen);
+        const ruleNameLen = readU8();
+        const ruleNameBuffer = readBytes(ruleNameLen);
         const ruleName = (await detectAndDecode(ruleNameBuffer))[0];
-        reader += ruleNameLen;
 
-        const ruleValueLen = response.readUInt8(reader);
-        reader += 1;
-
-        const ruleValueBuffer = response.subarray(reader, reader + ruleValueLen);
+        const ruleValueLen = readU8();
+        const ruleValueBuffer = readBytes(ruleValueLen);
         const ruleValue = (await detectAndDecode(ruleValueBuffer))[0];
-        reader += ruleValueLen;
 
         rules.push({ ruleName, ruleNameBuffer, ruleValue, ruleValueBuffer });
       }
       return rules;
     }
     case RequestPacket.CLIENT_LIST: {
-      const playerCount = response.readUInt16LE(reader);
-      reader += 2;
+      const playerCount = readU16();
 
       const players: Client[] = [];
 
       for (let i = 0; i < playerCount; i++) {
-        const nickLen = response.readUInt8(reader);
-        reader += 1;
-
-        const playerNickBuffer = response.subarray(reader, reader + nickLen);
+        const nickLen = readU8();
+        const playerNickBuffer = readBytes(nickLen);
         const playerNick = (await detectAndDecode(playerNickBuffer))[0];
-        reader += nickLen;
 
-        const score = response.readUInt32LE(reader);
-        reader += 4;
+        const score = readI32();
 
         players.push({ playerNick, playerNickBuffer, score });
       }
       return players;
     }
     case RequestPacket.DETAILED: {
-      const playerCount = response.readUInt16LE(reader);
-      reader += 2;
+      const playerCount = readU16();
 
       const players: ClientDetail[] = [];
 
       for (let i = 0; i < playerCount; i++) {
-        const playerId = response.readUInt8(reader);
-        reader += 1;
-
-        const nickLen = response.readUInt8(reader);
-        reader += 1;
-
-        const playerNickBuffer = response.subarray(reader, reader + nickLen);
+        const playerId = readU8();
+        const nickLen = readU8();
+        const playerNickBuffer = readBytes(nickLen);
         const playerNick = (await detectAndDecode(playerNickBuffer))[0];
-        reader += nickLen;
 
-        const score = response.readUInt32LE(reader);
-        reader += 4;
-
-        const ping = response.readUInt32LE(reader);
-        reader += 4;
+        const score = readI32();
+        const ping = readU32();
 
         players.push({ playerId, playerNick, playerNickBuffer, score, ping });
       }
