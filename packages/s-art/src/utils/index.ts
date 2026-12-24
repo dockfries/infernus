@@ -62,12 +62,12 @@ export function cutBlock(
 
   if (rotated) {
     const rotated_block = new Array(ART_CHUNK * ART_CHUNK).fill(0);
-    for (let j = 0; j < ART_CHUNK; j++) {
-      for (let i = 0; i < ART_CHUNK; i++) {
-        rotated_block[j + (ART_CHUNK - 1 - i) * ART_CHUNK] = block[i + j * ART_CHUNK];
+    for (let j = 0; j < curH; j++) {
+      for (let i = 0; i < curW; i++) {
+        rotated_block[j + (curW - 1 - i) * ART_CHUNK] = block[i + j * ART_CHUNK];
       }
     }
-    return { block: rotated_block, curW, curH };
+    return { block: rotated_block, curW: curH, curH: curW };
   }
 
   return { block, curW, curH };
@@ -77,12 +77,16 @@ export async function loadImage(
   input: string | Buffer,
   resize?: { width: number; height: number },
 ): Promise<{ pixels: Buffer; width: number; height: number }> {
-  let pipeline = sharp(input);
+  let pipeline = sharp(input).autoOrient();
   if (resize) {
-    pipeline = pipeline.resize(resize.width, resize.height);
+    pipeline = pipeline.resize(resize.width, resize.height, { fit: "fill" });
   }
 
-  const { data, info } = await pipeline.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await pipeline
+    .flatten({ background: "#000" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
 
   return { pixels: data, width: info.width, height: info.height };
 }

@@ -40,7 +40,7 @@ import { SArt } from "@infernus/s-art";
 GameMode.onInit(async ({ next }) => {
   const art = new SArt({
     image: "my-image-path-or-buffer",
-    artType: 1,
+    type: 1,
     pos: [3, 3, 3],
     rot: [0, 0, 0],
     // worldId: -1,
