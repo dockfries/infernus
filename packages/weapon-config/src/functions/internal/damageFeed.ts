@@ -177,7 +177,6 @@ export function damageFeedUpdate(player: Player, modified = false) {
       setTimeout(
         () => {
           wc_DamageFeedUpdate(player);
-          damageFeedTimer.delete(player.id);
         },
         innerGameModeConfig.damageFeedMaxUpdateRate - (tick - damageFeedUpdateTick.get(player.id)),
       ),
@@ -192,7 +191,6 @@ export function damageFeedUpdate(player: Player, modified = false) {
         setTimeout(
           () => {
             wc_DamageFeedUpdate(player);
-            damageFeedTimer.delete(player.id);
           },
           innerGameModeConfig.damageFeedHideDelay - (tick - lowest_tick) + 10,
         ),
@@ -341,6 +339,7 @@ export function damageFeedAddHit(
   let tick = Date.now();
   if (tick === 0) tick = 1;
   let idx = -1;
+  const issuer = typeof issuerId === "number" ? issuerId : issuerId.id;
 
   for (let i = 0; i < arr.length; i++) {
     if (!arr[i] || !arr[i]!.tick) {
@@ -352,7 +351,7 @@ export function damageFeedAddHit(
       break;
     }
 
-    if (arr[i]!.issuer === issuerId) {
+    if (arr[i]!.issuer === issuer) {
       // // Multiple weapons
       // if (arr[i]!.weapon !== weapon) {
       //   //weapon = -1;
@@ -382,11 +381,14 @@ export function damageFeedAddHit(
 
   arr[idx]!.tick = tick;
   arr[idx]!.amount = amount;
-  arr[idx]!.issuer = typeof issuerId === "number" ? issuerId : issuerId.id;
+  arr[idx]!.issuer = issuer;
   arr[idx]!.weapon = weapon;
 
-  if (typeof issuerId !== "number" && issuerId.id >= 0 && issuerId.id < LimitsEnum.MAX_PLAYERS) {
-    arr[idx]!.name = orig_playerMethods.getName.call(issuerId).name;
+  if (issuer >= 0 && issuer < LimitsEnum.MAX_PLAYERS) {
+    const issuerPlayer = typeof issuerId === "number" ? Player.getInstance(issuerId) : issuerId;
+    if (issuerPlayer) {
+      arr[idx]!.name = orig_playerMethods.getName.call(issuerPlayer).name;
+    }
   }
 
   damageFeedUpdate(player, true);

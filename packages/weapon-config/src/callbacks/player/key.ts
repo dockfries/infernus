@@ -113,6 +113,7 @@ PlayerEvent.onKeyStateChange(({ player, newKeys, oldKeys, next }) => {
         );
         freezeSyncPacket(player, true);
         orig_playerMethods.setArmedWeapon.call(player, w);
+        const cbugWeapon = orig_playerMethods.getWeapon.call(player);
 
         if (cBugTimeout.has(player.id)) {
           clearTimeout(cBugTimeout.get(player.id)!);
@@ -122,7 +123,7 @@ PlayerEvent.onKeyStateChange(({ player, newKeys, oldKeys, next }) => {
         cBugTimeout.set(
           player.id,
           setTimeout(() => {
-            wc_CbugPunishment(player, orig_playerMethods.getWeapon.call(player));
+            wc_CbugPunishment(player, cbugWeapon);
             cBugTimeout.delete(player.id);
           }, 600),
         );

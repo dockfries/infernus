@@ -144,7 +144,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
         if (vz <= innerGameModeConfig.fallDeathVelocity) {
           amount = 0.0;
         } else if (vz <= -0.2) {
-          if (vz === -0.2) {
+          if (vz === Math.fround(-0.2)) {
             amount = s_WeaponDamage[WeaponEnum.REASON_COLLISION] * 0.2;
           } else {
             amount = (vz + 0.2) / (innerGameModeConfig.fallDeathVelocity + 0.2);

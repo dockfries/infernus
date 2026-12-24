@@ -52,25 +52,25 @@ import {
 } from "../../functions/public/is";
 import { averageHitRate } from "../../functions/public/get";
 
-PlayerEvent.onGiveDamage(({ player, damage, amount, weapon, bodyPart }) => {
+PlayerEvent.onGiveDamage(({ player, damage, damageId, amount, weapon, bodyPart }) => {
   if (!isHighRateWeapon(weapon)) {
     debugMessage(
       player,
-      `OnPlayerGiveDamage(${player.id} gave ${amount} to ${damage.id} using ${weapon} on bodyPart ${bodyPart})`,
+      `OnPlayerGiveDamage(${player.id} gave ${amount} to ${damageId} using ${weapon} on bodyPart ${bodyPart})`,
     );
   }
 
-  if (!orig_playerMethods.isConnected.call(damage)) {
+  if (!damage || !orig_playerMethods.isConnected.call(damage)) {
     onInvalidWeaponDamage(
       player,
-      damage,
+      damageId,
       amount,
       weapon,
       bodyPart,
       InvalidDamageEnum.NO_DAMAGED,
       true,
     );
-    addRejectedHit(player, damage, RejectedReasonEnum.HIT_NO_DAMAGEDID, weapon);
+    addRejectedHit(player, damageId, RejectedReasonEnum.HIT_NO_DAMAGEDID, weapon);
     return 0;
   }
 
@@ -402,7 +402,7 @@ PlayerEvent.onGiveDamage(({ player, damage, amount, weapon, bodyPart }) => {
     } else {
       valid = false;
     }
-  } else if (isBulletWeapon(editable.weaponId) && amount !== 2.6400001049041748046875) {
+  } else if (isBulletWeapon(editable.weaponId) && editable.amount !== 2.6400001049041748046875) {
     if (
       !lastShot.get(editable.issuer.id).valid ||
       (tick - lastShot.get(editable.issuer.id).tick > 1500 &&
@@ -484,13 +484,19 @@ PlayerEvent.onGiveDamage(({ player, damage, amount, weapon, bodyPart }) => {
   if (npc) {
     onPlayerDamageDone(
       editable.player,
-      amount,
+      editable.amount,
       editable.issuer,
       editable.weaponId,
       editable.bodyPart,
     );
   } else {
-    inflictDamage(editable.player, amount, editable.issuer, editable.weaponId, editable.bodyPart);
+    inflictDamage(
+      editable.player,
+      editable.amount,
+      editable.issuer,
+      editable.weaponId,
+      editable.bodyPart,
+    );
   }
 
   return 0;

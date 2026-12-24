@@ -43,6 +43,8 @@ export const [onPlayerDamageDone, triggerOnPlayerDamageDone] = defineEvent({
 export interface IEditableOnPlayerPrepareDeath {
   animLock: boolean;
   respawnTime: number;
+  animLib: string;
+  animName: string;
 }
 
 export const [onPlayerPrepareDeath, triggerOnPlayerPrepareDeath] = defineEvent({
@@ -77,9 +79,10 @@ export const [onRejectedHit, triggerOnRejectedHit] = defineEvent({
 export const [onPlayerDeathFinished, triggerOnPlayerDeathFinished] = defineEvent({
   name: "OnPlayerDeathFinished",
   isNative: false,
-  beforeEach(player: Player) {
+  beforeEach(player: Player, cancelable: boolean) {
     return {
       player,
+      cancelable,
     };
   },
 });
@@ -104,7 +107,7 @@ export const [onInvalidWeaponDamage, triggerOnInvalidWeaponDamage] = defineEvent
   isNative: false,
   beforeEach(
     player: Player | InvalidEnum.PLAYER_ID,
-    damaged: Player,
+    damaged: Player | number,
     amount: number,
     weapon: number,
     bodyPart: number,

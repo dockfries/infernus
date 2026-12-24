@@ -5,7 +5,6 @@ import {
   InvalidEnum,
   LimitsEnum,
   PlayerStateEnum,
-  FightingStylesEnum,
   SpecialActionsEnum,
 } from "@infernus/core";
 import { IEditableOnPlayerDamage } from "../../callbacks/custom";
@@ -41,7 +40,7 @@ import { updateHealthBar, makePlayerFacePlayer } from "./set";
 
 export function addRejectedHit(
   player: Player | InvalidEnum.PLAYER_ID,
-  damaged: Player | InvalidEnum.PLAYER_ID,
+  damaged: Player | number,
   reason: number,
   weapon: number,
   i1 = 0,
@@ -61,10 +60,11 @@ export function addRejectedHit(
       rejectedHitIdx.set(player.id, idx);
     }
 
-    const time = Date.now() / 1000;
-    const hour = new Date().getHours();
-    const minute = new Date().getMinutes();
-    const second = new Date().getSeconds();
+    const now = new Date();
+    const time = Math.floor(now.getTime() / 1000);
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const second = now.getSeconds();
 
     if (!rejectedHits.get(player.id)[idx]) {
       rejectedHits.get(player.id)[idx] = new RejectedHit();
@@ -83,7 +83,7 @@ export function addRejectedHit(
     if (typeof damaged !== "number" && damaged.id >= 0 && damaged.id < LimitsEnum.MAX_PLAYERS) {
       rejectedHits.get(player.id)[idx]!.name = orig_playerMethods.getName.call(damaged).name;
     } else {
-      rejectedHits.get(player.id)[idx]!.name = "#\0";
+      rejectedHits.get(player.id)[idx]!.name = "#";
     }
 
     onRejectedHit(player, rejectedHits.get(typeof player === "number" ? player : player.id)[idx]!);
@@ -358,8 +358,8 @@ export function processDamage(editable: IProcessDamageArgs) {
         }
 
         if (
-          editable.issuer !== InvalidEnum.PLAYER_ID &&
-          orig_playerMethods.getFightingStyle.call(editable.issuer) !== FightingStylesEnum.KNEEHEAD
+          editable.issuer === InvalidEnum.PLAYER_ID ||
+          (orig_playerMethods.getFightingStyle.call(editable.issuer) as number) !== 7
         ) {
           return InvalidDamageEnum.INVALID_DAMAGE;
         }
@@ -718,9 +718,9 @@ export function inflictDamage(
       orig_playerMethods.getSpecialAction.call(editable.player) === SpecialActionsEnum.USEJETPACK
     ) {
       animName = "KO_skid_back";
-      playerDeath(editable.player, animLib, animName, false);
+      playerDeath(editable.player, animLib, animName, false, -1, false);
     } else {
-      if (Date.now() / 1000 - lastVehicleEnterTime.get(editable.player.id) < 10) {
+      if (Math.floor(Date.now() / 1000) - lastVehicleEnterTime.get(editable.player.id) < 10) {
         orig_playerMethods.toggleControllable.call(editable.player, false);
       }
 
@@ -814,7 +814,6 @@ export function inflictDamage(
         editable.player.id,
         setTimeout(() => {
           wc_DelayedDeath(editable.player, editable.issuerId, editable.weaponId);
-          delayedDeathTimer.delete(editable.player.id);
         }, 1200),
       );
     }

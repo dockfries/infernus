@@ -407,6 +407,8 @@ export const internalPlayerDeath: Parameters<(typeof PlayerEvent)["onDeath"]>[0]
     const editablePrepare: IEditableOnPlayerPrepareDeath = {
       animLock: false,
       respawnTime: 0,
+      animLib: "",
+      animName: "",
     };
 
     triggerOnPlayerPrepareDeath(editable.player, "", "", editablePrepare);

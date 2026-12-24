@@ -241,12 +241,12 @@ export const wc_ApplyAnimation = setPlayerHook("applyAnimation", function (...ar
   return orig_playerMethods.applyAnimation.call(this, ...args);
 });
 
-export const wc_ClearAnimations = setPlayerHook("clearAnimations", function (...args) {
+export const wc_ClearAnimations = setPlayerHook("clearAnimations", function (forceSync = true) {
   if (this.id < 0 || this.id >= LimitsEnum.MAX_PLAYERS || isDying.get(this.id)) {
     return false;
   }
   lastStopTick.set(this.id, Date.now());
-  return orig_playerMethods.clearAnimations.call(this, ...args);
+  return orig_playerMethods.clearAnimations.call(this, forceSync);
 });
 
 export const wc_AddPlayerClass = function (
@@ -411,13 +411,13 @@ export const wc_TogglePlayerSpectating = setPlayerHook("toggleSpectating", funct
           clearTimeout(vendingUseTimer.get(this.id)!);
           vendingUseTimer.set(this.id, null);
         }
-    }
 
-    isDying.set(this.id, false);
+      isDying.set(this.id, false);
 
-    if (restorePlayerTeleport.get(this.id)) {
-      restorePlayerTeleport.set(this.id, false);
-      orig_playerMethods.allowTeleport.call(this, true);
+      if (restorePlayerTeleport.get(this.id)) {
+        restorePlayerTeleport.set(this.id, false);
+        orig_playerMethods.allowTeleport.call(this, true);
+      }
     }
     return true;
   }
@@ -1231,8 +1231,8 @@ export function wc_EditPlayerClass(
       classSpawnInfo.get(classId).ammo2 = weapon2Ammo;
       classSpawnInfo.get(classId).weapon3 = weapon3;
       classSpawnInfo.get(classId).ammo3 = weapon3Ammo;
-      return true;
     }
+    return true;
   }
   return false;
 }

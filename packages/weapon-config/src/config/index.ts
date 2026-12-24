@@ -87,4 +87,10 @@ export const innerGameModeConfig: IWeaponConfigGM = {
 export function defineWeaponConfig(cb: () => Partial<IWeaponConfig>) {
   const config = cb();
   Object.assign(innerWeaponConfig, config);
+  if (config.HEALTH_BAR_BG_COLOR !== undefined) {
+    innerGameModeConfig.healthBarBGColor = config.HEALTH_BAR_BG_COLOR;
+  }
+  if (config.HEALTH_BAR_FG_COLOR !== undefined) {
+    innerGameModeConfig.healthBarFGColor = config.HEALTH_BAR_FG_COLOR;
+  }
 }

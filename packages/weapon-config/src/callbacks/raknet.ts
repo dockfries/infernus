@@ -33,19 +33,19 @@ IPacket(WC_PLAYER_SYNC, ({ playerId, bs, next }) => {
   if (innerGameModeConfig.disableSyncBugs) {
     if (isBulletWeapon(onFootData.weaponId)) {
       if (
-        (1222 >= onFootData.animationId && onFootData.animationId <= 1236) ||
+        (onFootData.animationId >= 1222 && onFootData.animationId <= 1236) ||
         onFootData.animationId === 1249 ||
-        (1275 >= onFootData.animationId && onFootData.animationId <= 1287) ||
+        (onFootData.animationId >= 1275 && onFootData.animationId <= 1287) ||
         onFootData.animationId === 459 ||
-        (908 >= onFootData.animationId && onFootData.animationId <= 909) ||
+        (onFootData.animationId >= 908 && onFootData.animationId <= 909) ||
         onFootData.animationId === 1274 ||
         onFootData.animationId === 1266 ||
-        (1241 >= onFootData.animationId && onFootData.animationId <= 1242) ||
-        (17 >= onFootData.animationId && onFootData.animationId <= 27) ||
-        (745 >= onFootData.animationId && onFootData.animationId <= 760) ||
-        (1545 >= onFootData.animationId && onFootData.animationId <= 1554) ||
-        (471 >= onFootData.animationId && onFootData.animationId <= 507) ||
-        (1135 >= onFootData.animationId && onFootData.animationId <= 1151)
+        (onFootData.animationId >= 1241 && onFootData.animationId <= 1242) ||
+        (onFootData.animationId >= 17 && onFootData.animationId <= 27) ||
+        (onFootData.animationId >= 745 && onFootData.animationId <= 760) ||
+        (onFootData.animationId >= 1545 && onFootData.animationId <= 1554) ||
+        (onFootData.animationId >= 471 && onFootData.animationId <= 507) ||
+        (onFootData.animationId >= 1135 && onFootData.animationId <= 1151)
       ) {
         if (onFootData.keys & KeysEnum.HANDBRAKE) {
           onFootData.keys &= ~KeysEnum.ACTION;
@@ -58,7 +58,7 @@ IPacket(WC_PLAYER_SYNC, ({ playerId, bs, next }) => {
       onFootData.weaponId === WeaponEnum.FIREEXTINGUISHER ||
       onFootData.weaponId === WeaponEnum.FLAMETHROWER
     ) {
-      if (!(1160 >= onFootData.animationId && onFootData.animationId <= 1167)) {
+      if (!(onFootData.animationId >= 1160 && onFootData.animationId <= 1167)) {
         if (onFootData.keys & KeysEnum.HANDBRAKE) {
           onFootData.keys &= ~KeysEnum.ACTION;
         }
@@ -68,7 +68,7 @@ IPacket(WC_PLAYER_SYNC, ({ playerId, bs, next }) => {
         onFootData.keys &= ~KeysEnum.HANDBRAKE;
       }
     } else if (onFootData.weaponId === WeaponEnum.GRENADE) {
-      if (!(644 >= onFootData.animationId && onFootData.animationId <= 646)) {
+      if (!(onFootData.animationId >= 644 && onFootData.animationId <= 646)) {
         onFootData.keys &= ~KeysEnum.ACTION;
       }
     }
@@ -95,7 +95,7 @@ IPacket(WC_PLAYER_SYNC, ({ playerId, bs, next }) => {
 
   if (onFootData.weaponId === WeaponEnum.KNIFE && !innerGameModeConfig.knifeSync) {
     onFootData.keys &= ~KeysEnum.HANDBRAKE;
-  } else if (44 >= onFootData.weaponId && onFootData.weaponId <= 45) {
+  } else if (onFootData.weaponId >= 44 && onFootData.weaponId <= 45) {
     onFootData.keys &= ~KeysEnum.FIRE;
 
     gogglesTick.set(playerId, Date.now());

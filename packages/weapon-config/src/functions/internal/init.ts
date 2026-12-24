@@ -28,6 +28,11 @@ import {
   cBugAllowed,
   enableHealthBar,
   firstSpawn,
+  damageFeedHitsGiven,
+  damageFeedHitsTaken,
+  rejectedHits,
+  DamageFeedHit,
+  RejectedHit,
 } from "../../struct";
 import { setKnifeSync } from "../emulated";
 import { damageFeedUpdate } from "./damageFeed";
@@ -68,6 +73,16 @@ export function scriptInit() {
   const tick = Date.now();
 
   Player.getInstances().forEach((player) => {
+    for (let i = 0; i < innerWeaponConfig.MAX_REJECTED_HITS; i++) {
+      rejectedHits.get(player.id)[i] = new RejectedHit();
+      rejectedHits.get(player.id)[i]!.time = 0;
+    }
+
+    for (let i = 0; i < innerWeaponConfig.FEED_HEIGHT; i++) {
+      damageFeedHitsGiven.get(player.id)[i] = new DamageFeedHit();
+      damageFeedHitsTaken.get(player.id)[i] = new DamageFeedHit();
+    }
+
     setFakeHealth(player, 255.0);
     setFakeArmour(player, 255.0);
 

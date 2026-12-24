@@ -122,7 +122,8 @@ export const [onGiveDamage] = defineEvent({
   ) {
     return {
       player: Player.getInstance(id)!,
-      damage: Player.getInstance(damage)!,
+      damage: Player.getInstance(damage),
+      damageId: damage,
       amount,
       weapon,
       bodyPart,

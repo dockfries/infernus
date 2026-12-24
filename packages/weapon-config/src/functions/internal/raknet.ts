@@ -1,5 +1,5 @@
 import { Player, SpecialActionsEnum, PlayerStateEnum } from "@infernus/core";
-import { BitStream, OnFootSync } from "@infernus/raknet";
+import { BitStream, OnFootSync, PacketRpcReliability } from "@infernus/raknet";
 import { orig_playerMethods } from "../../hooks/origin";
 import {
   lastSyncData,
@@ -38,7 +38,7 @@ export function sendLastSyncPacket(player: Player, toPlayer: Player, animation =
     lastSyncData.get(player.id).velocity = [0.0, 0.0, 0.0];
   }
 
-  if (!animation) {
+  if (animation) {
     lastSyncData.get(player.id).animationId = animation & 0xffff;
     lastSyncData.get(player.id).animationFlags = (animation >> 16) & 0xffff;
   }
@@ -51,7 +51,7 @@ export function sendLastSyncPacket(player: Player, toPlayer: Player, animation =
     },
     true,
   );
-  ofs.sendPacket(toPlayer); // PR_RELIABLE_SEQUENCED
+  ofs.sendPacket(toPlayer, undefined, PacketRpcReliability.ReliableSequenced);
   ofs.delete();
 
   return 1;

@@ -158,11 +158,12 @@ PlayerEvent.onTakeDamage(({ player, damage, amount, weapon, bodyPart }) => {
       useTrigger("OnPlayerDeath")!(
         withTriggerOptions({
           skipToNext: internalPlayerDeath,
-          args: [editable.player.id, editable.issuerId, editable.weaponId],
+          args: [editable.player.id, editable.issuerId.id, editable.weaponId],
         }),
       );
 
-      orig_playerMethods.setHealth.call(editable.player, 0x7f7fffff);
+      // FLT_MAX in Pawn (Float:0x7f7fffff); JS must pass the numeric value.
+      orig_playerMethods.setHealth.call(editable.player, 3.4028234663852886e38);
 
       debugMessage(editable.player.id, `being knifed by ${editable.issuerId.id}`);
       debugMessage(editable.issuerId, `knifing ${editable.player.id}`);
@@ -226,7 +227,7 @@ PlayerEvent.onTakeDamage(({ player, damage, amount, weapon, bodyPart }) => {
   }
 
   const _damage = typeof damage === "number" ? damage : damage.id;
-  if (orig_playerMethods.isConnected.call(damage)) {
+  if (damage !== InvalidEnum.PLAYER_ID && orig_playerMethods.isConnected.call(damage)) {
     if (hasSameTeam(player, _damage)) {
       return 0;
     }
@@ -255,7 +256,6 @@ PlayerEvent.onTakeDamage(({ player, damage, amount, weapon, bodyPart }) => {
     }
 
     if (
-      damage === InvalidEnum.PLAYER_ID ||
       (!orig_playerMethods.isStreamedIn.call(player, damage) && !wc_IsPlayerPaused(damage)) ||
       !orig_playerMethods.isStreamedIn.call(damage, player)
     ) {

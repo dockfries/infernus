@@ -35,7 +35,7 @@ export function onRejectedHit(player: Player, hit: RejectedHit) {
     const i3 = hit.info3;
     const weapon = hit.weapon;
 
-    const name = wc_GetWeaponName(weapon);
+    const name = wc_GetWeaponName(weapon).name;
 
     const output = `(${name} -> ${hit.name}) ${g_HitRejectReasons(reason + "", [i1, i2, i3])}`;
 
@@ -55,7 +55,7 @@ export function onPlayerDeathFinished(player: Player, cancelable: boolean) {
     deathTimer.set(player.id, null);
   }
 
-  const retVal = triggerOnPlayerDeathFinished(player);
+  const retVal = triggerOnPlayerDeathFinished(player, cancelable);
 
   if (!retVal && cancelable) {
     return 0;
@@ -68,15 +68,16 @@ export function onPlayerDeathFinished(player: Player, cancelable: boolean) {
 
 export function onInvalidWeaponDamage(
   player: Player | InvalidEnum.PLAYER_ID,
-  damaged: Player,
+  damaged: Player | number,
   amount: number,
   weapon: number,
   bodyPart: number,
   error: InvalidDamageEnum,
   given: boolean,
 ) {
+  const damagedId = typeof damaged === "number" ? damaged : damaged.id;
   debugMessageRedAll(
-    `OnInvalidWeaponDamage(${typeof player === "number" ? player : player.id}, ${damaged.id}, ${amount}, ${weapon}, ${bodyPart}, ${error}, ${given}})`,
+    `OnInvalidWeaponDamage(${typeof player === "number" ? player : player.id}, ${damagedId}, ${amount}, ${weapon}, ${bodyPart}, ${error}, ${given}})`,
   );
 
   triggerOnInvalidWeaponDamage(player, damaged, amount, weapon, bodyPart, error, given);

@@ -53,7 +53,7 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
   let damagedId: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID;
 
   if (hitType === BulletHitTypesEnum.PLAYER && hitId !== InvalidEnum.PLAYER_ID) {
-    if (!orig_playerMethods.isConnected.call(Player.getInstance(hitId))) {
+    if (!Player.isConnected(hitId)) {
       addRejectedHit(player, hitId, RejectedReasonEnum.HIT_DISCONNECTED, weapon, hitId);
       return 0;
     }
@@ -68,7 +68,7 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
   }
 
   if (innerWeaponConfig.DEBUG) {
-    if (hitType === BulletHitTypesEnum.PLAYER) {
+    if (hitType === BulletHitTypesEnum.PLAYER && damagedId !== InvalidEnum.PLAYER_ID) {
       debugMessage(
         player,
         `OnPlayerWeaponShot(${player.id} shot ${hitId} with ${weapon} at ${fX}, ${fY}, ${fZ})`,
@@ -273,7 +273,7 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
 
     const vehicle = orig_playerMethods.getVehicle.call(player);
 
-    if (!vehicle || hitId === vehicle.id) {
+    if (vehicle && hitId === vehicle.id) {
       addRejectedHit(player, damagedId, RejectedReasonEnum.HIT_OWN_VEHICLE, weapon);
       return 0;
     }
@@ -284,13 +284,13 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
 
       for (const other of Player.getInstances()) {
         if (other === player) {
-          return;
+          continue;
         }
 
         const veh = orig_playerMethods.getVehicle.call(other);
 
-        if (veh && veh.id !== hitId) {
-          return;
+        if (!veh || veh.id !== hitId) {
+          continue;
         }
 
         if (orig_playerMethods.getVehicleSeat.call(other) !== 0) {
@@ -331,7 +331,6 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
                 hitId,
                 setTimeout(() => {
                   wc_KillVehicle(Vehicle.getInstance(hitId)!, player);
-                  vehicleRespawnTimer.delete(hitId);
                 }, 6000),
               );
             }

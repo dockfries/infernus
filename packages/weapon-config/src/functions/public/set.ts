@@ -59,11 +59,11 @@ export function setWeaponDamage(
       return 0;
     }
 
-    if (!(args.length & 0b1)) {
+    if (args.length % 2 !== 0) {
       return 0;
     }
 
-    const steps = (args.length - 1) / 2;
+    const steps = args.length / 2 + 1;
 
     if (steps > innerWeaponConfig.MAX_DAMAGE_RANGES) {
       return 0;

@@ -74,11 +74,11 @@ export class SpawnInfo {
   posY: number = 0;
   posZ: number = 0;
   rot: number = 0;
-  weapon1: number = WC_WeaponEnum.UNKNOWN;
+  weapon1: number = WC_WeaponEnum.UNARMED;
   ammo1: number = 0;
-  weapon2: number = WC_WeaponEnum.UNKNOWN;
+  weapon2: number = WC_WeaponEnum.UNARMED;
   ammo2: number = 0;
-  weapon3: number = WC_WeaponEnum.UNKNOWN;
+  weapon3: number = WC_WeaponEnum.UNARMED;
   ammo3: number = 0;
 }
 
@@ -89,7 +89,7 @@ export const playerArmour = new SafetyMap<number, number>(() => 0.0);
 export const lastSentHealth = new SafetyMap<number, number>(() => 0.0);
 export const lastSentArmour = new SafetyMap<number, number>(() => 0.0);
 
-export const lastExplosive = new SafetyMap<number, number>(() => WC_WeaponEnum.UNKNOWN);
+export const lastExplosive = new SafetyMap<number, number>(() => WC_WeaponEnum.UNARMED);
 export const playerTeam = new SafetyMap<number, number>(() => InvalidEnum.NO_TEAM);
 export const spectating = new SafetyMap<number, number>(() => InvalidEnum.PLAYER_ID);
 export const lastUpdateTick = new SafetyMap<number, number>(() => -1);

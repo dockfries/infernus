@@ -4,14 +4,17 @@ import {
   withTriggerOptions,
   SpecialActionsEnum,
   InvalidEnum,
-  Checkpoint,
-  RaceCheckpoint,
 } from "@infernus/core";
 import { internalLeaveCP, internalLeaveRaceCP } from "../../callbacks/checkpoint";
 import { IEditableOnPlayerPrepareDeath, triggerOnPlayerPrepareDeath } from "../../callbacks/custom";
 import { internalPlayerDeath } from "../../callbacks/player/spawn";
 import { innerGameModeConfig, innerWeaponConfig } from "../../config";
-import { orig_playerMethods, orig_PlayerTextDrawHide } from "../../hooks/origin";
+import {
+  orig_IsPlayerInCheckpoint,
+  orig_IsPlayerInRaceCheckpoint,
+  orig_playerMethods,
+  orig_PlayerTextDrawHide,
+} from "../../hooks/origin";
 import {
   syncData,
   delayedDeathTimer,
@@ -111,7 +114,12 @@ export function playerDeath(
     }
   }
 
-  const editable: IEditableOnPlayerPrepareDeath = { animLock, respawnTime };
+  const editable: IEditableOnPlayerPrepareDeath = {
+    animLock,
+    respawnTime,
+    animLib,
+    animName,
+  };
 
   triggerOnPlayerPrepareDeath(player, animLib, animName, editable);
 
@@ -122,11 +130,11 @@ export function playerDeath(
     editable.respawnTime = innerGameModeConfig.respawnTime;
   }
 
-  if (animLib && animName) {
+  if (editable.animLib && editable.animName) {
     orig_playerMethods.applyAnimation.call(
       player,
-      animLib,
-      animName,
+      editable.animLib,
+      editable.animName,
       4.1,
       false,
       editable.animLock,
@@ -145,7 +153,6 @@ export function playerDeath(
     player.id,
     setTimeout(() => {
       wc_PlayerDeathRespawn(player);
-      deathTimer.delete(player.id);
     }, editable.respawnTime),
   );
 
@@ -156,7 +163,7 @@ export function playerDeath(
     orig_PlayerTextDrawHide(player.id, healthBarForeground.get(player.id)!.id);
   }
 
-  if (Checkpoint.isPlayerIn(player)) {
+  if (orig_IsPlayerInCheckpoint(player)) {
     useTrigger("OnPlayerLeaveCheckpoint")!(
       withTriggerOptions({
         skipToNext: internalLeaveCP,
@@ -165,7 +172,7 @@ export function playerDeath(
     );
   }
 
-  if (RaceCheckpoint.isPlayerIn(player)) {
+  if (orig_IsPlayerInRaceCheckpoint(player)) {
     useTrigger("OnPlayerLeaveRaceCheckpoint")!(
       withTriggerOptions({
         skipToNext: internalLeaveRaceCP,

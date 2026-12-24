@@ -72,7 +72,7 @@ export function averageShootRate(player: Player, shots: number) {
 
   return {
     multiple_weapons,
-    ret: shots === 1 ? 1 : total / (shots - 1),
+    ret: shots === 1 ? 1 : Math.trunc(total / (shots - 1)),
   };
 }
 
@@ -110,14 +110,16 @@ export function averageHitRate(player: Player, hits: number) {
     total += lastHitTicks.get(player.id)[this_idx] - prev;
   }
 
-  return { multiple_weapons, ret: hits === 1 ? 1 : total / (hits - 1) };
+  return { multiple_weapons, ret: hits === 1 ? 1 : Math.trunc(total / (hits - 1)) };
 }
 
 export function getRespawnTime() {
   return innerGameModeConfig.respawnTime;
 }
 
-export const returnWeaponName = wc_GetWeaponName;
+export function returnWeaponName(weaponId: number): string {
+  return wc_GetWeaponName(weaponId).name;
+}
 
 export function enableHealthBarForPlayer(player: Player, enable: boolean) {
   if (player.isConnected()) {
@@ -136,7 +138,9 @@ export function enableHealthBarForPlayer(player: Player, enable: boolean) {
   return false;
 }
 
-export function getHealthBarPosition(player: Player | InvalidEnum.PLAYER_ID) {
+export function getHealthBarPosition(
+  player: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID,
+) {
   let x: number, y: number;
   const _playerId = typeof player === "number" ? player : player.id;
 
@@ -160,7 +164,7 @@ export function getHealthBarPosition(player: Player | InvalidEnum.PLAYER_ID) {
   return { ret: 0, x, y };
 }
 
-export function getHealthBarSize(player: Player | InvalidEnum.PLAYER_ID) {
+export function getHealthBarSize(player: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID) {
   let x: number, y: number;
   const _playerId = typeof player === "number" ? player : player.id;
 
@@ -184,7 +188,9 @@ export function getHealthBarSize(player: Player | InvalidEnum.PLAYER_ID) {
   return { ret: 0, x, y };
 }
 
-export function getHealthBarPadding(player: Player | InvalidEnum.PLAYER_ID) {
+export function getHealthBarPadding(
+  player: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID,
+) {
   const _playerId = typeof player === "number" ? player : player.id;
 
   if (_playerId >= 0 && _playerId < LimitsEnum.MAX_PLAYERS) {
@@ -311,7 +317,7 @@ export function getRejectedHit(player: Player, idx: number) {
     i3 = rejectedHits.get(player.id)[real_idx]!.info3,
     weapon = rejectedHits.get(player.id)[real_idx]!.weapon;
 
-  const weapon_name = wc_GetWeaponName(weapon);
+  const weapon_name = wc_GetWeaponName(weapon).name;
 
   let output = "";
 
@@ -343,7 +349,8 @@ export function getRejectedHit(player: Player, idx: number) {
     }
   }
 
-  output = `[%${hour + "".padStart(2, "0")}:${minute + "".padStart(2, "0")}:${second + "".padStart(2, "0")}] (${weapon_name} -> ${rejectedHits.get(player.id)[real_idx]!.name}) ${output}`;
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  output = `[${pad(hour)}:${pad(minute)}:${pad(second)}] (${weapon_name} -> ${rejectedHits.get(player.id)[real_idx]!.name}) ${output}`;
 
   return { ret: 1, output };
 }

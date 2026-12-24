@@ -23,6 +23,10 @@ export {
   getHealthBarPadding,
   getHealthBarColor,
   getCbugAllowed,
+  getLastDamageArmour,
+  getLastDamageHealth,
+  getPlayerMaxArmour,
+  getPlayerMaxHealth,
   getRejectedHit,
   getRespawnTime,
   getWeaponDamage,
@@ -58,6 +62,8 @@ export {
   setWeaponDamage,
   setWeaponMaxRange,
   setWeaponShootRate,
+  setPlayerMaxArmour,
+  setPlayerMaxHealth,
   setHealthBarPosition,
   setHealthBarSize,
   setHealthBarPadding,
@@ -66,6 +72,7 @@ export {
   setHealthBarPaddingForPlayer,
   setHealthBarColor,
   setHealthBarColorForPlayer,
+  resyncPlayer,
 } from "./functions/public/set";
 
 export { defineWeaponConfig, type IWeaponConfig } from "./config";

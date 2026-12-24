@@ -2,12 +2,13 @@ import { Player } from "@infernus/core";
 import { orig_playerMethods } from "../../hooks/origin";
 
 export function getRotationQuaternion(x: number, y: number, z: number) {
-  const cx = Math.cos(-0.5 * x);
-  const sx = Math.sin(-0.5 * x);
-  const cy = Math.cos(-0.5 * y);
-  const sy = Math.sin(-0.5 * y);
-  const cz = Math.cos(-0.5 * z);
-  const sz = Math.sin(-0.5 * z);
+  const toRadians = Math.PI / 180;
+  const cx = Math.cos(-0.5 * x * toRadians);
+  const sx = Math.sin(-0.5 * x * toRadians);
+  const cy = Math.cos(-0.5 * y * toRadians);
+  const sy = Math.sin(-0.5 * y * toRadians);
+  const cz = Math.cos(-0.5 * z * toRadians);
+  const sz = Math.sin(-0.5 * z * toRadians);
 
   const qw = cx * cy * cz + sx * sy * sz;
   const qx = cx * sy * sz + sx * cy * cz;

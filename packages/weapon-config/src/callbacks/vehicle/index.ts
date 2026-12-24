@@ -26,7 +26,7 @@ VehicleEvent.onPlayerEnter(({ player, next }) => {
     }
   }
 
-  lastVehicleEnterTime.set(player.id, Date.now() / 1000);
+  lastVehicleEnterTime.set(player.id, Math.floor(Date.now() / 1000));
   lastVehicleTick.set(player.id, Date.now());
 
   if (isDying.get(player.id)) {
