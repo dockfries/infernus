@@ -1,3 +1,15 @@
+## [0.16.2](https://github.com/dockfries/infernus/compare/v0.16.1...v0.16.2) (2026-12-24)
+
+### ⚠ BREAKING CHANGES
+
+- **core:** removes public APIs and callbacks that have no open.mp
+  implementation or are intentionally deprecated, narrows vehicle colour inputs
+  to numeric IDs, and removes the unsupported sync argument from NPC animation.
+
+### Bug Fixes
+
+- **core:** align native bindings and callbacks with open.mp ([f0dd308](https://github.com/dockfries/infernus/commit/f0dd308b0516e19ccf69663e96883bed386bf00c))
+
 ## [0.16.1](https://github.com/dockfries/infernus/compare/v0.16.0...v0.16.1) (2026-12-08)
 
 ### Bug Fixes
