@@ -48,6 +48,7 @@ export function getClosestVehicleToPlayer(player: Player, ignoreVW = false): Veh
   let distance2 = 0;
   if (ignoreVW) {
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if ((distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -56,6 +57,7 @@ export function getClosestVehicleToPlayer(player: Player, ignoreVW = false): Veh
   } else {
     const vw = player.getVirtualWorld();
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       {
         if (
           vw === i.getVirtualWorld() &&
@@ -105,6 +107,7 @@ export function getClosestPlayerToVehicle(vehicle: Vehicle, ignoreVW = false): P
   let distance2 = 0;
   if (ignoreVW) {
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if ((distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -113,6 +116,7 @@ export function getClosestPlayerToVehicle(vehicle: Vehicle, ignoreVW = false): P
   } else {
     const vw = vehicle.getVirtualWorld();
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if (
         vw === i.getVirtualWorld() &&
         (distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance
@@ -149,6 +153,7 @@ export function getClosestPlayerToObject(object: ObjectMp): Player | null {
   let closest: Player | null = null;
   let distance2 = 0;
   Player.getInstances().forEach((i) => {
+    if (!i.isConnected()) return;
     if ((distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance) {
       distance = distance2;
       closest = i;
@@ -295,6 +300,7 @@ export function getClosestVehicleToObject(object: ObjectMp): Vehicle | null {
   let closest: Vehicle | null = null;
   let distance2 = 0;
   Vehicle.getInstances().forEach((i) => {
+    if (!i.isValid()) return;
     if ((distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance) {
       distance = distance2;
       closest = i;
@@ -364,6 +370,7 @@ export function getClosestPlayerToDynObject(object: DynamicObject): Player | nul
   let closest: Player | null = null;
   let distance2 = 0;
   Player.getInstances().forEach((i) => {
+    if (!i.isConnected()) return;
     if ((distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance) {
       distance = distance2;
       closest = i;
@@ -372,13 +379,71 @@ export function getClosestPlayerToDynObject(object: DynamicObject): Player | nul
   return closest;
 }
 
-export function getDynObjectDistanceToObject(object: DynamicObject, target: DynamicObject) {
+export function getDynObjectDistanceToObject(
+  object: DynamicObject,
+  target: DynamicObject | ObjectMp,
+) {
   const { x: x1, y: y1, z: z1, ret: ret1 } = object.getPos();
   const { x: x2, y: y2, z: z2, ret: ret2 } = target.getPos();
   if (ret1 && ret2) {
     return vectorSize(x1 - x2, y1 - y2, z1 - z2);
   }
   return Number.NaN;
+}
+
+export function isDynObjectInRangeOfObject(object: DynamicObject, target: ObjectMp, range: number) {
+  const { x: x1, y: y1, z: z1, ret: ret1 } = object.getPos();
+  const { x: x2, y: y2, z: z2, ret: ret2 } = target.getPos();
+  return !!(ret1 && ret2 && vectorSize(x1 - x2, y1 - y2, z1 - z2) <= range);
+}
+
+export function getClosestDynObjectToObject(object: ObjectMp): DynamicObject | null {
+  const { x, y, z, ret } = object.getPos();
+  if (!ret) return null;
+  let distance = Number.POSITIVE_INFINITY;
+  let closestId = -1;
+  for (let i = Streamer.getUpperBound(StreamerItemTypes.OBJECT); i >= 1; --i) {
+    if (DynamicObject.isValid(i)) {
+      const distance2 = Streamer.getDistanceToItem(x, y, z, StreamerItemTypes.OBJECT, i).distance;
+      if (distance2 < distance) {
+        distance = distance2;
+        closestId = i;
+      }
+    }
+  }
+  if (closestId === -1) return null;
+  return DynamicObject.getInstance(closestId) || new DynamicObject(closestId);
+}
+
+export function getObjectDistanceToDynObject(object: ObjectMp, target: DynamicObject) {
+  const { x: x1, y: y1, z: z1, ret: ret1 } = object.getPos();
+  const { x: x2, y: y2, z: z2, ret: ret2 } = target.getPos();
+  if (ret1 && ret2) {
+    return vectorSize(x1 - x2, y1 - y2, z1 - z2);
+  }
+  return Number.NaN;
+}
+
+export function isObjectInRangeOfDynObject(object: ObjectMp, target: DynamicObject, range: number) {
+  const { x: x1, y: y1, z: z1, ret: ret1 } = object.getPos();
+  const { x: x2, y: y2, z: z2, ret: ret2 } = target.getPos();
+  return !!(ret1 && ret2 && vectorSize(x1 - x2, y1 - y2, z1 - z2) <= range);
+}
+
+export function getClosestObjectToDynObject(object: DynamicObject): ObjectMp | null {
+  const { x, y, z, ret } = object.getPos();
+  if (!ret) return null;
+  let distance = Number.POSITIVE_INFINITY;
+  let closest: ObjectMp | null = null;
+  for (const candidate of ObjectMp.getInstances()) {
+    if (!candidate.isValid()) continue;
+    const distance2 = getObjectDistanceToPoint3D(candidate, x, y, z);
+    if (distance2 < distance) {
+      distance = distance2;
+      closest = candidate;
+    }
+  }
+  return closest;
 }
 
 export function getDynObjectDistanceToVehicle(object: DynamicObject, vehicle: Vehicle) {
@@ -450,6 +515,7 @@ export function getClosestVehicleToDynObject(object: DynamicObject): Vehicle | n
   let closest: Vehicle | null = null;
   let distance2 = 0;
   Vehicle.getInstances().forEach((i) => {
+    if (!i.isValid()) return;
     if ((distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance) {
       distance = distance2;
       closest = i;
@@ -493,6 +559,7 @@ export function getClosestVehicleToActor(actor: Actor, ignoreVW = false): Vehicl
   let distance2 = 0;
   if (ignoreVW) {
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if ((distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -501,6 +568,7 @@ export function getClosestVehicleToActor(actor: Actor, ignoreVW = false): Vehicl
   } else {
     const vw = actor.getVirtualWorld();
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if (
         vw === i.getVirtualWorld() &&
         (distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance
@@ -818,6 +886,7 @@ export function getClosestPlayerToActor(actor: Actor, ignoreVW = false): Player 
   let distance2 = 0;
   if (ignoreVW) {
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if ((distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -826,6 +895,7 @@ export function getClosestPlayerToActor(actor: Actor, ignoreVW = false): Player 
   } else {
     const vw = actor.getVirtualWorld();
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if (
         vw === i.getVirtualWorld() &&
         (distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance
@@ -873,6 +943,7 @@ export function getClosestVehicleToDynActor(actor: DynamicActor, ignoreVW = fals
   let distance2 = 0;
   if (ignoreVW) {
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if ((distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -881,6 +952,7 @@ export function getClosestVehicleToDynActor(actor: DynamicActor, ignoreVW = fals
   } else {
     const vw = actor.getVirtualWorld();
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if (
         vw === i.getVirtualWorld() &&
         (distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance
@@ -1118,6 +1190,7 @@ export function getClosestPlayerToDynActor(actor: DynamicActor, ignoreVW = false
   let distance2 = 0;
   if (ignoreVW) {
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if ((distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance) {
         distance = distance2;
         closest = i;
@@ -1126,6 +1199,7 @@ export function getClosestPlayerToDynActor(actor: DynamicActor, ignoreVW = false
   } else {
     const vw = actor.getVirtualWorld();
     Player.getInstances().forEach((i) => {
+      if (!i.isConnected()) return;
       if (
         vw === i.getVirtualWorld() &&
         (distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance

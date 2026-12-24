@@ -69,6 +69,7 @@ export function getClosestVehicleToVehicle(vehicle: Vehicle, ignoreVW = false): 
   let distance2 = 0;
   if (ignoreVW) {
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if (
         i !== vehicle &&
         (distance2 = badGetVehicleDistanceFromPoint.call(i, x, y, z)) < distance
@@ -80,6 +81,7 @@ export function getClosestVehicleToVehicle(vehicle: Vehicle, ignoreVW = false): 
   } else {
     const vw = vehicle.getVirtualWorld();
     Vehicle.getInstances().forEach((i) => {
+      if (!i.isValid()) return;
       if (
         i !== vehicle &&
         vw === i.getVirtualWorld() &&

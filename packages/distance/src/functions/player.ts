@@ -76,6 +76,7 @@ export function getClosestPlayerToPlayer(
   if (ignoreInterior) {
     if (ignoreVW) {
       Player.getInstances().forEach((i) => {
+        if (!i.isConnected()) return;
         if (
           i !== player &&
           (distance2 = badGetPlayerDistanceFromPoint.call(i, x, y, z)) < distance
@@ -87,6 +88,7 @@ export function getClosestPlayerToPlayer(
     } else {
       const vw = player.getVirtualWorld();
       Player.getInstances().forEach((i) => {
+        if (!i.isConnected()) return;
         if (
           i !== player &&
           vw === i.getVirtualWorld() &&
@@ -101,6 +103,7 @@ export function getClosestPlayerToPlayer(
     if (ignoreVW) {
       const interior = player.getInterior();
       Player.getInstances().forEach((i) => {
+        if (!i.isConnected()) return;
         if (
           i !== player &&
           interior === i.getInterior() &&
@@ -114,6 +117,7 @@ export function getClosestPlayerToPlayer(
       const vw = player.getVirtualWorld();
       const interior = player.getInterior();
       Player.getInstances().forEach((i) => {
+        if (!i.isConnected()) return;
         if (
           i !== player &&
           vw === i.getVirtualWorld() &&
@@ -171,6 +175,6 @@ setPlayerHook("getDistanceFromPoint", function (x, y, z) {
   return getPlayerDistanceToPoint(this, x, y, z);
 });
 
-setPlayerHook("isInRangeOfPoint", function (x, y, z) {
-  return isPlayerInRangeOfPoint(this, x, y, z);
+setPlayerHook("isInRangeOfPoint", function (range, x, y, z) {
+  return isPlayerInRangeOfPoint3D(this, range, x, y, z);
 });

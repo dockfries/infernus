@@ -72,7 +72,7 @@ export function getClosestObjectToObject(object: ObjectMp): ObjectMp | null {
       (!isGlobal && obj.getPlayer() === object.getPlayer() && obj.id !== object.id) ||
       obj.getPlayer() !== object.getPlayer()
     ) {
-      distance2 = getObjectDistanceToPoint3D(object, x, y, z);
+      distance2 = getObjectDistanceToPoint3D(obj, x, y, z);
       if (distance2 < distance) {
         distance = distance2;
         closest = obj;
@@ -94,7 +94,7 @@ export function getClosestObjectToPlayerObject(object: ObjectMp): ObjectMp | nul
   let distance2 = 0;
   ObjectMp.getInstances().forEach((obj) => {
     if (obj.isValid()) {
-      distance2 = getObjectDistanceToPoint3D(object, x, y, z);
+      distance2 = getObjectDistanceToPoint3D(obj, x, y, z);
       if (distance2 < distance) {
         distance = distance2;
         closest = obj;
@@ -118,7 +118,7 @@ export function getClosestPlayerObjectToObject(object: ObjectMp): ObjectMp | nul
     .flat()
     .forEach((obj) => {
       if (obj.isValid()) {
-        distance2 = getObjectDistanceToPoint3D(object, x, y, z);
+        distance2 = getObjectDistanceToPoint3D(obj, x, y, z);
         if (distance2 < distance) {
           distance = distance2;
           closest = obj;
