@@ -5,6 +5,7 @@ import { ensureLength } from "../utils/error";
 import assert from "node:assert";
 
 PlayerEvent.onConnect(({ player, next }) => {
+  if (player.isNpc()) return next();
   const removeBuildGroup = INTERNAL_MAP.removedBuilding.flat();
   removeBuildGroup.forEach((removeBuilding) => {
     player.removeBuilding(...removeBuilding);

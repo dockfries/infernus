@@ -7,6 +7,7 @@ export const INTERNAL_MAP: InternalMapConfig = {
 };
 
 export const INVALID_MAP_ID = -1;
+export const DEFAULT_DRAW_DISTANCE = 300.0;
 export const TXT_SPACE_PLACEHOLDER = "putafuckingspacehere";
 export const FONT_SPACE_PLACEHOLDER = "_";
 export const NEWLINE_PLACEHOLDER = "~N~";

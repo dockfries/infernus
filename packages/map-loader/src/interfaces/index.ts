@@ -18,8 +18,11 @@ export interface IMapLoadOptions {
   charset?: string;
   extended?: IDynamicObject["extended"];
   // if someone wanna use Colandreas maybe useful?
-  onLoaded?: (objects: DynamicObject[], removedBuilding: RemoveBuildingArgs) => void;
-  onUnloaded?: (removedBuilding: RemoveBuildingArgs) => void;
+  onLoaded?: (
+    objects: DynamicObject[],
+    removedBuilding: RemoveBuildingArgs,
+  ) => void | Promise<void>;
+  onUnloaded?: (removedBuilding: RemoveBuildingArgs) => void | Promise<void>;
 }
 
 export interface IMapInfo {
@@ -36,6 +39,7 @@ export interface InternalMapConfig {
 export interface IMapExporterOptions {
   output: string;
   removeOutput?: boolean;
+  mapId?: number;
 }
 
 export interface IMapConverterOptions extends IMapExporterOptions {

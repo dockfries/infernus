@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { formatHex, isSamePath, processLineByLine } from "../utils";
+import { formatHex, isSamePath, processLineByLine, stripPawnComments } from "../utils";
 import { objConverter } from "./object";
 import { materialConverter } from "./material";
 import { materialTextConverter } from "./materialText";
@@ -32,15 +32,17 @@ export async function mapConverter(options: IMapConverterOptions) {
   ] as const;
 
   let currentLine = 0;
+  const commentState = { inBlock: false };
 
   try {
     for await (const line of rl) {
       currentLine++;
+      const codeLine = stripPawnComments(line, commentState);
 
       let funcMatched: RegExpMatchArray | null = null;
 
       const matchedIdx = CONVERTS.findIndex((reg) => {
-        funcMatched = line.match(reg);
+        funcMatched = codeLine.match(reg);
         return funcMatched;
       });
 
@@ -51,7 +53,9 @@ export async function mapConverter(options: IMapConverterOptions) {
       let convertedArr: (string | number)[] = [];
 
       if (matchedIdx === 0) {
-        const obj = objConverter(funcMatched!, line);
+        const obj = objConverter(funcMatched!, codeLine);
+        const formatFilter = (value: number | number[]) =>
+          Array.isArray(value) ? value.join(",") : value;
         convertedArr = [
           obj.modelId,
           obj.x.toFixed(6),
@@ -60,16 +64,16 @@ export async function mapConverter(options: IMapConverterOptions) {
           obj.rX.toFixed(6),
           obj.rY.toFixed(6),
           obj.rZ.toFixed(6),
-          obj.worldId,
-          obj.interiorId,
-          obj.playerId,
+          formatFilter(obj.worldId),
+          formatFilter(obj.interiorId),
+          formatFilter(obj.playerId),
           obj.streamerDistance.toFixed(6),
           obj.drawDistance.toFixed(6),
-          obj.areaId,
+          formatFilter(obj.areaId),
           obj.priority,
         ];
       } else if (matchedIdx === 1) {
-        const mat = materialConverter(line);
+        const mat = materialConverter(codeLine);
         convertedArr = [
           "mat",
           mat.index,
@@ -79,7 +83,7 @@ export async function mapConverter(options: IMapConverterOptions) {
           formatHex(mat.color, 8),
         ];
       } else if (matchedIdx === 2) {
-        const txt = materialTextConverter(funcMatched!, line);
+        const txt = materialTextConverter(funcMatched!, codeLine);
         convertedArr = [
           "txt",
           txt.materialIndex,
@@ -93,7 +97,7 @@ export async function mapConverter(options: IMapConverterOptions) {
           txt.text,
         ];
       } else if (matchedIdx === 3) {
-        const rmv = removeBuildingConverter(line);
+        const rmv = removeBuildingConverter(codeLine);
         convertedArr = [
           "rmv",
           rmv.modelId,

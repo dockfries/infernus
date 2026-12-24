@@ -1,5 +1,4 @@
 import { DynamicObject, Player } from "@infernus/core";
-import { INTERNAL_MAP } from "../constants";
 import { objParser } from "./object";
 import { IMapLoadOptions, RemoveBuildingArgs } from "../interfaces";
 import { materialTextParser } from "./materialText";
@@ -7,6 +6,18 @@ import { materialParser } from "./material";
 import { removeBuildingParser } from "./removeBuilding";
 import { processLineByLine } from "../utils";
 import { MapLoaderException } from "../utils/error";
+
+function splitLine(lineStr: string) {
+  if (/^txt(?:\s|$)/.test(lineStr)) {
+    const match = lineStr.match(/^(\S+(?:\s+\S+){8})(?:\s+([\s\S]*))?$/);
+    if (match) {
+      const parts = match[1].split(/\s+/);
+      parts.push(match[2] ?? "");
+      return parts;
+    }
+  }
+  return lineStr.split(/\s+/);
+}
 
 export async function mapReader(options: IMapLoadOptions) {
   let currentLine = 0;
@@ -22,7 +33,7 @@ export async function mapReader(options: IMapLoadOptions) {
 
     currentLine++;
 
-    const line = lineStr.split(" ");
+    const line = splitLine(lineStr);
     const operator = line[0];
     if (operator === "rmv") {
       removedBuilding.push(removeBuildingParser(line));
@@ -74,30 +85,13 @@ export async function mapReader(options: IMapLoadOptions) {
       }
     }
 
-    let removedBuildingIdx = -1;
-    if (removedBuilding.length) {
-      removedBuildingIdx = INTERNAL_MAP.removedBuilding.push(removedBuilding) - 1;
+    if (objects.length === 0) {
+      throw new MapLoaderException({ msg: "map contains no valid objects" });
     }
-
-    let colandreas: typeof import("@infernus/colandreas") | null = null;
-
-    if (typeof samp !== "undefined" && samp.defined && samp.defined._colandreas_included) {
-      colandreas = await import("@infernus/colandreas");
-    }
-
-    removedBuilding.forEach((rmv) => {
-      Player.getInstances().forEach((p) => {
-        p.removeBuilding(...rmv);
-      });
-      if (colandreas) {
-        colandreas.removeBuilding(...rmv);
-      }
-    });
 
     return {
       objects,
       removedBuilding,
-      removedBuildingIdx,
     };
   } catch (err) {
     objects.forEach((obj) => {
@@ -119,4 +113,21 @@ export async function mapReader(options: IMapLoadOptions) {
       rl.close();
     }
   }
+}
+
+export async function applyRemovedBuildings(removedBuilding: RemoveBuildingArgs) {
+  let colandreas: typeof import("@infernus/colandreas") | null = null;
+
+  if (typeof samp !== "undefined" && samp.defined && samp.defined._colandreas_included) {
+    colandreas = await import("@infernus/colandreas");
+  }
+
+  removedBuilding.forEach((rmv) => {
+    Player.getInstances().forEach((p) => {
+      p.removeBuilding(...rmv);
+    });
+    if (colandreas) {
+      colandreas.removeBuilding(...rmv);
+    }
+  });
 }

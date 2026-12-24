@@ -1,12 +1,35 @@
 /* eslint-disable prefer-const */
 import fs from "node:fs";
-import { E_STREAMER, Streamer, StreamerItemTypes, DynamicObject } from "@infernus/core";
-import { FONT_SPACE_PLACEHOLDER, NEWLINE_PLACEHOLDER, TXT_SPACE_PLACEHOLDER } from "../constants";
+import {
+  E_STREAMER,
+  Streamer,
+  StreamerItemTypes,
+  DynamicObject,
+  type StreamerArrayData,
+} from "@infernus/core";
+import {
+  FONT_SPACE_PLACEHOLDER,
+  INTERNAL_MAP,
+  NEWLINE_PLACEHOLDER,
+  TXT_SPACE_PLACEHOLDER,
+} from "../constants";
 import { IMapExporterOptions } from "../interfaces";
 import { formatHex, replaceTexture } from "../utils";
+import { MapLoaderException } from "../utils/error";
 
 export async function mapExporter(options: IMapExporterOptions) {
-  const { output, removeOutput } = options;
+  const { output, removeOutput, mapId } = options;
+  const map = mapId === undefined ? undefined : INTERNAL_MAP.loadedMaps.get(mapId);
+  if (mapId !== undefined && !map) {
+    throw new MapLoaderException({ msg: `invalid mapId ${mapId}` });
+  }
+  const removalGroups = (
+    map
+      ? map._rmvBuildingIdx >= 0
+        ? [INTERNAL_MAP.removedBuilding[map._rmvBuildingIdx] ?? []]
+        : []
+      : INTERNAL_MAP.removedBuilding
+  ).map((group) => [...group]);
 
   if (removeOutput !== false && fs.existsSync(output)) {
     fs.unlinkSync(output);
@@ -15,13 +38,40 @@ export async function mapExporter(options: IMapExporterOptions) {
   const ws = fs.createWriteStream(output, { flags: "a" });
 
   try {
-    const upperBound = Streamer.getUpperBound(StreamerItemTypes.OBJECT);
+    const objectIds: number[] = [];
+    if (map) {
+      for (const object of map.objects) {
+        if (object.isValid()) objectIds.push(object.id);
+      }
+    } else {
+      const upperBound = Streamer.getUpperBound(StreamerItemTypes.OBJECT);
+      for (let i = 1; i <= upperBound; i++) {
+        if (DynamicObject.isValid(i)) objectIds.push(i);
+      }
+    }
 
-    for (let i = 1; i <= upperBound; i++) {
-      if (!DynamicObject.isValid(i)) continue;
-
+    for (const i of objectIds) {
       const model = Streamer.getIntData(StreamerItemTypes.OBJECT, i, E_STREAMER.MODEL_ID);
-      const world = Streamer.getIntData(StreamerItemTypes.OBJECT, i, E_STREAMER.WORLD_ID);
+      const getFilter = (field: StreamerArrayData) => {
+        const { arrayData, ret } = Streamer.getArrayData(StreamerItemTypes.OBJECT, i, field);
+        if (ret && arrayData.length) return arrayData.join(",");
+        return String(Streamer.getIntData(StreamerItemTypes.OBJECT, i, field));
+      };
+      const world = getFilter(E_STREAMER.WORLD_ID);
+      const interior = getFilter(E_STREAMER.INTERIOR_ID);
+      const player = getFilter(E_STREAMER.PLAYER_ID);
+      const area = getFilter(E_STREAMER.AREA_ID);
+      const priority = Streamer.getIntData(StreamerItemTypes.OBJECT, i, E_STREAMER.PRIORITY);
+      const streamDistance = Streamer.getFloatData(
+        StreamerItemTypes.OBJECT,
+        i,
+        E_STREAMER.STREAM_DISTANCE,
+      ).val;
+      const drawDistance = Streamer.getFloatData(
+        StreamerItemTypes.OBJECT,
+        i,
+        E_STREAMER.DRAW_DISTANCE,
+      ).val;
 
       const obj = new DynamicObject(i);
 
@@ -38,11 +88,17 @@ export async function mapExporter(options: IMapExporterOptions) {
           ry.toFixed(6),
           rz.toFixed(6),
           world,
+          interior,
+          player,
+          streamDistance.toFixed(6),
+          drawDistance.toFixed(6),
+          area,
+          priority,
         ].join(" ") + "\n";
       const matArr: string[] = [];
       const txtArr: string[] = [];
 
-      for (let idx = 0; idx < 15; idx++) {
+      for (let idx = 0; idx < 16; idx++) {
         if (obj.isMaterialUsed(idx)) {
           let { modelId, materialColor, txdName, textureName } = obj.getMaterial(idx);
 
@@ -61,7 +117,7 @@ export async function mapExporter(options: IMapExporterOptions) {
         }
       }
 
-      for (let idx = 0; idx < 15; idx++) {
+      for (let idx = 0; idx < 16; idx++) {
         if (obj.isMaterialTextUsed(idx)) {
           let {
             text,
@@ -106,6 +162,23 @@ export async function mapExporter(options: IMapExporterOptions) {
 
       if (!ws.write(converted)) {
         await new Promise<void>((resolve) => ws.once("drain", resolve));
+      }
+    }
+
+    for (const group of removalGroups) {
+      for (const [modelId, centerX, centerY, centerZ, radius] of group) {
+        const rmvOutput =
+          [
+            "rmv",
+            modelId,
+            centerX.toFixed(6),
+            centerY.toFixed(6),
+            centerZ.toFixed(6),
+            radius.toFixed(2),
+          ].join(" ") + "\n";
+        if (!ws.write(rmvOutput)) {
+          await new Promise<void>((resolve) => ws.once("drain", resolve));
+        }
       }
     }
   } finally {

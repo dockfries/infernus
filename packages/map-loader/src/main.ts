@@ -1,13 +1,33 @@
 import { DynamicObject, GameMode } from "@infernus/core";
 import "./parser/removeBuilding";
-import { mapReader } from "./parser/reader";
+import { applyRemovedBuildings, mapReader } from "./parser/reader";
 import { INTERNAL_MAP, INVALID_MAP_ID } from "./constants";
 import type { IMapLoadOptions } from "./interfaces";
 import { uniqId } from "./utils";
 import { MapLoaderException } from "./utils/error";
 
 GameMode.onExit(({ next }) => {
+  const maps = [...INTERNAL_MAP.loadedMaps.values()];
+  const removalGroups = INTERNAL_MAP.removedBuilding.map((group) => [...group]);
   INTERNAL_MAP.loadedMaps.clear();
+  INTERNAL_MAP.removedBuilding.length = 0;
+  for (const map of maps) {
+    const removedBuilding =
+      map._rmvBuildingIdx >= 0 ? (removalGroups[map._rmvBuildingIdx] ?? []) : [];
+    for (const object of map.objects) {
+      try {
+        if (object.isValid()) object.destroy();
+      } catch {
+        // Continue clearing the remaining maps during game-mode exit.
+      }
+    }
+    try {
+      const result = map.options.onUnloaded?.(removedBuilding);
+      if (result) void Promise.resolve(result).catch(() => {});
+    } catch {
+      // Continue clearing the remaining maps during game-mode exit.
+    }
+  }
   return next();
 });
 
@@ -15,20 +35,34 @@ GameMode.onExit(({ next }) => {
  * @throws {MapLoaderException} When the map data cannot be parsed (via `mapReader`).
  */
 export async function loadMap(options: IMapLoadOptions) {
-  const { objects, removedBuilding, removedBuildingIdx } = await mapReader(options);
+  const { objects, removedBuilding } = await mapReader(options);
 
   const id = uniqId();
-
-  INTERNAL_MAP.loadedMaps.set(id, {
+  const mapInfo = {
     options,
     objects,
-    _rmvBuildingIdx: removedBuildingIdx,
-  });
+    _rmvBuildingIdx: -1,
+  };
+  INTERNAL_MAP.loadedMaps.set(id, mapInfo);
 
   const { onLoaded } = options;
 
   if (onLoaded) {
-    onLoaded(objects, removedBuilding);
+    try {
+      await onLoaded(objects, removedBuilding);
+    } catch (error) {
+      try {
+        await unloadMap(id);
+      } catch {
+        // Preserve the original onLoaded error.
+      }
+      throw error;
+    }
+  }
+
+  if (removedBuilding.length) {
+    mapInfo._rmvBuildingIdx = INTERNAL_MAP.removedBuilding.push(removedBuilding) - 1;
+    await applyRemovedBuildings(removedBuilding);
   }
 
   return id;
@@ -56,7 +90,13 @@ export async function unloadMap(mapId: number) {
     map._rmvBuildingIdx > -1 ? INTERNAL_MAP.removedBuilding[map._rmvBuildingIdx] : [];
 
   if (map._rmvBuildingIdx > -1) {
+    const removedIndex = map._rmvBuildingIdx;
     INTERNAL_MAP.removedBuilding.splice(map._rmvBuildingIdx, 1);
+    for (const info of INTERNAL_MAP.loadedMaps.values()) {
+      if (info !== map && info._rmvBuildingIdx > removedIndex) {
+        info._rmvBuildingIdx--;
+      }
+    }
   }
 
   INTERNAL_MAP.loadedMaps.delete(mapId);
@@ -69,7 +109,7 @@ export async function unloadMap(mapId: number) {
   }
 
   if (onUnloaded) {
-    onUnloaded(removedBuilding);
+    await onUnloaded(removedBuilding);
   }
 
   return mapId;
@@ -82,7 +122,7 @@ export async function reloadMap(mapId: number) {
   if (!mapInfo) {
     throw new MapLoaderException({ msg: `invalid mapId ${mapId}` });
   }
-  unloadMap(mapId);
+  await unloadMap(mapId);
   return loadMap(mapInfo.options);
 }
 export async function reloadMaps() {

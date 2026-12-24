@@ -4,10 +4,10 @@ import assert from "node:assert";
 import { TXT_SPACE_PLACEHOLDER } from "../constants";
 
 export function materialParser(obj: DynamicObject, line: string[]) {
-  ensureLength("materialParser", line, 6, line.length);
+  ensureLength("materialParser", line, 5, line.length);
 
   // eslint-disable-next-line prefer-const
-  let [index, modelId, textureLib, textureName, color] = line.slice(1);
+  let [index, modelId, textureLib, textureName, color = "0"] = line.slice(1);
 
   assert(!Number.isNaN(+index));
   assert(!Number.isNaN(+modelId));

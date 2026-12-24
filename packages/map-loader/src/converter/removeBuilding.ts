@@ -1,8 +1,8 @@
-import { paramsSplit } from "../utils";
+import { extractCallArguments, paramsSplit } from "../utils";
 import { ensureLength } from "../utils/error";
 
 export function removeBuildingConverter(line: string) {
-  const params = paramsSplit(line.replace(/^.*RemoveBuildingForPlayer\(|\);\s*\/?\*?\w*.*$/g, ""));
+  const params = paramsSplit(extractCallArguments(line, /^.*RemoveBuildingForPlayer\(/));
 
   ensureLength("removeBuildingConverter", params, 6, params.length);
 

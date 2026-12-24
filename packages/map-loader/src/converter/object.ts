@@ -1,6 +1,28 @@
 import { StreamerDistances } from "@infernus/core";
-import { ensureLength } from "../utils/error";
-import { paramsSplit } from "../utils";
+import { ensureLength, MapLoaderException } from "../utils/error";
+import { extractCallArguments, paramsSplit } from "../utils";
+import { DEFAULT_DRAW_DISTANCE } from "../constants";
+
+function parseExList(value: string | undefined, fieldName: string): number | number[] {
+  if (!value) return -1;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith("{")) return +trimmed;
+  if (!trimmed.endsWith("}")) {
+    throw new MapLoaderException({ msg: `Invalid ${fieldName} array` });
+  }
+  const inner = trimmed.slice(1, -1).trim();
+  if (!inner) return -1;
+  const values = inner
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+    .map((item) => +item);
+  if (!values.length) return -1;
+  if (values.some(Number.isNaN)) {
+    throw new MapLoaderException({ msg: `Invalid value in ${fieldName} array` });
+  }
+  return values.length === 1 ? values[0] : values;
+}
 
 export function objConverter(funcMatch: RegExpMatchArray, line: string) {
   let funcName = "CreateObject";
@@ -11,20 +33,19 @@ export function objConverter(funcMatch: RegExpMatchArray, line: string) {
     funcName = "CreateDynamicObject";
   }
 
-  const params = paramsSplit(
-    line.replace(/^.*Create(Dynamic)?Object(Ex)?\(|\);\s*\/?\*?\w*.*$/g, ""),
-  );
+  const params = paramsSplit(extractCallArguments(line, /^.*Create(Dynamic)?Object(Ex)?\(/));
 
   ensureLength("objConverter", params, 7, params.length);
 
   if (funcName === "CreateObject") {
     const [modelId, x, y, z, rX, rY, rZ, drawDistance] = params;
 
-    let _drawDistance = +drawDistance;
-
-    if (!drawDistance || drawDistance === "STREAMER_OBJECT_DD") {
-      _drawDistance = StreamerDistances.OBJECT_DD;
-    }
+    const _drawDistance =
+      drawDistance === undefined || drawDistance === ""
+        ? DEFAULT_DRAW_DISTANCE
+        : drawDistance === "STREAMER_OBJECT_DD"
+          ? StreamerDistances.OBJECT_DD
+          : +drawDistance;
 
     return {
       modelId: +modelId,
@@ -60,17 +81,17 @@ export function objConverter(funcMatch: RegExpMatchArray, line: string) {
       priority = 0,
     ] = params;
 
-    let _drawDistance = +drawDistance;
+    const _drawDistance =
+      drawDistance === undefined || drawDistance === ""
+        ? DEFAULT_DRAW_DISTANCE
+        : drawDistance === "STREAMER_OBJECT_DD"
+          ? StreamerDistances.OBJECT_DD
+          : +drawDistance;
 
-    if (!drawDistance || drawDistance === "STREAMER_OBJECT_DD") {
-      _drawDistance = StreamerDistances.OBJECT_DD;
-    }
-
-    let _streamerDistance = +streamerDistance;
-
-    if (!streamerDistance || streamerDistance === "STREAMER_OBJECT_SD") {
-      _streamerDistance = StreamerDistances.OBJECT_SD;
-    }
+    const _streamerDistance =
+      !streamerDistance || streamerDistance === "STREAMER_OBJECT_SD"
+        ? StreamerDistances.OBJECT_SD
+        : +streamerDistance;
 
     return {
       modelId: +modelId,
@@ -89,38 +110,82 @@ export function objConverter(funcMatch: RegExpMatchArray, line: string) {
       priority: +priority,
     };
   } else {
+    const exParamNames = [
+      "modelid",
+      "x",
+      "y",
+      "z",
+      "rx",
+      "ry",
+      "rz",
+      "streamdistance",
+      "drawdistance",
+      "worlds",
+      "interiors",
+      "players",
+      "areas",
+      "priority",
+    ];
+    const exValues: (string | undefined)[] = new Array(exParamNames.length).fill(undefined);
+    let positionalIndex = 0;
+    for (const raw of params) {
+      const param = raw.trim();
+      const named = /^\.\s*([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/.exec(param);
+      if (named) {
+        const name = named[1].toLowerCase();
+        if (["maxworlds", "maxinteriors", "maxplayers", "maxareas"].includes(name)) continue;
+        const index = exParamNames.indexOf(name);
+        if (index === -1) {
+          throw new MapLoaderException({
+            msg: `Unknown CreateDynamicObjectEx parameter .${named[1]}`,
+          });
+        }
+        if (exValues[index] !== undefined) {
+          throw new MapLoaderException({
+            msg: `Duplicate CreateDynamicObjectEx parameter .${named[1]}`,
+          });
+        }
+        exValues[index] = named[2].trim();
+        continue;
+      }
+
+      while (positionalIndex < exParamNames.length && exValues[positionalIndex] !== undefined) {
+        positionalIndex++;
+      }
+      if (positionalIndex < exParamNames.length) {
+        exValues[positionalIndex] = param;
+      }
+      positionalIndex++;
+    }
+
     const [
-      modelId,
-      x,
-      y,
-      z,
-      rX,
-      rY,
-      rZ,
+      modelId = "",
+      x = "0",
+      y = "0",
+      z = "0",
+      rX = "0",
+      rY = "0",
+      rZ = "0",
       streamerDistance,
       drawDistance,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      worldId,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      interiorId,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      playerId,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      areaId,
-      priority = 0,
-    ] = params;
+      worlds,
+      interiors,
+      players,
+      areas,
+      priority = "0",
+    ] = exValues;
 
-    let _drawDistance = +drawDistance;
+    const _drawDistance =
+      drawDistance === undefined || drawDistance === ""
+        ? DEFAULT_DRAW_DISTANCE
+        : drawDistance === "STREAMER_OBJECT_DD"
+          ? StreamerDistances.OBJECT_DD
+          : +drawDistance;
 
-    if (!drawDistance || drawDistance === "STREAMER_OBJECT_DD") {
-      _drawDistance = StreamerDistances.OBJECT_DD;
-    }
-
-    let _streamerDistance = +streamerDistance;
-
-    if (!streamerDistance || streamerDistance === "STREAMER_OBJECT_SD") {
-      _streamerDistance = StreamerDistances.OBJECT_SD;
-    }
+    const _streamerDistance =
+      !streamerDistance || streamerDistance === "STREAMER_OBJECT_SD"
+        ? StreamerDistances.OBJECT_SD
+        : +streamerDistance;
 
     return {
       modelId: +modelId,
@@ -130,12 +195,12 @@ export function objConverter(funcMatch: RegExpMatchArray, line: string) {
       rX: +rX,
       rY: +rY,
       rZ: +rZ,
-      worldId: -1,
-      interiorId: -1,
-      playerId: -1,
+      worldId: parseExList(worlds, "worlds"),
+      interiorId: parseExList(interiors, "interiors"),
+      playerId: parseExList(players, "players"),
       streamerDistance: _streamerDistance,
       drawDistance: _drawDistance,
-      areaId: -1,
+      areaId: parseExList(areas, "areas"),
       priority: +priority,
     };
   }

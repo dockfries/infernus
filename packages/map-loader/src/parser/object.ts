@@ -1,5 +1,6 @@
 import { DynamicObject } from "@infernus/core";
 import { IMapLoadOptions } from "../interfaces";
+import { DEFAULT_DRAW_DISTANCE } from "../constants";
 import { ensureLength, MapLoaderException } from "../utils/error";
 
 /**
@@ -8,7 +9,14 @@ import { ensureLength, MapLoaderException } from "../utils/error";
 export function objParser(line: string[], options: IMapLoadOptions) {
   ensureLength("objParser", line, 8, line.length);
 
-  const objInfo = line.map((item) => {
+  const objInfo = line.map((item, index) => {
+    if (index === 7 || index === 8 || index === 9 || index === 12) {
+      const values = item.split(",").map((part) => Number(part));
+      if (values.some((num) => Number.isNaN(num))) {
+        throw new MapLoaderException({ msg: `invalid value ${item}` });
+      }
+      return values.length === 1 ? values[0] : values;
+    }
     const num = Number(item);
     if (Number.isNaN(num)) {
       throw new MapLoaderException({ msg: `invalid value ${item}` });
@@ -26,28 +34,52 @@ export function objParser(line: string[], options: IMapLoadOptions) {
     rz,
     worldId,
     interiorId,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     playerId,
     streamDistance,
     drawDistance,
     areaId,
     priority,
-  ] = objInfo;
+  ] = objInfo as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number | number[],
+    number | number[],
+    number | number[],
+    number,
+    number,
+    number | number[],
+    number,
+  ];
 
   const {
     xOffset = 0,
     yOffset = 0,
     zOffset = 0,
-    playerId: overwritePlayerId,
+    playerId: overwritePlayerId = -1,
     worldId: defaultWorldId,
     interiorId: defaultInteriorId,
     areaId: defaultAreaId,
     priority: defaultPriority,
     streamDistance: defaultStreamDistance,
-    drawDistance: defaultDrawDistance,
+    drawDistance: defaultDrawDistance = DEFAULT_DRAW_DISTANCE,
     overwrite,
     extended = false,
   } = options;
+
+  const selectedWorldId = overwrite ? defaultWorldId : (worldId ?? defaultWorldId);
+  const selectedAreaId = overwrite ? defaultAreaId : (areaId ?? defaultAreaId);
+  const selectedInteriorId = overwrite ? defaultInteriorId : (interiorId ?? defaultInteriorId);
+  const selectedPlayerId = overwrite ? overwritePlayerId : (playerId ?? overwritePlayerId);
+  const useExtended =
+    extended ||
+    [selectedWorldId, selectedAreaId, selectedInteriorId, selectedPlayerId].some((value) =>
+      Array.isArray(value),
+    );
 
   return new DynamicObject({
     modelId,
@@ -57,13 +89,13 @@ export function objParser(line: string[], options: IMapLoadOptions) {
     rx,
     ry,
     rz,
-    worldId: overwrite ? defaultWorldId : (worldId ?? defaultWorldId),
-    areaId: overwrite ? defaultAreaId : (areaId ?? defaultAreaId),
-    interiorId: overwrite ? defaultInteriorId : (interiorId ?? defaultInteriorId),
+    worldId: selectedWorldId,
+    areaId: selectedAreaId,
+    interiorId: selectedInteriorId,
     streamDistance: overwrite ? defaultStreamDistance : (streamDistance ?? defaultStreamDistance),
     drawDistance: overwrite ? defaultDrawDistance : (drawDistance ?? defaultDrawDistance),
-    playerId: overwritePlayerId,
+    playerId: selectedPlayerId,
     priority: overwrite ? defaultPriority : (priority ?? defaultPriority),
-    extended,
+    extended: useExtended,
   }).create();
 }

@@ -3,7 +3,7 @@
 import { ObjectMaterialAlignmentEnum } from "@infernus/core";
 import { ensureLength } from "../utils/error";
 import { FONT_SPACE_PLACEHOLDER, MAT_SIZE_VALUE, NEWLINE_PLACEHOLDER } from "../constants";
-import { paramsSplit } from "../utils";
+import { extractCallArguments, paramsSplit } from "../utils";
 
 export function materialTextConverter(funcMatch: RegExpMatchArray, line: string) {
   let funcName = "SetObjectMaterialText";
@@ -12,28 +12,31 @@ export function materialTextConverter(funcMatch: RegExpMatchArray, line: string)
     funcName = "SetDynamicObjectMaterialText";
   }
 
-  const params = paramsSplit(
-    line.replace(/^.*Set(Dynamic)?ObjectMaterialText\(|\);\s*\/?\*?\w*.*$/g, ""),
+  const params = paramsSplit(extractCallArguments(line, /^.*Set(Dynamic)?ObjectMaterialText\(/));
+
+  ensureLength(
+    "materialTextConverter",
+    params,
+    funcName === "SetObjectMaterialText" ? 2 : 3,
+    params.length,
   );
 
-  ensureLength("materialTextConverter", params, 9, params.length);
-
-  let [
-    objectId,
-    materialIndex,
-    text,
-    materialSize,
-    fontFace,
-    fontSize,
-    bold,
-    fontColor,
-    backColor,
-    textAlignment = ObjectMaterialAlignmentEnum.LEFT,
-  ] = params;
-
+  let materialIndex: string;
+  let text: string;
   if (funcName === "SetObjectMaterialText") {
-    [materialIndex, text] = [text, materialIndex];
+    text = params[1];
+    materialIndex = params[2] ?? "0";
+  } else {
+    materialIndex = params[1];
+    text = params[2];
   }
+  const materialSize = params[3] ?? "90";
+  let fontFace = params[4] ?? "Arial";
+  const fontSize = params[5] ?? "24";
+  const boldValue = params[6] ?? "1";
+  const fontColor = params[7] ?? "0xFFFFFFFF";
+  const backColor = params[8] ?? "0";
+  const textAlignment = params[9] ?? ObjectMaterialAlignmentEnum.LEFT.toString();
 
   text = text.replace(/\n|\\n/g, NEWLINE_PLACEHOLDER);
   fontFace = fontFace.replaceAll(" ", FONT_SPACE_PLACEHOLDER);
@@ -56,7 +59,7 @@ export function materialTextConverter(funcMatch: RegExpMatchArray, line: string)
     materialSize: _materialSize,
     fontFace,
     fontSize: +fontSize,
-    bold: +Boolean(bold),
+    bold: boldValue === "true" ? 1 : boldValue === "false" ? 0 : +boldValue,
     fontColor,
     backColor,
     textAlignment: _textAlignment,
