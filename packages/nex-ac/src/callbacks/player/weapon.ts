@@ -49,6 +49,7 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
       }
       return ac_KickWithCode(player, "", 0, 47, 1);
     }
+    return false;
   }
   const {
     fOriginX: ac_oX,
@@ -89,8 +90,8 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
       } else {
         triggerCheatWarning(player, "", 0, 34, 0, ACInfo.get(player.id).acCheatCount[5]);
       }
-    }
-  } else ACInfo.get(player.id).acCheatCount[5] = 0;
+    } else ACInfo.get(player.id).acCheatCount[5] = 0;
+  }
 
   const ac_gtc = Date.now(),
     ac_gpp = player.getPing();
@@ -116,51 +117,53 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
         } else {
           triggerCheatWarning(player, "", 0, 29, 1, ACInfo.get(player.id).acCheatCount[11]);
         }
-      }
-    } else {
-      if (hitType === BulletHitTypesEnum.PLAYER && hitId !== InvalidEnum.PLAYER_ID) {
-        const hitPlayer = Player.getInstance(hitId)!;
+      } else {
+        if (hitType === BulletHitTypesEnum.PLAYER && hitId !== InvalidEnum.PLAYER_ID) {
+          const hitPlayer = Player.getInstance(hitId)!;
 
-        if (!ACInfo.get(hitId).acDead) {
-          if (
-            ac_gtc - ACInfo.get(hitId).acSetPosTick > ac_gpp &&
-            ac_gtc - ACInfo.get(hitId).acUpdateTick < 1500
-          ) {
-            const ac_dist = hitPlayer.getDistanceFromPoint(ac_hX, ac_hY, ac_hZ);
-
-            const surfingVehicle = hitPlayer.getSurfingVehicle();
-            const surfingObject = hitPlayer.getSurfingObject();
-            const surfingPlayerObject = hitPlayer.getSurfingPlayerObject();
-
+          if (!ACInfo.get(hitId).acDead) {
             if (
-              ac_dist >= 50.0 ||
-              !ac_IsValidFloat(ac_dist) ||
-              (ac_dist >= 20.0 &&
-                ACInfo.get(hitId).acVeh <= 0 &&
-                (!surfingVehicle || !surfingVehicle.isStreamedIn(hitPlayer)) &&
-                (!surfingObject || surfingObject.id === InvalidEnum.OBJECT_ID) &&
-                (!surfingPlayerObject || surfingPlayerObject.id === InvalidEnum.OBJECT_ID))
+              ac_gtc - ACInfo.get(hitId).acSetPosTick > ac_gpp &&
+              ac_gtc - ACInfo.get(hitId).acUpdateTick < 1500
             ) {
-              if (++ACInfo.get(player.id).acCheatCount[6] > innerACConfig.AC_MAX_PRO_AIM_WARNINGS) {
-                if (innerACConfig.DEBUG) {
-                  samp.logprint(
-                    `[Nex-AC DEBUG] WeaponId: ${weapon}, hit dist: ${ac_dist}`,
-                    LogLevelEnum.DEBUG,
-                  );
+              const ac_dist = hitPlayer.getDistanceFromPoint(ac_hX, ac_hY, ac_hZ);
+
+              const surfingVehicle = hitPlayer.getSurfingVehicle();
+              const surfingObject = hitPlayer.getSurfingObject();
+              const surfingPlayerObject = hitPlayer.getSurfingPlayerObject();
+
+              if (
+                ac_dist >= 50.0 ||
+                !ac_IsValidFloat(ac_dist) ||
+                (ac_dist >= 20.0 &&
+                  ACInfo.get(hitId).acVeh <= 0 &&
+                  (!surfingVehicle || !surfingVehicle.isStreamedIn(hitPlayer)) &&
+                  (!surfingObject || surfingObject.id === InvalidEnum.OBJECT_ID) &&
+                  (!surfingPlayerObject || surfingPlayerObject.id === InvalidEnum.OBJECT_ID))
+              ) {
+                if (
+                  ++ACInfo.get(player.id).acCheatCount[6] > innerACConfig.AC_MAX_PRO_AIM_WARNINGS
+                ) {
+                  if (innerACConfig.DEBUG) {
+                    samp.logprint(
+                      `[Nex-AC DEBUG] WeaponId: ${weapon}, hit dist: ${ac_dist}`,
+                      LogLevelEnum.DEBUG,
+                    );
+                  }
+                  ac_KickWithCode(player, "", 0, 29, 2);
+                  if (ACInfo.get(player.id).acKicked > 0) return false;
+                  ACInfo.get(player.id).acCheatCount[6] = 0;
+                } else {
+                  triggerCheatWarning(player, "", 0, 29, 2, ACInfo.get(player.id).acCheatCount[6]);
                 }
-                ac_KickWithCode(player, "", 0, 29, 2);
-                if (ACInfo.get(player.id).acKicked > 0) return false;
-                ACInfo.get(player.id).acCheatCount[6] = 0;
-              } else {
-                triggerCheatWarning(player, "", 0, 29, 2, ACInfo.get(player.id).acCheatCount[6]);
-              }
-            } else ACInfo.get(player.id).acCheatCount[6] = 0;
+              } else ACInfo.get(player.id).acCheatCount[6] = 0;
+            }
           }
         }
+        ACInfo.get(player.id).acCheatCount[11] = 0;
       }
-      ACInfo.get(player.id).acCheatCount[11] = 0;
-    }
-  } else ACInfo.get(player.id).acCheatCount[11] = 0;
+    } else ACInfo.get(player.id).acCheatCount[11] = 0;
+  }
 
   let ac_i = 0;
   let ac_t: number;
@@ -175,10 +178,7 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
         ACInfo.get(hitId).acUnFrozen
       ) {
         const hitPlayer = Player.getInstance(hitId)!;
-        if (
-          (innerACConfig.AC_USE_NPC && !hitPlayer.isNpc() && !ACInfo.get(hitId).acDead) ||
-          !ACInfo.get(hitId).acDead
-        ) {
+        if (!ACInfo.get(hitId).acDead && !(innerACConfig.AC_USE_NPC && hitPlayer.isNpc())) {
           if (
             ac_gtc - ACInfo.get(hitId).acSetPosTick > ac_gpp &&
             hitPlayer.isInRangeOfPoint(ac_wMinRange[weapon - 22], ac_oX, ac_oY, ac_oZ) &&
@@ -218,10 +218,8 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
       if (hitId !== InvalidEnum.VEHICLE_ID && ACInfo.get(player.id).acVeh <= 0) {
         ac_i = ACVehInfo.get(hitId).acDriver;
         if (
-          !innerACConfig.AC_USE_NPC ||
-          (innerACConfig.AC_USE_NPC &&
-            ac_i !== InvalidEnum.PLAYER_ID &&
-            !Player.getInstance(ac_i)!.isNpc())
+          ac_i !== InvalidEnum.PLAYER_ID &&
+          (!innerACConfig.AC_USE_NPC || !Player.getInstance(ac_i)!.isNpc())
         ) {
           if (
             ACInfo.get(ac_i).acACAllow[20] &&
@@ -330,8 +328,8 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
           } else {
             triggerCheatWarning(player, "", 0, 26, 1, ACInfo.get(player.id).acCheatCount[8]);
           }
-        }
-      } else ACInfo.get(player.id).acCheatCount[8] = 0;
+        } else ACInfo.get(player.id).acCheatCount[8] = 0;
+      }
       if (
         (weapon === WeaponEnum.DEAGLE && ac_i < 240) ||
         (weapon === WeaponEnum.SHOTGUN && ac_i < 480) ||
@@ -352,20 +350,20 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
           triggerCheatWarning(player, "", 0, 26, 2, ACInfo.get(player.id).acCheatCount[12]);
         }
       }
-    }
-  } else if (ac_i < 30) {
-    if (innerACConfig.DEBUG) {
-      samp.logprint(
-        `[Nex-AC DEBUG] Fire rate: ${ac_i}, weaponId: ${weapon}, last weapon: ${ACInfo.get(player.id).acShotWeapon}`,
-        LogLevelEnum.DEBUG,
-      );
-    }
+    } else if (ac_i < 30) {
+      if (innerACConfig.DEBUG) {
+        samp.logprint(
+          `[Nex-AC DEBUG] Fire rate: ${ac_i}, weaponId: ${weapon}, last weapon: ${ACInfo.get(player.id).acShotWeapon}`,
+          LogLevelEnum.DEBUG,
+        );
+      }
 
-    ac_KickWithCode(player, "", 0, 26, 3);
-    if (ACInfo.get(player.id).acKicked > 0) return false;
+      ac_KickWithCode(player, "", 0, 26, 3);
+      if (ACInfo.get(player.id).acKicked > 0) return false;
+    }
+    if (player.getWeaponState() === WeaponStatesEnum.LAST_BULLET)
+      ACInfo.get(player.id).acReloadTick = ac_gtc;
   }
-  if (player.getWeaponState() === WeaponStatesEnum.LAST_BULLET)
-    ACInfo.get(player.id).acReloadTick = ac_gtc;
 
   if (
     ACInfo.get(player.id).acACAllow[17] &&
@@ -401,21 +399,21 @@ PlayerEvent.onWeaponShot(({ player, weapon, hitType, hitId, fX, fY, fZ, next }) 
         } else {
           triggerCheatWarning(player, "", 0, 17, 2, ACInfo.get(player.id).acCheatCount[7]);
         }
-      }
-    } else if (ac_t - ACInfo.get(player.id).acAmmo[ac_s] > 6) {
-      if (innerACConfig.DEBUG) {
-        samp.logprint(
-          `[Nex-AC DEBUG] WeaponId: ${weapon}, AC ammo: ${ACInfo.get(player.id).acAmmo[ac_s]}, ammo: ${ac_t}`,
-          LogLevelEnum.DEBUG,
-        );
-      }
+      } else if (ac_t - ACInfo.get(player.id).acAmmo[ac_s] > 6) {
+        if (innerACConfig.DEBUG) {
+          samp.logprint(
+            `[Nex-AC DEBUG] WeaponId: ${weapon}, AC ammo: ${ACInfo.get(player.id).acAmmo[ac_s]}, ammo: ${ac_t}`,
+            LogLevelEnum.DEBUG,
+          );
+        }
 
-      ac_KickWithCode(player, "", 0, 17, 3);
-      if (ACInfo.get(player.id).acKicked > 0) return false;
-      ACInfo.get(player.id).acCheatCount[7] = 0;
-      ACInfo.get(player.id).acAmmo[ac_s] = ac_t;
-    }
-  } else ACInfo.get(player.id).acCheatCount[7] = 0;
+        ac_KickWithCode(player, "", 0, 17, 3);
+        if (ACInfo.get(player.id).acKicked > 0) return false;
+        ACInfo.get(player.id).acCheatCount[7] = 0;
+        ACInfo.get(player.id).acAmmo[ac_s] = ac_t;
+      }
+    } else ACInfo.get(player.id).acCheatCount[7] = 0;
+  }
 
   if (ACInfo.get(player.id).acAmmo[ac_s] !== 0) ACInfo.get(player.id).acAmmo[ac_s]--;
   if (ACInfo.get(player.id).acAmmo[ac_s] < -32768) ACInfo.get(player.id).acAmmo[ac_s] += 65536;

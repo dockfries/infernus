@@ -32,6 +32,6 @@ PlayerEvent.onDialogResponse(({ player, dialogId, listItem, inputText, next }) =
     return next({ inputText });
   }
   return next();
-});
+}, true);
 
 export {};

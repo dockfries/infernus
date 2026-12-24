@@ -223,6 +223,6 @@ export function antiCheatGetVehiclePaintjob(vehicleId: number) {
 
 export function antiCheatGetVehicleSpeed(vehicleId: number) {
   const veh = Vehicle.getInstance(vehicleId);
-  if (!veh || veh.getModel() <= 0) return false;
+  if (!veh || veh.getModel() <= 0) return 0;
   return ac_AntiCheatGetVehicleSpeed(vehicleId);
 }

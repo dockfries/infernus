@@ -131,7 +131,7 @@ export function ac_Timer(player: Player) {
                 if (innerACConfig.AC_USE_PICKUP_WEAPONS) {
                   if (
                     (ACInfo.get(player.id).acLastPickup >= 0 &&
-                      ACInfo.get(player.id).acLastPickup >= LimitsEnum.MAX_PICKUPS &&
+                      ACInfo.get(player.id).acLastPickup < LimitsEnum.MAX_PICKUPS &&
                       ACPickInfo.get(ACInfo.get(player.id).acLastPickup).acWeapon === ac_w &&
                       ac_a <=
                         (ac_IsAmmoSharingInSlot(ac_i)
@@ -174,12 +174,12 @@ export function ac_Timer(player: Player) {
                           `[Nex-AC debug] AC weaponId: ${ACInfo.get(player.id).acWeapon[ac_i]}, AC ammo: ${ACInfo.get(player.id).acAmmo[ac_i]}, weaponId: ${ac_w}, ammo: ${ac_a}`,
                           LogLevelEnum.DEBUG,
                         );
-                    }
-                    ac_KickWithCode(player, "", 0, 15, 2);
+                      ac_KickWithCode(player, "", 0, 15, 2);
 
-                    if (ACInfo.get(player.id).acKicked < 1) {
-                      ACInfo.get(player.id).acWeapon[ac_i] = ac_w;
-                      ACInfo.get(player.id).acAmmo[ac_i] = ac_a;
+                      if (ACInfo.get(player.id).acKicked < 1) {
+                        ACInfo.get(player.id).acWeapon[ac_i] = ac_w;
+                        ACInfo.get(player.id).acAmmo[ac_i] = ac_a;
+                      }
                     }
                   }
                 }
@@ -193,12 +193,11 @@ export function ac_Timer(player: Player) {
                     ACInfo.get(player.id).acACAllow[52] &&
                     ACInfo.get(player.id).acNOPAllow[1] &&
                     (ACInfo.get(player.id).acGiveAmmo[ac_i] < ac_a ||
-                      (0 > ac_a && ac_a <= ACInfo.get(player.id).acGiveAmmo[ac_i]))
+                      (0 > ac_a && 0 <= ACInfo.get(player.id).acGiveAmmo[ac_i]))
                   ) {
                     if (++ac_sa <= 1) ACInfo.get(player.id).acNOPCount[1]++;
                     if (
-                      ++ACInfo.get(player.id).acNOPCount[1] >
-                      innerACConfig.AC_MAX_NOP_TIMER_WARNINGS
+                      ACInfo.get(player.id).acNOPCount[1] > innerACConfig.AC_MAX_NOP_TIMER_WARNINGS
                     ) {
                       if (innerACConfig.DEBUG) {
                         samp.logprint(
@@ -223,7 +222,7 @@ export function ac_Timer(player: Player) {
                     ) {
                       if (
                         ACInfo.get(player.id).acGiveAmmo[ac_i] > ac_a &&
-                        !(0 > ac_a && ac_a <= ACInfo.get(player.id).acGiveAmmo[ac_i])
+                        !(0 > ac_a && 0 <= ACInfo.get(player.id).acGiveAmmo[ac_i])
                       )
                         ACInfo.get(player.id).acAmmo[ac_i] = ac_a;
                       ACInfo.get(player.id).acGiveAmmo[ac_i] = -65535;
@@ -235,7 +234,7 @@ export function ac_Timer(player: Player) {
                 else if (
                   ACInfo.get(player.id).acACAllow[16] &&
                   (ac_a > ACInfo.get(player.id).acAmmo[ac_i] ||
-                    (0 > ac_a && ac_a <= ACInfo.get(player.id).acAmmo[ac_i])) &&
+                    (0 > ac_a && 0 <= ACInfo.get(player.id).acAmmo[ac_i])) &&
                   (!innerGameModeConfig.ac_LagCompMode ||
                     !ac_IsBulletWeapon(ac_w) ||
                     ac_gtc - ACInfo.get(player.id).acShotTick > 3850)
@@ -255,7 +254,7 @@ export function ac_Timer(player: Player) {
           } else if (ac_IsBulletWeapon(ac_w)) {
             if (
               ac_a > ACInfo.get(player.id).acAmmo[ac_i] ||
-              (0 > ac_a && ac_a <= ACInfo.get(player.id).acAmmo[ac_i])
+              (0 > ac_a && 0 <= ACInfo.get(player.id).acAmmo[ac_i])
             ) {
               if (ACInfo.get(player.id).acGiveAmmo[ac_i] === -65535) {
                 if (
@@ -367,8 +366,10 @@ export function ac_Timer(player: Player) {
                   0,
                   10,
                   4,
-                  ACInfo.get(player.id).acCheatCount[18] /
-                    innerACConfig.AC_SPEEDHACK_VEH_RESET_DELAY,
+                  Math.trunc(
+                    ACInfo.get(player.id).acCheatCount[18] /
+                      innerACConfig.AC_SPEEDHACK_VEH_RESET_DELAY,
+                  ),
                 );
               }
             }
@@ -557,8 +558,8 @@ export function ac_Timer(player: Player) {
               player.giveMoney(ac_t);
             }
           }
+          ACInfo.get(player.id).acMoney = ac_t;
         }
-        ACInfo.get(player.id).acMoney = ac_t;
       }
     } else {
       ac_gpp = ac_gtc - ACInfo.get(player.id).acTimerTick;

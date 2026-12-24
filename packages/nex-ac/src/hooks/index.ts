@@ -131,7 +131,8 @@ export function ac_SetSpawnInfo(
   weapon3_ammo: number = 0,
 ) {
   if (
-    !player.setSpawnInfo(
+    !orig_playerMethods.setSpawnInfo.call(
+      player,
       team,
       skin,
       ac_x,
@@ -240,9 +241,10 @@ export function ac_CreateDynamicPickup(pickupId: number, modelId: number, type: 
 
 export const ac_GetPlayerVersion = setPlayerHook("getVersion", function () {
   const version = orig_playerMethods.getVersion.call(this);
+  const cleaned = version.version.replaceAll("%", "").replaceAll(/~k~/gi, "");
   return {
-    version: version.version.replaceAll("%", "").replaceAll(/~k~/gi, ""),
-    ret: version.ret,
+    version: cleaned,
+    ret: Math.max(0, version.ret - (version.version.length - cleaned.length)),
   };
 });
 
@@ -393,11 +395,12 @@ export function ac_SpawnPlayer(player: Player) {
 }
 
 export function ac_SetPlayerHealth(player: Player, health: number) {
+  health = Math.fround(health);
   if (health < 0.0) health = 0.0;
   if (!orig_playerMethods.setHealth.call(player, health)) return false;
   if (!ACInfo.get(player.id).acSpec) {
     ACInfo.get(player.id).acNOPCount[3] = 0;
-    if (health !== 0x7f800000) {
+    if (health !== Infinity) {
       ACInfo.get(player.id).acSet[1] = health < 0 ? Math.ceil(health) : Math.floor(health);
       if (ACInfo.get(player.id).acSet[1] < 0) ACInfo.get(player.id).acSet[1] = 0;
     } else {
@@ -409,10 +412,11 @@ export function ac_SetPlayerHealth(player: Player, health: number) {
 }
 
 export function ac_SetPlayerArmour(player: Player, armour: number) {
+  armour = Math.fround(armour);
   if (armour < 0.0) armour = 0.0;
   if (!orig_playerMethods.setArmour.call(player, armour)) return false;
   ACInfo.get(player.id).acNOPCount[5] = 0;
-  if (armour !== 0x7f800000) {
+  if (armour !== Infinity) {
     ACInfo.get(player.id).acSet[2] = armour < 0 ? Math.ceil(armour) : Math.floor(armour);
     if (ACInfo.get(player.id).acSet[2] < 0) ACInfo.get(player.id).acSet[2] = 0;
   } else {
@@ -728,6 +732,7 @@ export function ac_ChangeVehiclePaintjob(vehicle: Vehicle, paintjobId: number) {
 }
 
 export function ac_SetVehicleHealth(vehicle: Vehicle, health: number, repair = false) {
+  health = Math.fround(health);
   if (repair) {
     if (!orig_vehicleMethods.repair.call(vehicle)) return false;
     ACVehInfo.get(vehicle.id).acPanels =
@@ -759,7 +764,9 @@ export function ac_UpdateVehicleDamageStatus(
   lights: number,
   tires: number,
 ) {
-  // if(!orig_vehicleMethods.updateDamageStatus.call(vehicle, panels, doors, lights, tires)) return false;
+  if (!orig_vehicleMethods.updateDamageStatus.call(vehicle, panels, doors, lights, tires)) {
+    return false;
+  }
   ACVehInfo.get(vehicle.id).acPanels = panels;
   ACVehInfo.get(vehicle.id).acDoors = doors;
   ACVehInfo.get(vehicle.id).acLights = lights;
@@ -1245,9 +1252,9 @@ export function acc_AddStaticPickup(
 ) {
   const ac_pickId = orig_CreatePickup(model, type, x, y, z, virtualWorld);
   if (ac_pickId !== -1) {
-    ac_CreatePickup(ac_pickId, model, type, x, y, z);
+    return ac_CreatePickup(ac_pickId, model, type, x, y, z) ? 1 : 0;
   }
-  return ac_pickId;
+  return 0;
 }
 
 Pickup.__inject__.addStatic = acc_AddStaticPickup;
@@ -1491,11 +1498,11 @@ export const acc_SetPlayerInterior = setPlayerHook("setInterior", function (...a
 });
 
 export const acc_SetPlayerPos = setPlayerHook("setPos", function (x, y, z) {
-  return ac_SetPlayerPos(this, x, y, z || 0, 1);
+  return ac_SetPlayerPos(this, x, y, z ?? 0, 1);
 });
 
 export const acc_SetPlayerPosFindZ = setPlayerHook("setPosFindZ", function (x, y, z) {
-  return ac_SetPlayerPos(this, x, y, z || 0, 2);
+  return ac_SetPlayerPos(this, x, y, z ?? 0, 2);
 });
 
 export function acc_Streamer_UpdateEx(
@@ -1556,7 +1563,6 @@ export const acc_SetVehicleAngularVelocity = setVehicleHook(
 );
 
 export const acc_LinkVehicleToInterior = setVehicleHook("linkToInterior", function (...args) {
-  if (orig_vehicleMethods.getModel.call(this) <= 0) return true;
   return ac_LinkVehicleToInterior(this, ...args);
 });
 

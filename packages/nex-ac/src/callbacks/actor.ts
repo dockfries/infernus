@@ -22,18 +22,19 @@ DynamicActorEvent.onPlayerGiveDamage(({ player, actor, bodyPart, amount, weapon,
 });
 
 ActorEvent.onPlayerGiveDamage(({ player, actor, bodyPart, amount, weapon, next }) => {
-  if (ACInfo.get(player.id).acKicked > 0 || amount < 0.0) return false;
+  if (ACInfo.get(player.id).acKicked > 0 || amount < 0.0) return true;
   if (
     ACInfo.get(player.id).acACAllow[47] &&
-    (!(bodyPart >= 3 && bodyPart <= 9) || !ac_IsValidDamageReason(weapon))
+    (!actor || !(bodyPart >= 3 && bodyPart <= 9) || !ac_IsValidDamageReason(weapon))
   ) {
     if (innerACConfig.DEBUG) {
       samp.logprint(
-        `[Nex-AC DEBUG] Dyn actorId: ${actor.id}, amount: ${amount}, weaponId: ${weapon}, bodyPart: ${bodyPart}`,
+        `[Nex-AC DEBUG] Dyn actorId: ${actor?.id}, amount: ${amount}, weaponId: ${weapon}, bodyPart: ${bodyPart}`,
         LogLevelEnum.DEBUG,
       );
     }
-    return ac_KickWithCode(player, "", 0, 47, 7);
+    ac_KickWithCode(player, "", 0, 47, 7);
+    return true;
   }
   return next();
 });

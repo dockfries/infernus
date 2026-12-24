@@ -101,7 +101,7 @@ export function ac_IsBrokenObjectModel(modelId: number) {
 }
 
 export function ac_IsValidFloat(value: number) {
-  return value === value && value !== 0x7f800000 && value !== 0xff800000;
+  return Number.isFinite(value);
 }
 
 export function ac_IsValidSkin(skinId: number) {

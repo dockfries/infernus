@@ -22,19 +22,15 @@ GameMode.onInit(({ next }) => {
   ac_ClassAmmo.clear();
 
   if (innerACConfig.AC_USE_CONFIG_FILES) {
-    ac_LoadCfg().then((res) => {
-      if (!res) {
-        samp.logprint($t("CFG_OPENING_ERROR", [innerACConfig.AC_CONFIG_FILE]), LogLevelEnum.ERROR);
-      }
-    });
-    ac_LoadNOPCfg().then((res) => {
-      if (!res) {
-        samp.logprint(
-          $t("CFG_OPENING_ERROR", [innerACConfig.AC_NOP_CONFIG_FILE]),
-          LogLevelEnum.ERROR,
-        );
-      }
-    });
+    if (!ac_LoadCfg()) {
+      samp.logprint($t("CFG_OPENING_ERROR", [innerACConfig.AC_CONFIG_FILE]), LogLevelEnum.ERROR);
+    }
+    if (!ac_LoadNOPCfg()) {
+      samp.logprint(
+        $t("CFG_OPENING_ERROR", [innerACConfig.AC_NOP_CONFIG_FILE]),
+        LogLevelEnum.ERROR,
+      );
+    }
   }
   if (ac_ACAllow[42]) {
     if (!innerACConfig.AC_USE_QUERY) {
@@ -111,6 +107,7 @@ GameMode.onRconLoginAttempt(({ ip, password, success, next }) => {
   }
 
   if (ac_i !== -1 && !success) {
+    ac_ipTables[ac_ipIndex][1] = 0;
     ac_ipTables[ac_ipIndex][0] = ac_currentIp;
 
     if (ac_ACAllow[42]) {
@@ -131,7 +128,6 @@ GameMode.onRconLoginAttempt(({ ip, password, success, next }) => {
 
     ++ac_ipIndex;
     if (ac_ipIndex >= ac_ipTables.length) ac_ipIndex = 0;
-    ac_ipTables[ac_ipIndex][1] = 0;
   }
 
   return next();

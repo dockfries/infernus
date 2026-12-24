@@ -139,7 +139,7 @@ PlayerEvent.onDisconnect(({ player, reason, next }) => {
       if (reason === 0) {
         let ac_tmp = GameMode.getConsoleVarAsInt("network.player_timeout");
         ac_tmp = innerACConfig.AC_MIN_TIME_RECONNECT * 1000 - ac_tmp;
-        GameMode.blockIpAddress(ACInfo.get(player.id).acIp, ac_tmp);
+        if (ac_tmp > 0) GameMode.blockIpAddress(ACInfo.get(player.id).acIp, ac_tmp);
       } else {
         GameMode.blockIpAddress(
           ACInfo.get(player.id).acIp,

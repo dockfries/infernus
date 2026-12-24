@@ -246,7 +246,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
             ACInfo.get(player.id).acACAllow[16] &&
             (ACInfo.get(player.id).acAmmo[ac_s] === 0 ||
               ac_a > ACInfo.get(player.id).acAmmo[ac_s] ||
-              (0 > ac_a && ac_a < ACInfo.get(player.id).acAmmo[ac_s]))
+              (0 > ac_a && 0 < ACInfo.get(player.id).acAmmo[ac_s]))
           ) {
             if (innerACConfig.DEBUG) {
               samp.logprint(
@@ -293,7 +293,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
               if (ACInfo.get(player.id).acKicked > 0) return false;
               ACInfo.get(player.id).acSet[1] = -1;
             } else {
-              triggerNOPWarning(player.id, 3, ACInfo.get(player.id).acNOPCount[3]);
+              triggerNOPWarning(player, 3, ACInfo.get(player.id).acNOPCount[3]);
             }
           } else if (++ACInfo.get(player.id).acNOPCount[3] > innerACConfig.AC_MAX_NOP_WARNINGS) {
             if (ACInfo.get(player.id).acSet[1] > ac_health) {
@@ -327,9 +327,9 @@ PlayerEvent.onUpdate(({ player, next }) => {
                   `[Nex-AC DEBUG] AC health: ${ACInfo.get(player.id).acHealth}, health: ${ac_health}`,
                   LogLevelEnum.DEBUG,
                 );
+              ac_KickWithCode(player, "", 0, 12);
+              if (ACInfo.get(player.id).acKicked > 0) return false;
             }
-            ac_KickWithCode(player, "", 0, 12);
-            if (ACInfo.get(player.id).acKicked > 0) return false;
           }
         }
       }
@@ -366,7 +366,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
               if (ACInfo.get(player.id).acKicked > 0) return false;
               ACInfo.get(player.id).acSet[2] = -1;
             } else {
-              triggerNOPWarning(player.id, 5, ACInfo.get(player.id).acNOPCount[5]);
+              triggerNOPWarning(player, 5, ACInfo.get(player.id).acNOPCount[5]);
             }
           } else if (++ACInfo.get(player.id).acNOPCount[5] > innerACConfig.AC_MAX_NOP_WARNINGS) {
             if (ACInfo.get(player.id).acSet[2] > ac_armour) {
@@ -384,10 +384,9 @@ PlayerEvent.onUpdate(({ player, next }) => {
         }
         if (ACInfo.get(player.id).acACAllow[13] && ac_armour > ACInfo.get(player.id).acArmour) {
           if (
-            !innerACConfig.AC_USE_AMMUNATIONS ||
-            (innerACConfig.AC_USE_AMMUNATIONS &&
-              ac_armour === 100 &&
-              ac_InAmmuNation(player, ACInfo.get(player.id).acInt))
+            innerACConfig.AC_USE_AMMUNATIONS &&
+            ac_armour === 100 &&
+            ac_InAmmuNation(player, ACInfo.get(player.id).acInt)
           ) {
             ACInfo.get(player.id).acCheatCount[20] = 0;
             if (ACInfo.get(player.id).acSet[10] !== -1) ACInfo.get(player.id).acSet[10] += 200;
@@ -403,8 +402,6 @@ PlayerEvent.onUpdate(({ player, next }) => {
 
             ac_KickWithCode(player, "", 0, 13);
             if (ACInfo.get(player.id).acKicked > 0) return false;
-
-            return ac_KickWithCode(player, "", 0, 13);
           }
         }
       }
@@ -452,7 +449,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
             if (ACInfo.get(player.id).acKicked > 0) return false;
             ACInfo.get(player.id).acSet[5] = -1;
           } else {
-            triggerNOPWarning(player.id, 8, ACInfo.get(player.id).acNOPCount[8]);
+            triggerNOPWarning(player, 8, ACInfo.get(player.id).acNOPCount[8]);
           }
         } else if (++ACInfo.get(player.id).acNOPCount[8] > innerACConfig.AC_MAX_NOP_WARNINGS)
           ACInfo.get(player.id).acSet[5] = -1;
@@ -704,7 +701,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
                     if (ACInfo.get(player.id).acKicked > 0) return false;
                     ACInfo.get(player.id).acSetVehHealth = -1.0;
                   } else {
-                    triggerNOPWarning(player.id, 4, ACInfo.get(player.id).acNOPCount[4]);
+                    triggerNOPWarning(player, 4, ACInfo.get(player.id).acNOPCount[4]);
                   }
                 } else if (
                   ++ACInfo.get(player.id).acNOPCount[4] > innerACConfig.AC_MAX_NOP_WARNINGS
@@ -885,8 +882,10 @@ PlayerEvent.onUpdate(({ player, next }) => {
                       0,
                       10,
                       1,
-                      ACInfo.get(player.id).acCheatCount[14] /
-                        innerACConfig.AC_SPEEDHACK_VEH_RESET_DELAY,
+                      Math.trunc(
+                        ACInfo.get(player.id).acCheatCount[14] /
+                          innerACConfig.AC_SPEEDHACK_VEH_RESET_DELAY,
+                      ),
                     );
                   }
                 }
@@ -1133,7 +1132,9 @@ PlayerEvent.onUpdate(({ player, next }) => {
               switch (ac_specAct) {
                 case SpecialActionsEnum.NONE: {
                   switch (ACInfo.get(player.id).acSpecAct) {
-                    case (SpecialActionsEnum.USECELLPHONE, 24, 25): {
+                    case SpecialActionsEnum.USECELLPHONE:
+                    case 24:
+                    case 25: {
                       ac_KickWithCode(player, "", 0, 18, 1);
                       if (ACInfo.get(player.id).acKicked > 0) return false;
                       break;
@@ -1283,19 +1284,20 @@ PlayerEvent.onUpdate(({ player, next }) => {
                     ac_KickWithCode(player, "", 0, 2, 3);
                     if (ACInfo.get(player.id).acKicked > 0) return false;
                   }
-                } else if (ACInfo.get(player.id).acACAllow[0] && (ac_s >= 3.0 || ac_dist >= 3.0)) {
+                } else if (ACInfo.get(player.id).acACAllow[0] && (ac_s !== 0 || ac_dist >= 3.0)) {
                   if (++ACInfo.get(player.id).acCheatCount[1] > innerACConfig.AC_MAX_AIR_WARNINGS) {
-                    if (innerACConfig.DEBUG)
+                    if (innerACConfig.DEBUG) {
                       samp.logprint(
                         `[Nex-AC DEBUG] Speed: ${ac_s}, dist: ${ac_dist}`,
                         LogLevelEnum.DEBUG,
                       );
+                    }
+                    ac_KickWithCode(player, "", 0, 0);
+                    if (ACInfo.get(player.id).acKicked > 0) return false;
+                    ACInfo.get(player.id).acCheatCount[1] = 0;
+                  } else {
+                    triggerCheatWarning(player, "", 0, 0, 0, ACInfo.get(player.id).acCheatCount[1]);
                   }
-                  ac_KickWithCode(player, "", 0, 0);
-                  if (ACInfo.get(player.id).acKicked > 0) return false;
-                  ACInfo.get(player.id).acCheatCount[1] = 0;
-                } else {
-                  triggerNOPWarning(player, "", 0, 0, 0, ACInfo.get(player.id).acCheatCount[1]);
                 }
               }
             }

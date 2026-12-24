@@ -131,13 +131,13 @@ PlayerEvent.onStateChange(({ player, newState, oldState, next }) => {
             ACInfo.get(player.id).acTpToZ ? ac_z : ACInfo.get(player.id).acSetPosZ,
           );
           if (
-            ((ACInfo.get(player.id).acSet[7] === -1 || ac_dist >= 15.0) &&
-              ACInfo.get(player.id).acPosZ >= -90.0) ||
-            ac_z - ACInfo.get(player.id).acPosZ < 40.0 ||
-            ac_GetVectorDist(
-              ac_x - ACInfo.get(player.id).acPosX,
-              ac_y - ACInfo.get(player.id).acPosY,
-            ) >= 180.0
+            (ACInfo.get(player.id).acSet[7] === -1 || ac_dist >= 15.0) &&
+            (ACInfo.get(player.id).acPosZ >= -90.0 ||
+              ac_z - ACInfo.get(player.id).acPosZ < 40.0 ||
+              ac_GetVectorDist(
+                ac_x - ACInfo.get(player.id).acPosX,
+                ac_y - ACInfo.get(player.id).acPosY,
+              ) >= 180.0)
           ) {
             const ac_s = ACVehInfo.get(ac_t).acDriver;
             const ac_model_veh = Vehicle.getInstance(ac_t);
@@ -253,7 +253,7 @@ PlayerEvent.onStateChange(({ player, newState, oldState, next }) => {
             if (
               ACInfo.get(player.id).acEnterVeh !== ac_vehId ||
               (ACInfo.get(player.id).acEnterSeat !== -1 &&
-                ACInfo.get(player.id).acEnterSeat !== ac_seat) ||
+                ACInfo.get(player.id).acEnterSeat !== +!!ac_seat) ||
               ac_gtc - ACInfo.get(player.id).acEnterVehTick < (ac_IsABikeEx(ac_t) ? 100 : 300)
             ) {
               if (innerACConfig.DEBUG) {
@@ -327,43 +327,43 @@ PlayerEvent.onStateChange(({ player, newState, oldState, next }) => {
                       `[Nex-AC DEBUG] Veh model: ${ac_t}, veh: ${ac_vehId}, AFK time: ${ac_gtc - ACInfo.get(player.id).acUpdateTick}, dist: ${ac_dist}`,
                       LogLevelEnum.DEBUG,
                     );
+                  ac_KickWithCode(player, "", 0, 4, 7);
                 }
-                ac_KickWithCode(player, "", 0, 4, 7);
               }
             }
           }
-        }
-        if (newState === PlayerStateEnum.DRIVER && ACInfo.get(player.id).acKicked < 1) {
-          ac_t = ACVehInfo.get(ac_vehId).acDriver;
-          if (
-            ac_t !== InvalidEnum.PLAYER_ID &&
-            ACInfo.get(ac_t).acACAllow[32] &&
-            ac_t !== player.id
-          ) {
-            if (innerACConfig.DEBUG) {
-              samp.logprint(
-                `[Nex-AC DEBUG] AC driver: ${player.id}, driver:${ac_t}, veh: ${ac_vehId}`,
-                LogLevelEnum.DEBUG,
-              );
+          if (newState === PlayerStateEnum.DRIVER && ACInfo.get(player.id).acKicked < 1) {
+            ac_t = ACVehInfo.get(ac_vehId).acDriver;
+            if (
+              ac_t !== InvalidEnum.PLAYER_ID &&
+              ACInfo.get(ac_t).acACAllow[32] &&
+              ac_t !== player.id
+            ) {
+              if (innerACConfig.DEBUG) {
+                samp.logprint(
+                  `[Nex-AC DEBUG] AC driver: ${player.id}, driver:${ac_t}, veh: ${ac_vehId}`,
+                  LogLevelEnum.DEBUG,
+                );
+              }
+              ac_KickWithCode(Player.getInstance(ac_t)!, "", 0, 32, 2);
+              Player.getInstance(ac_t)!.clearAnimations(true);
             }
-            ac_KickWithCode(Player.getInstance(ac_t)!, "", 0, 32, 2);
-            Player.getInstance(ac_t)!.clearAnimations(true);
-          }
-          ACVehInfo.get(ac_vehId).acDriver = player.id;
-          const pos = player.getPos();
-          ACInfo.get(player.id).acPosX = pos.x;
-          ACInfo.get(player.id).acPosY = pos.y;
-          ACInfo.get(player.id).acPosZ = pos.z;
+            ACVehInfo.get(ac_vehId).acDriver = player.id;
+            const pos = player.getPos();
+            ACInfo.get(player.id).acPosX = pos.x;
+            ACInfo.get(player.id).acPosY = pos.y;
+            ACInfo.get(player.id).acPosZ = pos.z;
 
-          ACInfo.get(player.id).acLastPosX = ACInfo.get(player.id).acPosX;
-          ACInfo.get(player.id).acLastPosY = ACInfo.get(player.id).acPosY;
-          ACInfo.get(player.id).acSetVehHealth = -1.0;
-          ACInfo.get(player.id).acCheatCount[10] = 0;
-          ACInfo.get(player.id).acVehDmgRes = false;
+            ACInfo.get(player.id).acLastPosX = ACInfo.get(player.id).acPosX;
+            ACInfo.get(player.id).acLastPosY = ACInfo.get(player.id).acPosY;
+            ACInfo.get(player.id).acSetVehHealth = -1.0;
+            ACInfo.get(player.id).acCheatCount[10] = 0;
+            ACInfo.get(player.id).acVehDmgRes = false;
+          }
+          ACInfo.get(player.id).acEnterSeat = -1;
+          ACInfo.get(player.id).acEnterRes = false;
+          ACInfo.get(player.id).acEnterVeh = 0;
         }
-        ACInfo.get(player.id).acEnterSeat = -1;
-        ACInfo.get(player.id).acEnterRes = false;
-        ACInfo.get(player.id).acEnterVeh = 0;
         break;
       }
       case PlayerStateEnum.SPAWNED: {
@@ -392,6 +392,7 @@ PlayerEvent.onStateChange(({ player, newState, oldState, next }) => {
     }
     return next();
   }
+  return next();
 });
 
 export {};

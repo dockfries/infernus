@@ -53,7 +53,7 @@ IPacket(AC_DRIVER_SYNC, ({ playerId, bs, next }) => {
   const ac_cData = syncBs.readSync()!;
   if (
     !(ac_cData.vehicleId >= 1 && ac_cData.vehicleId < LimitsEnum.MAX_VEHICLES) ||
-    !Vehicle.getInstance(ac_cData.vehicleId)!.isStreamedIn(Player.getInstance(playerId)!) ||
+    !Vehicle.__inject__.isStreamedIn(ac_cData.vehicleId, playerId) ||
     !ac_IsValidFloat(ac_cData.quaternion[0]) ||
     !ac_IsValidFloat(ac_cData.quaternion[1]) ||
     !ac_IsValidFloat(ac_cData.quaternion[2]) ||
@@ -286,20 +286,22 @@ IPacket(AC_TRAILER_SYNC, ({ playerId, bs, next }) => {
     }
     return ac_KickWithCode(Player.getInstance(playerId)!, "", 0, 31, 3);
   }
-  const ac_dist = Vehicle.getInstance(trailerId)!.getDistanceFromPoint(
+  const ac_dist = Vehicle.__inject__.getDistanceFromPoint(
+    trailerId,
     ac_tData.position[0],
     ac_tData.position[1],
     ac_tData.position[2],
   );
   let ac_tmp: number;
   if (ACInfo.get(playerId).acACAllow[5]) {
-    ac_tmp = Vehicle.getInstance(ACInfo.get(playerId).acVeh)!.getDistanceFromPoint(
+    ac_tmp = Vehicle.__inject__.getDistanceFromPoint(
+      ACInfo.get(playerId).acVeh,
       ac_tData.position[0],
       ac_tData.position[1],
       ac_tData.position[2],
     );
     if (ac_dist >= 80.0 || ac_tmp >= 40.0) {
-      const { x: ac_x, y: ac_y, z: ac_z } = Vehicle.getInstance(trailerId)!.getPos();
+      const { x: ac_x, y: ac_y, z: ac_z } = Vehicle.__inject__.getPos(trailerId);
       if (innerACConfig.DEBUG) {
         samp.logprint(
           `[Nex-AC DEBUG] Dist: ${ac_dist}, truck dist: ${ac_tmp}, old pos z: ${ac_z}, veh: ${trailerId}, playerId: ${playerId}`,
@@ -307,20 +309,15 @@ IPacket(AC_TRAILER_SYNC, ({ playerId, bs, next }) => {
         );
       }
       ac_KickWithCode(Player.getInstance(playerId)!, "", 0, 5, 2);
-      ACVehInfo.get(trailerId)!.acZAngle = Vehicle.getInstance(trailerId)!.getZAngle().angle;
-      if (Vehicle.getInstance(trailerId)!.isStreamedIn(Player.getInstance(playerId)!)) {
+      ACVehInfo.get(trailerId)!.acZAngle = Vehicle.__inject__.getZAngle(trailerId).angle;
+      const trailerVehicle = Vehicle.getInstance(trailerId);
+      if (trailerVehicle && Vehicle.__inject__.isStreamedIn(trailerId, playerId)) {
         setVehicleFakeZAngleForPlayer(
           Player.getInstance(playerId)!,
-          Vehicle.getInstance(trailerId)!,
+          trailerVehicle,
           ACVehInfo.get(trailerId)!.acZAngle,
         );
-        setVehicleFakePosForPlayer(
-          Player.getInstance(playerId)!,
-          Vehicle.getInstance(trailerId)!,
-          ac_x,
-          ac_y,
-          ac_z,
-        );
+        setVehicleFakePosForPlayer(Player.getInstance(playerId)!, trailerVehicle, ac_x, ac_y, ac_z);
       }
       return false;
     }

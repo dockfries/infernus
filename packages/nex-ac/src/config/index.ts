@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import fsPromise from "node:fs/promises";
 import path from "node:path";
 import { LogLevelEnum } from "@infernus/core";
 import { ac_ACAllow, ac_NOPAllow } from "../constants";
@@ -131,21 +130,22 @@ const FULL_AC_CONFIG_FILE = () =>
 const FULL_AC_NOP_CONFIG_FILE = () =>
   path.resolve(process.cwd(), "scriptfiles", innerACConfig.AC_NOP_CONFIG_FILE);
 
-const configLineReg = /([0|1]) \/\/([0-9]+)/;
+const configLineReg = /^\s*([01])\s*\/\/\s*(\d+)/;
 
-export async function ac_LoadCfg() {
+export function ac_LoadCfg() {
   try {
     if (fs.existsSync(FULL_AC_CONFIG_FILE())) {
-      const ac_cfgFile = await fsPromise.readFile(FULL_AC_CONFIG_FILE(), "utf-8");
-      ac_cfgFile.split("\n").forEach((ac_string, ac_i) => {
+      const ac_cfgFile = fs.readFileSync(FULL_AC_CONFIG_FILE(), "utf-8");
+      ac_cfgFile.split(/\r?\n/).forEach((ac_string) => {
         const matched = ac_string.match(configLineReg);
         if (matched && matched[1]) {
-          const ac_j = matched[1];
-          ac_ACAllow[ac_i] = !!Number(ac_j);
+          const ac_j = Number(matched[1]);
+          const ac_i = Number(matched[2]);
+          if (ac_i >= 0 && ac_i < ac_ACAllow.length) ac_ACAllow[ac_i] = !!ac_j;
         }
       });
     } else {
-      await ac_writeCfg();
+      if (!ac_writeCfg()) return false;
     }
   } catch (err) {
     samp.logprint(String(err), LogLevelEnum.ERROR);
@@ -154,14 +154,14 @@ export async function ac_LoadCfg() {
   return true;
 }
 
-export async function ac_writeCfg() {
+export function ac_writeCfg() {
   try {
     const ac_string = ac_ACAllow
       .map((ac_val, ac_i) => {
         return `${+ac_val} //${ac_i}`;
       })
       .join("\n");
-    await fsPromise.writeFile(FULL_AC_CONFIG_FILE(), ac_string, "utf-8");
+    fs.writeFileSync(FULL_AC_CONFIG_FILE(), ac_string, "utf-8");
   } catch (err) {
     samp.logprint(String(err), LogLevelEnum.ERROR);
     return false;
@@ -169,19 +169,20 @@ export async function ac_writeCfg() {
   return true;
 }
 
-export async function ac_LoadNOPCfg() {
+export function ac_LoadNOPCfg() {
   try {
     if (fs.existsSync(FULL_AC_NOP_CONFIG_FILE())) {
-      const ac_cfgFile = await fsPromise.readFile(FULL_AC_NOP_CONFIG_FILE(), "utf-8");
-      ac_cfgFile.split("\n").forEach((ac_string, ac_i) => {
+      const ac_cfgFile = fs.readFileSync(FULL_AC_NOP_CONFIG_FILE(), "utf-8");
+      ac_cfgFile.split(/\r?\n/).forEach((ac_string) => {
         const matched = ac_string.match(configLineReg);
         if (matched && matched[1]) {
-          const ac_j = matched[1];
-          ac_NOPAllow[ac_i] = !!Number(ac_j);
+          const ac_j = Number(matched[1]);
+          const ac_i = Number(matched[2]);
+          if (ac_i >= 0 && ac_i < ac_NOPAllow.length) ac_NOPAllow[ac_i] = !!ac_j;
         }
       });
     } else {
-      await ac_writeNOPCfg();
+      if (!ac_writeNOPCfg()) return false;
     }
   } catch (err) {
     samp.logprint(String(err), LogLevelEnum.ERROR);
@@ -190,14 +191,14 @@ export async function ac_LoadNOPCfg() {
   return true;
 }
 
-export async function ac_writeNOPCfg() {
+export function ac_writeNOPCfg() {
   try {
     const ac_string = ac_NOPAllow
       .map((ac_val, ac_i) => {
         return `${+ac_val} //${ac_i}`;
       })
       .join("\n");
-    await fsPromise.writeFile(FULL_AC_NOP_CONFIG_FILE(), ac_string, "utf-8");
+    fs.writeFileSync(FULL_AC_NOP_CONFIG_FILE(), ac_string, "utf-8");
   } catch (err) {
     samp.logprint(String(err), LogLevelEnum.ERROR);
     return false;

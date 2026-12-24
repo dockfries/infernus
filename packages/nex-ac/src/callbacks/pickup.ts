@@ -100,17 +100,17 @@ PickUpEvent.onPlayerPickUpGlobal(({ pickup, player, next }) => {
     }
     if (ACInfo.get(player.id).acACAllow[6]) {
       const ac_dist = ac_GetVectorDist(
-        ACInfo.get(player.id).acPosX - ACPickInfo.get(player.id).acPosX,
-        ACInfo.get(player.id).acPosY - ACPickInfo.get(player.id).acPosY,
-        ACInfo.get(player.id).acPosZ - ACPickInfo.get(player.id).acPosZ,
+        ACInfo.get(player.id).acPosX - ACPickInfo.get(pickup.id).acPosX,
+        ACInfo.get(player.id).acPosY - ACPickInfo.get(pickup.id).acPosY,
+        ACInfo.get(player.id).acPosZ - ACPickInfo.get(pickup.id).acPosZ,
       );
       if (ac_dist >= 15.0) {
         const ac_dist_set = ac_GetVectorDist(
-          ACInfo.get(player.id).acSetPosX - ACPickInfo.get(player.id).acPosX,
-          ACInfo.get(player.id).acSetPosY - ACPickInfo.get(player.id).acPosY,
+          ACInfo.get(player.id).acSetPosX - ACPickInfo.get(pickup.id).acPosX,
+          ACInfo.get(player.id).acSetPosY - ACPickInfo.get(pickup.id).acPosY,
           (ACInfo.get(player.id).acTpToZ
-            ? ACPickInfo.get(player.id).acPosZ
-            : ACInfo.get(player.id).acSetPosZ) - ACPickInfo.get(player.id).acPosZ,
+            ? ACPickInfo.get(pickup.id).acPosZ
+            : ACInfo.get(player.id).acSetPosZ) - ACPickInfo.get(pickup.id).acPosZ,
         );
         if (ACInfo.get(player.id).acSet[7] === -1 || ac_dist_set >= 15.0) {
           if (innerACConfig.DEBUG) {

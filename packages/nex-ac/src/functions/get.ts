@@ -77,7 +77,7 @@ export function antiCheatGetVehiclePos(vehicle: Vehicle) {
       x: 0,
       y: 0,
       z: 0,
-      result: false,
+      ret: false,
     };
   }
   const x = ACVehInfo.get(vehicle.id).acPosX;

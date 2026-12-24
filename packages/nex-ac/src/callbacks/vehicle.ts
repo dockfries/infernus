@@ -153,7 +153,7 @@ VehicleEvent.onMod(({ player, vehicle, componentId, next }) => {
     ACInfo.get(player.id).acGtc[18] = ac_i + 3250;
   }
   ac_i = vehicle.getModel();
-  if (!ac_IsCompatible(ac_i, componentId)) {
+  if (ac_IsCompatible(ac_i, componentId)) {
     if (innerACConfig.AC_USE_TUNING_GARAGES) {
       ac_i = componentId - 1000;
       if (ACInfo.get(player.id).acSet[11] !== -1)
@@ -273,6 +273,7 @@ VehicleEvent.onSpawn(({ vehicle, next }) => {
 
 VehicleEvent.onDeath(({ vehicle, killer, next }) => {
   if (
+    killer &&
     killer.id >= 0 &&
     killer.id < LimitsEnum.MAX_PLAYERS &&
     (!innerACConfig.AC_USE_NPC || (innerACConfig.AC_USE_NPC && !killer.isNpc()))

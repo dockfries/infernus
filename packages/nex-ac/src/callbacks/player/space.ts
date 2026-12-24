@@ -8,11 +8,10 @@ PlayerEvent.onEnterExitModShop(({ player, enterExit, interior, next }) => {
   if (ACInfo.get(player.id).acKicked > 0) return false;
 
   if (
-    (!innerACConfig.AC_USE_TUNING_GARAGES && ACInfo.get(player.id).acACAllow[23]) ||
-    (innerACConfig.AC_USE_TUNING_GARAGES &&
-      ACInfo.get(player.id).acACAllow[23] &&
-      !(enterExit >= 0 && enterExit <= 1)) ||
-    !(interior >= 0 && interior <= 3)
+    ACInfo.get(player.id).acACAllow[23] &&
+    (!innerACConfig.AC_USE_TUNING_GARAGES ||
+      !(enterExit >= 0 && enterExit <= 1) ||
+      !(interior >= 0 && interior <= 3))
   ) {
     ac_KickWithCode(player, "", 0, 23, 1);
   }

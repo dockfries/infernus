@@ -23,11 +23,7 @@ DynamicObjectEvent.onPlayerSelect(({ player, object, modelId, next }) => {
   }
   ACInfo.get(player.id).acCall[27] = ACInfo.get(player.id).acCall[26] = ac_i;
 
-  if (
-    ACInfo.get(player.id).acACAllow[46] &&
-    (ac_i = Streamer.getIntData(StreamerItemTypes.OBJECT, object.id, E_STREAMER.MODEL_ID)) !==
-      modelId
-  ) {
+  if (ACInfo.get(player.id).acACAllow[46] && (ac_i = object?.getModel() ?? 0) !== modelId) {
     if (innerACConfig.DEBUG) {
       samp.logprint(
         `[Nex-AC DEBUG] Dyn object model: ${ac_i}, modelId: ${modelId}`,

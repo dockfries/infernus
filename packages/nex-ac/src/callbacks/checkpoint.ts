@@ -20,8 +20,8 @@ DynamicCheckPointEvent.onPlayerEnter(({ player, next }) => {
       else ACInfo.get(player.id).acFloodCount[17] = ACInfo.get(player.id).acFloodCount[27] = 0;
     }
     ACInfo.get(player.id).acCall[27] = ACInfo.get(player.id).acCall[17] = ac_gtc;
-    return next();
   }
+  return next();
 });
 
 DynamicCheckPointEvent.onPlayerLeave(({ player, next }) => {

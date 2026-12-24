@@ -32,13 +32,14 @@ PlayerEvent.onGiveDamage(({ player, damage, bodyPart, weapon, amount, next }) =>
   if (ACInfo.get(player.id).acKicked > 0 || amount < 0.0) return true;
   if (ACInfo.get(player.id).acACAllow[47]) {
     if (
+      !damage ||
       !(damage.id >= 0 && damage.id < LimitsEnum.MAX_PLAYERS) ||
       !(bodyPart >= 3 && bodyPart <= 9) ||
       !ac_IsValidWeapon(weapon)
     ) {
       if (innerACConfig.DEBUG) {
         samp.logprint(
-          `[Nex-AC DEBUG] Damagedid: ${damage.id}, amount: ${amount}, weaponId: ${weapon}, bodyPart: ${bodyPart}`,
+          `[Nex-AC DEBUG] Damagedid: ${damage?.id ?? -1}, amount: ${amount}, weaponId: ${weapon}, bodyPart: ${bodyPart}`,
           LogLevelEnum.DEBUG,
         );
       }
@@ -66,7 +67,7 @@ PlayerEvent.onGiveDamage(({ player, damage, bodyPart, weapon, amount, next }) =>
     }
   }
   if (ac_IsBulletWeapon(weapon)) {
-    const ac_vehId = damage.getVehicle()?.id;
+    const ac_vehId = damage?.getVehicle()?.id;
     if (ac_vehId && ac_vehId > 0) {
       const ac_driver = ACVehInfo.get(ac_vehId).acDriver;
       if (ac_driver !== InvalidEnum.PLAYER_ID) ACInfo.get(ac_driver).acVehDmgRes = false;
