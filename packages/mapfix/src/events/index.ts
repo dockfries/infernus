@@ -3,15 +3,14 @@ import { MAPFIX_VERSION } from "../constants";
 import { createMapFixObjects, destroyMapFixObjects } from "../natives";
 
 GameMode.onInit(({ next }) => {
-  const ret = next();
   try {
     createMapFixObjects();
     samp.logprint(`MapFix by Nexius v${MAPFIX_VERSION} loaded (include version).`);
   } catch {
     // ignore
   }
-  return ret;
-});
+  return next();
+}, true);
 
 GameMode.onExit(({ next }) => {
   try {

@@ -8,7 +8,7 @@ export function mf_CreateObject(
   rx: number,
   ry: number,
   rz: number,
-  drawDistance: number,
+  streamDistance: number,
 ) {
   const obj = new DynamicObject({
     modelId,
@@ -21,7 +21,7 @@ export function mf_CreateObject(
     worldId: -1,
     interiorId: -1,
     playerId: -1,
-    drawDistance,
+    streamDistance,
   });
   obj.create();
   return obj;

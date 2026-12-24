@@ -1901,18 +1901,22 @@ export function destroyMapFixObjects() {
   try {
     for (let i = MAPFIX_OBJECTS - 1; i >= 0; --i) {
       if (MapFixObjects[i]) {
-        if (
-          i === 97 ||
-          (i >= 276 && i <= 278) ||
-          i === 384 ||
-          i === 508 ||
-          (i >= 541 && i <= 544) ||
-          i === 554 ||
-          i === 555
-        ) {
-          mf_DestroyFloorObject(MapFixObjects[i]);
-        } else {
-          mf_DestroyObject(MapFixObjects[i]);
+        try {
+          if (
+            i === 97 ||
+            (i >= 276 && i <= 278) ||
+            i === 384 ||
+            i === 508 ||
+            (i >= 541 && i <= 544) ||
+            i === 554 ||
+            i === 555
+          ) {
+            mf_DestroyFloorObject(MapFixObjects[i]);
+          } else {
+            mf_DestroyObject(MapFixObjects[i]);
+          }
+        } catch {
+          // Continue tearing down the remaining independent objects.
         }
       }
     }
