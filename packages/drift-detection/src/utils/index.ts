@@ -15,7 +15,7 @@ export const internalVar = {
       startTimestamp: 0,
       lastTimestamp: 0,
       timeoutTicks: 0,
-      playerFlags: DriftOptionsEnum.DRIFT_CHECK_ENABLED | DriftOptionsEnum.DAMAGE_CHECK_ENABLED,
+      playerFlags: 0,
     };
   }),
 

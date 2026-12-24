@@ -13,7 +13,7 @@ pnpm add @infernus/core @infernus/drift-detection
 ## Example
 
 ```ts
-import { GameMode, Vehicle } from "@infernus/core";
+import { GameMode, PlayerEvent, Vehicle } from "@infernus/core";
 import { Drift, DriftEvent } from "@infernus/drift-detection";
 
 GameMode.onInit(({ next }) => {
@@ -28,6 +28,12 @@ GameMode.onInit(({ next }) => {
   veh.create();
   veh.addComponent(1010);
   Drift.enableDetection(-1);
+  return next();
+});
+
+PlayerEvent.onSpawn(({ player, next }) => {
+  Drift.enableDetection(player);
+  Drift.enableDamageCheck(player);
   return next();
 });
 
@@ -46,3 +52,7 @@ DriftEvent.onPlayerEnd(({ player, reason, distance, time, next }) => {
   return next();
 });
 ```
+
+Detection and damage checks are enabled per player by default-off flags. Call
+`Drift.enableDetection(player)` (and optionally `Drift.enableDamageCheck(player)`)
+for each driver; passing no player changes the global flag only.

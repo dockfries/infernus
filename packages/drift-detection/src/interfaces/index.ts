@@ -1,4 +1,4 @@
-import { DriftOptionsEnum, DriftStateEnum } from "../enums";
+import { DriftStateEnum } from "../enums";
 
 export interface IDriftPlayer {
   vHealth: number;
@@ -11,5 +11,5 @@ export interface IDriftPlayer {
   lastTimestamp: number;
   timeoutTicks: number;
 
-  playerFlags: DriftOptionsEnum;
+  playerFlags: number;
 }

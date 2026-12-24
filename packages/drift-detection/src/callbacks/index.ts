@@ -27,6 +27,24 @@ export const [onPlayerEnd, triggerPlayerEnd] = defineEvent({
   },
 });
 
+export function endPlayerDrift(player: Player, reason: DriftEndReasonEnum) {
+  const driftPlayer = internalVar.g_DriftPlayers.get(player);
+  if (driftPlayer.driftState !== DriftStateEnum.DRIFTING) return;
+  driftPlayer.driftState = DriftStateEnum.NONE;
+  driftPlayer.timeoutTicks = 0;
+  let distance = 0;
+  try {
+    distance = player.getDistanceFromPoint(
+      driftPlayer.startPosX,
+      driftPlayer.startPosY,
+      driftPlayer.startPosZ,
+    );
+  } catch {
+    // The player may already be disconnected while detection is being disabled.
+  }
+  triggerPlayerEnd(player, reason, distance, Date.now() - driftPlayer.startTimestamp);
+}
+
 PlayerEvent.onUpdate(({ player, next }) => {
   const driftPlayer = internalVar.g_DriftPlayers.get(player);
 
@@ -66,6 +84,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
             ) {
               driftPlayer.driftState = DriftStateEnum.DRIFTING;
               driftPlayer.startTimestamp = Date.now();
+              driftPlayer.timeoutTicks = 0;
 
               driftPlayer.vHealth = vehicle.getHealth().health;
 
@@ -102,6 +121,7 @@ PlayerEvent.onUpdate(({ player, next }) => {
                   distance,
                   Date.now() - driftPlayer.startTimestamp,
                 );
+                break;
               }
             }
             if (
@@ -140,6 +160,8 @@ PlayerEvent.onUpdate(({ player, next }) => {
             break;
           }
         }
+      } else if (driftPlayer.driftState === DriftStateEnum.DRIFTING) {
+        endPlayerDrift(player, DriftEndReasonEnum.OTHER);
       }
       driftPlayer.lastTimestamp = Date.now() + DRIFT_PROCESS_INTERVAL;
     }

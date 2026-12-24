@@ -1,8 +1,8 @@
 import { Player, LimitsEnum } from "@infernus/core";
 import { MAX_DRIFT_ANGLE } from "./constants";
 import "./defines";
-import { DriftOptionsEnum } from "./enums";
-import { onPlayerEnd, onPlayerStart, onPlayerUpdate } from "./callbacks";
+import { DriftEndReasonEnum, DriftOptionsEnum } from "./enums";
+import { endPlayerDrift, onPlayerEnd, onPlayerStart, onPlayerUpdate } from "./callbacks";
 import { internalVar } from "./utils";
 
 export * from "./constants";
@@ -41,13 +41,18 @@ export const Drift = {
   disableDetection(player: Player | -1 = -1) {
     if (player !== -1 && player.id >= 0 && player.id < LimitsEnum.MAX_PLAYERS) {
       internalVar.g_DriftPlayers.get(player).playerFlags &= ~DriftOptionsEnum.DRIFT_CHECK_ENABLED;
+      endPlayerDrift(player, DriftEndReasonEnum.OTHER);
     } else {
       internalVar.g_DriftFlags &= ~DriftOptionsEnum.DRIFT_CHECK_ENABLED;
+      for (const [driftPlayer] of [...internalVar.g_DriftPlayers]) {
+        endPlayerDrift(driftPlayer, DriftEndReasonEnum.OTHER);
+      }
     }
   },
   isDetectionEnabled(player: Player | -1 = -1) {
     if (player !== -1 && player.id >= 0 && player.id < LimitsEnum.MAX_PLAYERS) {
       return !!(
+        internalVar.g_DriftFlags & DriftOptionsEnum.DRIFT_CHECK_ENABLED &&
         internalVar.g_DriftPlayers.get(player).playerFlags & DriftOptionsEnum.DRIFT_CHECK_ENABLED
       );
     }
@@ -70,6 +75,7 @@ export const Drift = {
   isDamageCheckEnabled(player: Player | -1 = -1) {
     if (player !== -1 && player.id >= 0 && player.id < LimitsEnum.MAX_PLAYERS) {
       return !!(
+        internalVar.g_DriftFlags & DriftOptionsEnum.DAMAGE_CHECK_ENABLED &&
         internalVar.g_DriftPlayers.get(player).playerFlags & DriftOptionsEnum.DAMAGE_CHECK_ENABLED
       );
     }
