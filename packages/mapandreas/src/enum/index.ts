@@ -1,13 +1,14 @@
 export enum MapAndreasMode {
-  Minimal,
+  None = 0,
+  Minimal = 1,
   /** @deprecated Treated as Minimal. */
-  Medium,
-  Full,
+  Medium = 2,
+  Full = 3,
   /** @deprecated Treated as Full. */
-  NoBuffer,
+  NoBuffer = 4,
 }
 
 export enum MapAndreasError {
-  Success,
-  InvalidArea,
+  Success = 0,
+  InvalidArea = 4,
 }

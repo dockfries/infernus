@@ -11,9 +11,8 @@ function getModeInfo(mode: MapAndreasMode) {
     case MapAndreasMode.Full:
     case MapAndreasMode.NoBuffer:
       return { cells: 6000, resolution: 1 };
-    case MapAndreasMode.Medium:
-      return { cells: 3000, resolution: 2 };
     case MapAndreasMode.Minimal:
+    case MapAndreasMode.Medium:
       return { cells: 2000, resolution: 3 };
     default:
       throw new MapAndreasException(`Unknown MapAndreasMode: ${mode}`);
@@ -26,6 +25,8 @@ interface State {
 }
 
 let state: State | null = null;
+let initGeneration = 0;
+let initInFlight = false;
 
 function assertInit(): State {
   if (!state) {
@@ -36,6 +37,17 @@ function assertInit(): State {
 
 function findZ(s: State, x: number, y: number): { z: number; ret: MapAndreasError } {
   const { cells, resolution } = getModeInfo(s.mode);
+
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    x < -3000 ||
+    x > 3000 ||
+    y < -3000 ||
+    y > 3000
+  ) {
+    return { z: 0, ret: MapAndreasError.InvalidArea };
+  }
 
   const gridX = Math.trunc(x) + 3000;
   const gridY = (Math.trunc(y) - 3000) * -1;
@@ -58,31 +70,45 @@ export class MapAndreas {
    */
   static async init(mode: MapAndreasMode, name: string): Promise<void> {
     if (state) return;
+    if (initInFlight) {
+      throw new MapAndreasException("MapAndreas initialization is already in progress");
+    }
 
     const { cells } = getModeInfo(mode);
     const expectedBytes = cells * cells * 2;
+    initInFlight = true;
+    const generation = ++initGeneration;
 
     let buffer: Buffer;
     try {
       buffer = await readFile(resolve(name));
     } catch {
+      if (generation === initGeneration) initInFlight = false;
       throw new MapAndreasException(`Failed to read heightmap file: ${name}`);
     }
 
     if (buffer.length !== expectedBytes) {
+      if (generation === initGeneration) initInFlight = false;
       throw new MapAndreasException(
         `Invalid heightmap file size for mode ${mode}: expected ${expectedBytes} bytes, got ${buffer.length}`,
       );
+    }
+
+    if (generation !== initGeneration) {
+      throw new MapAndreasException("Heightmap initialization was cancelled by unload");
     }
 
     state = {
       data: new Uint16Array(buffer.buffer, buffer.byteOffset, buffer.byteLength / 2),
       mode,
     };
+    initInFlight = false;
   }
 
   static unload(): void {
     state = null;
+    initGeneration++;
+    initInFlight = false;
   }
 
   /**
@@ -121,6 +147,19 @@ export class MapAndreas {
   static setZFor2DCoord(x: number, y: number, z: number): boolean {
     const s = assertInit();
     const { cells, resolution } = getModeInfo(s.mode);
+    if (!Number.isFinite(z) || z < 0) return false;
+    const encoded = Math.trunc(z * 100 + 0.5);
+    if (encoded > 65535) return false;
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      x < -3000 ||
+      x > 3000 ||
+      y < -3000 ||
+      y > 3000
+    ) {
+      return false;
+    }
 
     const gridX = Math.trunc(x) + 3000;
     const gridY = (Math.trunc(y) - 3000) * -1;
@@ -130,7 +169,7 @@ export class MapAndreas {
     }
 
     const idx = Math.trunc(gridY / resolution) * cells + Math.trunc(gridX / resolution);
-    s.data[idx] = Math.trunc(z * 100 + 0.5);
+    s.data[idx] = encoded;
     return true;
   }
 
@@ -140,7 +179,10 @@ export class MapAndreas {
   static async saveCurrentHMap(name: string): Promise<boolean> {
     const s = assertInit();
     try {
-      await writeFile(resolve(name), new Uint8Array(s.data.buffer));
+      await writeFile(
+        resolve(name),
+        new Uint8Array(s.data.buffer, s.data.byteOffset, s.data.byteLength),
+      );
       return true;
     } catch {
       return false;
