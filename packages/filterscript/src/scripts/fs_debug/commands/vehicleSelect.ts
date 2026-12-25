@@ -183,7 +183,7 @@ export function registerVehicleSelect(options?: IFsDebugOptions) {
       );
       return next();
     }
-    if (!subcommand[0].length)
+    if (!subcommand[0])
       return player.sendClientMessage(
         COLOR_RED,
         "[USAGE]: /v MODELID/NAME or /vehicle MODELID/NAME",
@@ -191,7 +191,7 @@ export function registerVehicleSelect(options?: IFsDebugOptions) {
     //***************
     // Fix by Mike! *
     //***************
-    let idx = getVehicleModelIDFromName(subcommand[0]);
+    let idx = getVehicleModelIDFromName(subcommand.join(" "));
     if (idx === -1) {
       idx = +subcommand[0] || 0;
       if (idx < MIN_VEHICLE_ID || idx > MAX_VEHICLE_ID)

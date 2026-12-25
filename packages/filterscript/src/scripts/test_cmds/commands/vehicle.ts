@@ -14,7 +14,7 @@ const timedVdTimer = new Map<number, NodeJS.Timeout>();
 
 export function createVehCommands() {
   const player2v = PlayerEvent.onCommandText("player2v", ({ subcommand, next }) => {
-    const [vId, pId] = subcommand;
+    const [pId, vId] = subcommand;
     const veh = Vehicle.getInstance(+vId);
     const putPlayer = Player.getInstance(+pId);
     if (!veh || !putPlayer) return next();
@@ -288,8 +288,8 @@ export function createVehCommands() {
       timedVdTimer.delete(player.id);
     }
 
+    const vehicleToKill = player.getVehicle();
     const timer = setTimeout(() => {
-      const vehicleToKill = player.getVehicle();
       if (vehicleToKill && vehicleToKill.isValid()) {
         vehicleToKill.destroy();
       }
@@ -353,7 +353,7 @@ export function createVehCommands() {
   const opencarwindows = PlayerEvent.onCommandText("opencarwindows", ({ player, next }) => {
     const veh = player.getVehicle();
     if (veh) {
-      veh.setParamsCarWindows(true, true, true, true);
+      veh.setParamsCarWindows(false, false, false, false);
     }
     return next();
   });
@@ -361,7 +361,7 @@ export function createVehCommands() {
   const closecarwindows = PlayerEvent.onCommandText("closecarwindows", ({ player, next }) => {
     const veh = player.getVehicle();
     if (veh) {
-      veh.setParamsCarWindows(false, false, false, false);
+      veh.setParamsCarWindows(true, true, true, true);
     }
     return next();
   });

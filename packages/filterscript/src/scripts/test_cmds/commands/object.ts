@@ -425,7 +425,7 @@ export function createObjectCommands() {
         test_tex_objects[lp].setMaterialText(
           player.outputCharset,
           0,
-          "Text: {00FF00}%d",
+          `Text: {00FF00}${lp}`,
           MaterialTextSizes.SIZE_512x256,
           "Verdana",
           60,

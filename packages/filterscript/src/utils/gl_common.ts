@@ -1,6 +1,6 @@
 import type { ICommonOptions } from "filterscript/interfaces";
 import type { KeysEnum } from "@infernus/core";
-import { LogLevelEnum, Player, Vehicle, VehicleModelInfoEnum } from "@infernus/core";
+import { LimitsEnum, LogLevelEnum, Player, Vehicle, VehicleModelInfoEnum } from "@infernus/core";
 import { degreesToRadians } from "shared/utils/convert";
 
 export const isKeyJustDown = (key: KeysEnum, newKeys: KeysEnum, oldKeys: KeysEnum) => {
@@ -34,24 +34,30 @@ export const RETURN_USER_FAILURE = -1;
 export const RETURN_USER_MULTIPLE = -2;
 
 export function returnUser(idOrName: string) {
-  let result = RETURN_USER_FAILURE;
+  const text = idOrName.trimStart();
+  if (!text) return RETURN_USER_FAILURE;
 
-  const _idOrName = idOrName.trim(); // Strip out leading spaces
-  if (!_idOrName) return result; // No passed text
-
-  result = +_idOrName;
-
-  // id
-  if (!Number.isNaN(result)) {
-    const user = Player.getInstance(result);
-    if (!user) return RETURN_USER_FAILURE;
-    return result;
+  if (/^[+-]?\d+$/.test(text)) {
+    const userid = Number(text);
+    if (userid >= 0 && userid < LimitsEnum.MAX_PLAYERS) {
+      return Player.getInstance(userid) ? userid : RETURN_USER_FAILURE;
+    }
   }
-  // name
-  const count = Player.getInstances().filter((p) => p.getName().name === idOrName);
-  if (!count.length) return RETURN_USER_FAILURE;
-  if (count.length > 1) return RETURN_USER_MULTIPLE;
-  return count[0].id;
+
+  let count = 0;
+  let userid = RETURN_USER_FAILURE;
+  const lowerText = text.toLowerCase();
+  for (const player of Player.getInstances()) {
+    const name = player.getName().name;
+    if (!name.toLowerCase().startsWith(lowerText)) continue;
+    if (name.length === text.length) return player.id;
+    count++;
+    userid = player.id;
+  }
+
+  if (count === 0) return RETURN_USER_FAILURE;
+  if (count > 1) return RETURN_USER_MULTIPLE;
+  return userid;
 }
 
 export function spawnVehicleInFrontOfPlayer(

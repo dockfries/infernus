@@ -54,9 +54,6 @@ function loopingAnim(
 function stopLoopingAnim(player: Player) {
   gPlayerUsingLoopingAnim.delete(player);
   player.applyAnimation("CARRY", "crry_prtial", 4.0, false, false, false, false);
-  if (!player.isControllable()) {
-    player.toggleControllable(true);
-  }
   txtAnimHelper?.hide(player);
 }
 
@@ -166,8 +163,9 @@ export const GlActions: IGlActionsFS = {
       return next();
     });
 
-    PlayerEvent.onCommandReceived(({ player, command, next }) => {
-      if (onFootList.findIndex((o) => o === command) > -1) {
+    const offCommandReceived = PlayerEvent.onCommandReceived(({ player, command, next }) => {
+      const mainCommand = command.split(" ")[0].toLowerCase();
+      if (onFootList.findIndex((o) => o === mainCommand) > -1) {
         // We don't handle anything else after this that can be used in vehicles
         if (player.getState() !== PlayerStateEnum.ONFOOT) {
           return false;
@@ -390,6 +388,7 @@ export const GlActions: IGlActionsFS = {
       onDeath,
       onSpawn,
       onConnect,
+      offCommandReceived,
 
       animlist,
       amcuffed,

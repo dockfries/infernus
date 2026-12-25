@@ -66,6 +66,9 @@ export const LSPrisonWalls: IFilterScript = {
     samp.logprint("  |--  13th February 2015", LogLevelEnum.INFO);
     samp.logprint("  |---------------------------------------------------", LogLevelEnum.INFO);
 
+    easternGatesStatus = constants.GATES_CLOSED;
+    southernGatesStatus = constants.GATES_CLOSED;
+
     // Create the LS Prison Walls object
     lsPrisonWallsObject = new DynamicObject({
       modelId: 19794,
@@ -133,7 +136,7 @@ export const LSPrisonWalls: IFilterScript = {
     // Create variable
 
     // Create 3D Text Label at the prisons eastern gates
-    let text = `{CCCCCC}[{${constants.GateNames[0]}]\n{CCCCCC}Press '{FFFFFF}~k~~CONVERSATION_YES~{CCCCCC}' to open or close the gates`;
+    let text = `{CCCCCC}[${constants.GateNames[0]}]\n{CCCCCC}Press '{FFFFFF}~k~~CONVERSATION_YES~{CCCCCC}' to open or close the gates`;
     labelGates[0] = new Dynamic3DTextLabel({
       text,
       color: 0xccccccaa,
@@ -232,7 +235,7 @@ export const LSPrisonWalls: IFilterScript = {
               constants.COLOR_MESSAGE_YELLOW,
               "* Sorry, you must wait for the eastern gates to fully open first.",
             );
-            return 1;
+            return next();
           }
           // Check if the eastern gates are not currently closing (ie moving)
           else if (easternGatesStatus === constants.GATES_CLOSING) {
@@ -241,7 +244,7 @@ export const LSPrisonWalls: IFilterScript = {
               constants.COLOR_MESSAGE_YELLOW,
               "* Sorry, you must wait for the eastern gates to fully close first.",
             );
-            return 1;
+            return next();
           }
 
           // Play gate opening sound
@@ -318,7 +321,7 @@ export const LSPrisonWalls: IFilterScript = {
               constants.COLOR_MESSAGE_YELLOW,
               "* Sorry, you must wait for the southern gates to fully open first.",
             );
-            return 1;
+            return next();
           }
           // Check if the southern gates are not currently closing (ie moving)
           else if (southernGatesStatus === constants.GATES_CLOSING) {
@@ -327,7 +330,7 @@ export const LSPrisonWalls: IFilterScript = {
               constants.COLOR_MESSAGE_YELLOW,
               "* Sorry, you must wait for the southern gates to fully close first.",
             );
-            return 1;
+            return next();
           }
 
           // Play gate opening sound

@@ -28,23 +28,24 @@ export const AntiFlood: IFilterScript = {
       }
 
       // Now we handle the admin chat, will be #<message>.
-      if ((text[0] === "#" || text[0] === "@") && text.length > 1 && player.isAdmin()) {
-        const szPlayerName = player.getName().name;
+      if ((text[0] === "#" || text[0] === "@") && text.length > 1) {
+        if (player.isAdmin()) {
+          const szPlayerName = player.getName().name;
 
-        const str = `Admin ${szPlayerName}: ${text.slice(1, text.length)}`;
+          const str = `Admin ${szPlayerName}: ${text.slice(1, text.length)}`;
 
-        Player.getInstances().forEach((p) => {
-          if (!p.isAdmin()) return;
-          p.sendClientMessage(0xffff22aa, str);
-        });
+          Player.getInstances().forEach((p) => {
+            if (!p.isAdmin()) return;
+            p.sendClientMessage(0xffff22aa, str);
+          });
+        }
 
-        return next();
+        return false;
       }
 
       // Okay, now it's time for anti repeating.
       if (!player.isAdmin()) {
         const chatMsg = szPlayerChatMsg.get(player);
-        if (!chatMsg) return next();
 
         if (chatMsg === text) {
           player.sendClientMessage(0xff0000ff, "* Please do not repeat yourself.");
@@ -62,7 +63,7 @@ export const AntiFlood: IFilterScript = {
     const onCmdReceived = PlayerEvent.onCommandReceived(({ player, next }) => {
       if (isPlayerFlooding(player)) {
         player.sendClientMessage(0xff0000ff, "* You can only use commands once every two seconds.");
-        return true;
+        return false;
       }
 
       iPlayerChatTime.set(player, Date.now());

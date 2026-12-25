@@ -1,6 +1,6 @@
 import { Player } from "@infernus/core";
 import { degreesToRadians } from "shared/utils/convert";
-import { aVehicleNames, aWeaponNames } from "../constants";
+import { aVehicleNames, aWeaponNames, MIN_VEHICLE_ID } from "../constants";
 
 export function isInvalidSkin(skinId: number) {
   // Created by Simon
@@ -26,13 +26,18 @@ export function getXYInFrontOfPlayer(player: Player, distance = 0) {
 }
 
 export function getVehicleModelIDFromName(vName: string) {
-  return aVehicleNames.indexOf(vName);
+  for (let i = 0; i < 211; i++) {
+    if (aVehicleNames[i].toLowerCase().includes(vName.toLowerCase())) {
+      return i + MIN_VEHICLE_ID;
+    }
+  }
+  return -1;
 }
 
 export function getWeaponModelIDFromName(wName: string) {
   for (let i = 0; i < 48; i++) {
     if (i === 19 || i === 20 || i === 21) continue;
-    if (aWeaponNames[i] === wName) {
+    if (aWeaponNames[i].toLowerCase().includes(wName.toLowerCase())) {
       return i;
     }
   }

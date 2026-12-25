@@ -50,7 +50,7 @@ function updateTimeAndWeather() {
     minute = worldTimeOverrideMin;
   }
   const timeStr = `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
-  txtTimeDisplay!.setString(timeStr);
+  txtTimeDisplay?.setString(timeStr);
   GameMode.setWorldTime(hour);
 
   Player.getInstances().forEach((p) => {
@@ -74,6 +74,10 @@ function updateTimeAndWeather() {
 export const GlRealTime: IGlRealTimeFS = {
   name: "gl_real_time",
   load(options) {
+    worldTimeOverride = false;
+    worldTimeOverrideHour = 0;
+    worldTimeOverrideMin = 0;
+    last_weather_update = 0;
     update_weather = !!(options && options.updateWeather);
 
     // Init our text display
@@ -99,7 +103,7 @@ export const GlRealTime: IGlRealTimeFS = {
     timer = setInterval(updateTimeAndWeather, 1000 * 60);
 
     const onSpawn = PlayerEvent.onSpawn(({ player, next }) => {
-      txtTimeDisplay!.show(player);
+      txtTimeDisplay?.show(player);
       let hour: number;
       let minute: number;
       // Update time
@@ -117,7 +121,7 @@ export const GlRealTime: IGlRealTimeFS = {
     });
 
     const onDeath = PlayerEvent.onDeath(({ player, next }) => {
-      txtTimeDisplay!.hide(player);
+      txtTimeDisplay?.hide(player);
       return next();
     });
 

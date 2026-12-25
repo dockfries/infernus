@@ -63,6 +63,9 @@ function rotateWheel() {
 export const FerrisWheel: IFilterScript = {
   name: "ferris_wheel",
   load() {
+    gCurrentTargetYAngle = 0.0;
+    gWheelTransAlternate = 0;
+
     const moved = DynamicObjectEvent.onMoved(({ object, next }) => {
       if (object === gFerrisWheel) {
         if (timer) clearTimeout(timer);

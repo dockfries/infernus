@@ -320,8 +320,6 @@ export const VSpawner: IFilterScript = {
         return next();
       }
 
-      vSpawnerActive.delete(player);
-
       const items = gSelectionItems.get(player);
 
       // Search in the array of textdraws used for the items
@@ -332,6 +330,7 @@ export const VSpawner: IFilterScript = {
           player.playSound(1083, 0.0, 0.0, 0.0);
           destroySelectionMenu(player);
           player.cancelSelectTextDraw();
+          vSpawnerActive.delete(player);
           return next();
         }
         x++;

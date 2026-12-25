@@ -256,7 +256,7 @@ export const FlyMode: IFilterScript = {
   unload() {
     // If any players are still in edit mode, boot them out before the filterScript unloads
     Player.getInstances().forEach((p) => {
-      if (!noClipData.has(p) || noClipData.get(p)!.cameraMode === CameraMode.FLY) return;
+      if (!noClipData.has(p) || noClipData.get(p)!.cameraMode !== CameraMode.FLY) return;
       cancelFlyMode(p);
     });
     noClipData.clear();

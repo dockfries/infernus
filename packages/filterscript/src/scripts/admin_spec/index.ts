@@ -25,12 +25,6 @@ export const AdminSpec: IAdminSpecFS = {
     specCommands.push(options?.command?.vehicle || "specvehicle");
     specCommands.push(options?.command?.off || "specoff");
 
-    // WE ONLY DEAL WITH COMMANDS FROM ADMINS IN THIS FILTERSCRIPT
-    const offCommandPerformed = PlayerEvent.onCommandPerformed(({ player, command, next }) => {
-      if (specCommands.includes(command) && !player.isAdmin()) return false;
-      return next();
-    });
-
     // IF ANYONE IS SPECTATING THIS PLAYER, WE'LL ALSO HAVE
     // TO CHANGE THEIR INTERIOR ID TO MATCH
     const offInteriorChange = PlayerEvent.onInteriorChange(({ player, newInteriorId }) => {
@@ -68,6 +62,8 @@ export const AdminSpec: IAdminSpecFS = {
     const offSpecPlayer = PlayerEvent.onCommandText(
       specCommands[0],
       ({ player, subcommand, next }) => {
+        if (!player.isAdmin()) return false;
+
         const [specId] = subcommand;
         if (!specId) {
           player.sendClientMessage(ColorEnum.WHITE, "USAGE: /specplayer [playerId]");
@@ -95,6 +91,8 @@ export const AdminSpec: IAdminSpecFS = {
     const offSpecVehicle = PlayerEvent.onCommandText(
       specCommands[1],
       ({ player, subcommand, next }) => {
+        if (!player.isAdmin()) return false;
+
         const [vehId] = subcommand;
         if (!vehId) {
           player.sendClientMessage(ColorEnum.WHITE, "USAGE: /specvehicle [vehicleId]");
@@ -118,6 +116,8 @@ export const AdminSpec: IAdminSpecFS = {
 
     // STOP SPECTATING
     const offSpecOff = PlayerEvent.onCommandText(specCommands[2], ({ player, next }) => {
+      if (!player.isAdmin()) return false;
+
       player.toggleSpectating(false);
 
       const mp = myPlayers.get(player)!;
@@ -127,7 +127,6 @@ export const AdminSpec: IAdminSpecFS = {
     });
 
     return [
-      offCommandPerformed,
       offInteriorChange,
       offOnConnect,
       offOnDisconnect,

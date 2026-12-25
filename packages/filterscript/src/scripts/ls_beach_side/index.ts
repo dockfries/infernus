@@ -191,7 +191,7 @@ function elevator_Destroy() {
   obj_Elevator!.destroy();
   obj_ElevatorDoors[0].destroy();
   obj_ElevatorDoors[1].destroy();
-  label_Elevator!.destroy();
+  label_Elevator?.destroy();
 
   obj_Elevator = null;
   obj_ElevatorDoors = [];
@@ -333,6 +333,7 @@ function elevator_MoveToFloor(floorId: number) {
     0.25,
   );
   label_Elevator!.destroy();
+  label_Elevator = null;
 
   if (elevatorBoostTimer) {
     clearTimeout(elevatorBoostTimer);
@@ -534,6 +535,8 @@ export const LSBeachSide: ILSBeachSideFS = {
 
     // Reset the elevator queue
     resetElevatorQueue();
+    elevatorState = constants.ELEVATOR_STATE_IDLE;
+    elevatorFloor = 0;
 
     // Create the elevator object, the elevator doors and the floor doors
     elevator_Initialize();

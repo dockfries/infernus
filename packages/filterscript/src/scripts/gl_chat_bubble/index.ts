@@ -13,10 +13,10 @@ export const GlChatBubble: IFilterScript = {
     const ACTION_COLOR = 0xee66eeff;
 
     const onText = PlayerEvent.onText(({ player, text, next }) => {
-      if (text.length > 128) return next();
+      if (text.length > 128) return false;
 
       const to_others = `Says: ${text}`;
-      const to_me = `>> ${player.getName()},${text}`;
+      const to_me = `>> ${text}`;
 
       player.setChatBubble(to_others, MESSAGE_COLOR, 35.0, 10000);
       player.sendClientMessage(ECHO_COLOR, to_me);

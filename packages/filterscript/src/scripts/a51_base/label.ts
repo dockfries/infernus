@@ -42,17 +42,18 @@ export const unloadLabels = (options: IA51BaseFSOptions, i18n: I18n, p?: Player)
   if (p) {
     labelGates.get(p.id)?.forEach((t) => t.isValid() && t.destroy());
     labelGates.delete(p.id);
-  } else {
-    labelGates.forEach((v) => v.forEach((t) => t.isValid() && t.destroy()));
+    return;
   }
+  labelGates.forEach((v) => v.forEach((t) => t.isValid() && t.destroy()));
   labelGates.clear();
   log(options, `  |--  ${i18n?.$t("a51.labels.destroyed")}`);
 };
 
 export const registerLabelEvent = (options: IA51BaseFSOptions, i18n: I18n) => {
   const onStreamIn = Dynamic3DTextLabelEvent.onStreamIn(({ instance: label, player, next }) => {
-    if (!i18n) return false;
-    const gateIdx = labelGates.get(player.id)?.findIndex((l) => l === label);
+    if (!i18n) return next();
+    const gateIdx = labelGates.get(player.id)?.findIndex((l) => l === label) ?? -1;
+    if (gateIdx !== 0 && gateIdx !== 1) return next();
 
     const gateName =
       gateIdx === 1 ? "a51.objects.gate.name.eastern" : "a51.objects.gate.name.northern";

@@ -15,7 +15,7 @@
 // * Enables the /a51 command to teleport the player to the Area 51 (69) Base
 // * 2 3D Text Labels = 1 on each gate
 
-import { LogLevelEnum, GameText, I18n, PlayerEvent } from "@infernus/core";
+import { LogLevelEnum, GameText, I18n, Player, PlayerEvent } from "@infernus/core";
 
 import { loadLabels, registerLabelEvent, unloadLabels } from "./label";
 import { loadObjects, moveGate, removeBuilding, unloadObjects } from "./object";
@@ -91,6 +91,11 @@ export const A51Base: IA51BaseFS = {
     offs.push(loadObjects(_options, i18n));
     offs.push(registerLabelEvent(_options, i18n));
     offs.push(registerCommand(_options));
+
+    Player.getInstances().forEach((p) => {
+      if (!p.isConnected()) return;
+      loadLabels(p, _options!, i18n!);
+    });
 
     samp.logprint("\n", LogLevelEnum.INFO);
     separator();

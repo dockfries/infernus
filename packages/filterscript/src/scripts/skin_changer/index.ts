@@ -326,13 +326,12 @@ export const SkinChanger: IFilterScript = {
 
       // Search in the array of textdraws used for the items
 
-      skinChangeActive.delete(player);
-
       const items = gSelectionItems.get(player);
 
       let x = 0;
       while (items && x !== constants.SELECTION_ITEMS) {
         if (textDraw === items[x]) {
+          skinChangeActive.delete(player);
           handlePlayerItemSelection(player, x);
           player.playSound(1083, 0.0, 0.0, 0.0);
           destroySelectionMenu(player);

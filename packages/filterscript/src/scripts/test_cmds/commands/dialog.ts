@@ -12,6 +12,7 @@ export function createDialogCommands() {
       button1: "OK",
       button2: "",
     }).show(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, "You selected OK");
     } else {
@@ -28,6 +29,7 @@ export function createDialogCommands() {
       button1: "OK",
       button2: "Cancel",
     }).show(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, "You selected OK");
     } else {
@@ -45,6 +47,7 @@ export function createDialogCommands() {
       button1: "Login",
       button2: "Cancel",
     }).show(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, `You replied: ${inputText}`);
     } else {
@@ -62,6 +65,7 @@ export function createDialogCommands() {
       button1: "Login",
       button2: "Cancel",
     }).show(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, `You replied: ${inputText}`);
     } else {
@@ -80,6 +84,7 @@ export function createDialogCommands() {
       button1: "Select",
       button2: "Cancel",
     }).show(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, `You selected item ${listItem}:`);
       player.sendClientMessage(0xffffffff, inputText);
@@ -112,6 +117,7 @@ export function createDialogCommands() {
 
   const testtablist = PlayerEvent.onCommandText("testtablist", async ({ player, next }) => {
     const { response, listItem, inputText } = await tabListDialogTest(player);
+    if (!player.isAdmin()) return next();
     if (response) {
       player.sendClientMessage(0xffffffff, `You selected item ${listItem}:`);
       player.sendClientMessage(0xffffffff, inputText);
@@ -147,6 +153,7 @@ export function createDialogCommands() {
     "testtablistheaders",
     async ({ player, next }) => {
       const { response, listItem, inputText } = await tabListHeadersDialogTest(player);
+      if (!player.isAdmin()) return next();
 
       if (response) {
         player.sendClientMessage(0xffffffff, `You selected item ${listItem}:`);
@@ -168,9 +175,10 @@ export function createDialogCommands() {
         style: DialogStylesEnum.TABLIST_HEADERS,
         caption: "{FFFF00}SMGs",
         info: AMMUNATION_SMGS_DIALOG,
-        button1: "Select",
-        button2: "Cancel",
+        button1: "Buy",
+        button2: "Go Back",
       }).show(player);
+      if (!player.isAdmin()) return next();
 
       if (response) {
         player.sendClientMessage(0xffffffff, `You selected item ${listItem}:`);
@@ -204,6 +212,10 @@ export function createDialogCommands() {
         button1: "Select",
         button2: "Cancel",
       }).show(player);
+      if (!player.isAdmin()) {
+        timeddlgTimer.delete(player.id);
+        return;
+      }
 
       if (response) {
         player.sendClientMessage(0xffffffff, `You selected item ${listItem}:`);

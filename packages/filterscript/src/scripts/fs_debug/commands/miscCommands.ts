@@ -115,6 +115,7 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
     } else {
       pInstance.setPos(x, y, z);
     }
+    pInstance.setInterior(interior);
     const pName = pInstance.getName().name;
     player.sendClientMessage(
       COLOR_GREEN,

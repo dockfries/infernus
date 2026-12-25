@@ -17,7 +17,7 @@ export const propIcons = [
 ] as const;
 
 export const propFile = [
-  // "blank",
+  "blank",
   "properties/houses.txt",
   "properties/businesses.txt",
   "properties/banks.txt",

@@ -10,12 +10,14 @@ let gNetStatsPlayer: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID;
 let gNetStatsDisplay: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID;
 let gNetStatsTimer: NodeJS.Timeout | null = null;
 
-async function netStatsDisplay() {
-  const netStatsStr = NetStats.getNetworkStats();
+async function netStatsDisplay(isPlayerStats = false) {
+  const netStatsStr = isPlayerStats
+    ? NetStats.getPlayerNetworkStats(gNetStatsDisplay as Player)
+    : NetStats.getNetworkStats();
   try {
     await new Dialog({
       style: DialogStylesEnum.MSGBOX,
-      caption: "Server NetStats",
+      caption: isPlayerStats ? "Player NetStats" : "Server NetStats",
       info: netStatsStr.stats,
       button1: "Ok",
     }).show(gNetStatsPlayer as Player);
@@ -28,7 +30,7 @@ async function netStatsDisplay() {
 
 async function netStatsDisplay2() {
   const player = gNetStatsDisplay as Player;
-  const szPlayerIpPort = NetStats.getIpPort(player);
+  const szPlayerIpPort = NetStats.getIpPort(player).ipPort;
   const connectedTime = NetStats.getConnectedTime(player);
   const connectionStatus = NetStats.getConnectionStatus(player);
   const packetLossPercent = NetStats.getPacketLossPercent(player).toFixed(2);
@@ -61,7 +63,7 @@ async function netStatsDisplay2() {
 export const NetStatsFs: IFilterScript = {
   name: "net_stats",
   load() {
-    const netstatCmd = PlayerEvent.onCommandText(["netstats", "pnetstats"], ({ player, next }) => {
+    const netstatCmd = PlayerEvent.onCommandText("netstats", ({ player, next }) => {
       if (!player.isAdmin()) return false;
 
       if (gNetStatsTimer) clearInterval(gNetStatsTimer);
@@ -69,6 +71,22 @@ export const NetStatsFs: IFilterScript = {
       gNetStatsPlayer = player;
       netStatsDisplay();
       gNetStatsTimer = setInterval(netStatsDisplay, 3000); // this will refresh the display every 3 seconds
+      return next();
+    });
+
+    const pnetstatCmd = PlayerEvent.onCommandText("pnetstats", ({ player, subcommand, next }) => {
+      if (!player.isAdmin()) return false;
+
+      const [gNetStatsDisplayId] = subcommand;
+      if (!gNetStatsDisplayId || !Player.isConnected(+gNetStatsDisplayId)) return next();
+
+      gNetStatsDisplay = Player.getInstance(+gNetStatsDisplayId)!;
+
+      if (gNetStatsTimer) clearInterval(gNetStatsTimer);
+      gNetStatsPlayer = player;
+      netStatsDisplay(true);
+      gNetStatsTimer = setInterval(() => netStatsDisplay(true), 3000); // this will refresh the display every 3 seconds
+
       return next();
     });
 
@@ -93,7 +111,7 @@ export const NetStatsFs: IFilterScript = {
 
     samp.logprint("\n--Admin NetStats FS loaded.\n", LogLevelEnum.INFO);
 
-    return [netstatCmd, netstatCmd2];
+    return [netstatCmd, pnetstatCmd, netstatCmd2];
   },
   unload() {
     if (gNetStatsTimer) clearInterval(gNetStatsTimer);

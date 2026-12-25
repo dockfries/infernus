@@ -363,8 +363,6 @@ export const OSpawner: IFilterScript = {
         return next();
       }
 
-      oSpawnerActive.delete(player);
-
       const items = gSelectionItems.get(player);
 
       // Search in the array of textdraws used for the items
@@ -375,6 +373,7 @@ export const OSpawner: IFilterScript = {
           player.cancelSelectTextDraw();
           handlePlayerItemSelection(player, x);
           player.playSound(1083, 0.0, 0.0, 0.0);
+          oSpawnerActive.delete(player);
           return next();
         }
         x++;
@@ -389,7 +388,7 @@ export const OSpawner: IFilterScript = {
       destroySelectionMenu(player);
 
       oSpawnerActive.add(player);
-      // oSpawnerPage.set(player, 0);
+      oSpawnerPage.set(player, 0);
 
       createSelectionMenu(player);
       player.selectTextDraw(0xaccbf1ff);

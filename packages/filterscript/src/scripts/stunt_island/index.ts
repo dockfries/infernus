@@ -73,6 +73,7 @@ let createdObjects: DynamicObject[] = [];
 function createSIObjects() {
   createdObjects = stuntIslandObjects.map((obj) => {
     const [modelId, x, y, z, rx, ry, rz] = obj;
+    const material = obj as readonly (string | number)[];
     const o = new DynamicObject({
       modelId,
       x,
@@ -81,9 +82,19 @@ function createSIObjects() {
       rx,
       ry,
       rz,
-      drawDistance: 599.0,
+      drawDistance: 999.0,
+      streamDistance: 999.0,
     });
     o.create();
+    if (material.length > 7) {
+      o.setMaterial(
+        material[7] as number,
+        material[8] as number,
+        material[9] as string,
+        material[10] as string,
+        material[11] as number,
+      );
+    }
     return o;
   });
 }
@@ -117,6 +128,10 @@ function isSIInfernus(vehicle: Vehicle) {
 export const StuntIsland: IStuntIsLandFS = {
   name: "stunt_island",
   load(options) {
+    fastestLapTime = 999;
+    fastestLapName = "";
+    siPlayerStartTime.clear();
+
     const onStateChange = PlayerEvent.onStateChange(({ player, newState, next }) => {
       // Check if the let player state is driver or passenger
       if (newState === PlayerStateEnum.DRIVER || newState === PlayerStateEnum.PASSENGER) {
@@ -183,7 +198,7 @@ export const StuntIsland: IStuntIsLandFS = {
         siPlayerCP.set(player, 1);
 
         // Store the players race start time
-        siPlayerStartTime.set(player, Date.now());
+        siPlayerStartTime.set(player, Math.floor(Date.now() / 1000));
 
         // Debug
         // samp.logprint(`-->Race start time for Player ${player} is ${siPlayerStartTime.get(player)}`, player);
@@ -209,11 +224,11 @@ export const StuntIsland: IStuntIsLandFS = {
           playerId: player.id,
           type: 0,
           x: stuntIslandCPs[cpIndex][0],
-          y: stuntIslandCPs[cpIndex][0],
-          z: stuntIslandCPs[cpIndex][0],
+          y: stuntIslandCPs[cpIndex][1],
+          z: stuntIslandCPs[cpIndex][2],
           nextX: stuntIslandCPs[cpIndex + 1][0],
-          nextY: stuntIslandCPs[cpIndex + 1][0],
-          nextZ: stuntIslandCPs[cpIndex + 1][0],
+          nextY: stuntIslandCPs[cpIndex + 1][1],
+          nextZ: stuntIslandCPs[cpIndex + 1][2],
           size: 12.0,
         });
         raceCP.create();
@@ -222,7 +237,7 @@ export const StuntIsland: IStuntIsLandFS = {
       // Check if the race checkpoint is the finish line
       else if (siPlayerCP.get(player) === stuntIslandCPs.length) {
         // Get the total lap time
-        const totalLapTime = Date.now() - siPlayerStartTime.get(player)!;
+        const totalLapTime = Math.floor(Date.now() / 1000) - siPlayerStartTime.get(player)!;
 
         // Get player name and store
         const playerName = player.getName().name;
@@ -273,11 +288,11 @@ export const StuntIsland: IStuntIsLandFS = {
           playerId: player.id,
           type: 1,
           x: stuntIslandCPs[cpIndex][0],
-          y: stuntIslandCPs[cpIndex][0],
-          z: stuntIslandCPs[cpIndex][0],
+          y: stuntIslandCPs[cpIndex][1],
+          z: stuntIslandCPs[cpIndex][2],
           nextX: stuntIslandCPs[cpIndex + 1][0],
-          nextY: stuntIslandCPs[cpIndex + 1][0],
-          nextZ: stuntIslandCPs[cpIndex + 1][0],
+          nextY: stuntIslandCPs[cpIndex + 1][1],
+          nextZ: stuntIslandCPs[cpIndex + 1][2],
           size: 12.0,
         });
         raceCP.create();
@@ -300,8 +315,8 @@ export const StuntIsland: IStuntIsLandFS = {
           playerId: player.id,
           type: 1,
           x: stuntIslandCPs[cpIndex][0],
-          y: stuntIslandCPs[cpIndex][0],
-          z: stuntIslandCPs[cpIndex][0],
+          y: stuntIslandCPs[cpIndex][1],
+          z: stuntIslandCPs[cpIndex][2],
           nextX: -1,
           nextY: -1,
           nextZ: -1,
@@ -320,11 +335,11 @@ export const StuntIsland: IStuntIsLandFS = {
           playerId: player.id,
           type: 0,
           x: stuntIslandCPs[cpIndex][0],
-          y: stuntIslandCPs[cpIndex][0],
-          z: stuntIslandCPs[cpIndex][0],
-          nextX: -1,
-          nextY: -1,
-          nextZ: -1,
+          y: stuntIslandCPs[cpIndex][1],
+          z: stuntIslandCPs[cpIndex][2],
+          nextX: stuntIslandCPs[cpIndex + 1][0],
+          nextY: stuntIslandCPs[cpIndex + 1][1],
+          nextZ: stuntIslandCPs[cpIndex + 1][2],
           size: 12.0,
         });
         raceCP.create();

@@ -97,7 +97,7 @@ export const SFBuilding1: IFilterScript = {
       // Set the interior
       player.setInterior(0);
       // Set player position and facing angle
-      player.setPos(-2706.56, 870.91 + Math.random() * 2, 71.86);
+      player.setPos(-2706.56, 870.91 + Math.floor(Math.random() * 2), 71.86);
       player.setFacingAngle(180);
 
       // Fix camera position after teleporting

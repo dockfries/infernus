@@ -19,14 +19,14 @@ function processChatText(player: Player, text: string) {
   // Handle shouting prefix (!)
   if (text[0] === "!" && text.length > 1) {
     if (text[1] === " ") useIndex++;
-    gl_message.talkMessage(gl_message.SHOUT_DISTANCE, player, "*shouts*", text[useIndex]);
+    gl_message.talkMessage(gl_message.SHOUT_DISTANCE, player, "*shouts*", text.slice(useIndex));
     return;
   }
 
   // Handle quiet prefix (#)
   if (text[0] === "#" && text.length > 1) {
     if (text[1] === " ") useIndex++;
-    gl_message.talkMessage(gl_message.LOW_DISTANCE, player, "*quietly*", text[useIndex]);
+    gl_message.talkMessage(gl_message.LOW_DISTANCE, player, "*quietly*", text.slice(useIndex));
     return;
   }
 
@@ -122,7 +122,7 @@ function processMegaphone(player: Player, message: string) {
 function processWhisper(player: Player, toPlayer: Player, message: string) {
   const playerName = player.getName().name;
   const toPlayerName = toPlayer.getName().name;
-  let pmMessage = `>> ${toPlayerName}(${toPlayer.id}): ${message};`;
+  let pmMessage = `>> ${toPlayerName}(${toPlayer.id}): ${message}`;
   player.sendClientMessage(gl_message.WHISPER_COLOR, pmMessage);
 
   pmMessage = `** ${playerName}(${player.id}): ${message}`;
@@ -136,7 +136,7 @@ export const GlChat: IFilterScript = {
   load() {
     // Action commands
     const me = PlayerEvent.onCommandText("me", ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "/me [action]");
         return next();
@@ -146,7 +146,7 @@ export const GlChat: IFilterScript = {
     });
 
     const doCmd = PlayerEvent.onCommandText("do", ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "/do [action]");
         return next();
@@ -159,7 +159,7 @@ export const GlChat: IFilterScript = {
 
     // /low
     const low = PlayerEvent.onCommandText(["l", "low"], ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "(/l)ow [text]");
         return next();
@@ -170,7 +170,7 @@ export const GlChat: IFilterScript = {
 
     // /shout
     const shout = PlayerEvent.onCommandText(["s", "shout"], ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "(/s)hout [text]");
         return next();
@@ -181,7 +181,7 @@ export const GlChat: IFilterScript = {
 
     // /b (local ooc)
     const bCmd = PlayerEvent.onCommandText("b", ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "/b [text]");
         return next();
@@ -192,7 +192,7 @@ export const GlChat: IFilterScript = {
 
     // /megaphone
     const mCmd = PlayerEvent.onCommandText(["m", "megaphone"], ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "(/m)egaphone [text]");
         return next();
@@ -203,7 +203,7 @@ export const GlChat: IFilterScript = {
 
     // Global OOC /o and /ooc
     const ooc = PlayerEvent.onCommandText(["o", "ooc"], ({ player, subcommand, next }) => {
-      const message = subcommand[0];
+      const message = subcommand.join(" ");
       if (!message) {
         gl_message.cmdUsageMessage(player, "(/o)oc [text]");
         return next();
@@ -242,7 +242,7 @@ export const GlChat: IFilterScript = {
         return next();
       }
 
-      const message = subcommand[1];
+      const message = subcommand.slice(1).join(" ");
 
       if (!message) {
         gl_message.cmdUsageMessage(player, "(/w)isper [playerId/PartOfName] [whisper text]");
@@ -259,7 +259,8 @@ export const GlChat: IFilterScript = {
 
     const onText = PlayerEvent.onText(({ player, text, next }) => {
       processChatText(player, text);
-      return next();
+      next();
+      return false;
     });
 
     return [me, doCmd, low, shout, bCmd, mCmd, ooc, togooc, pm, onText];

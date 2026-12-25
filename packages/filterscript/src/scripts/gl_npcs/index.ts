@@ -36,14 +36,14 @@ export const GlNpcs: IGlNpcsFS = {
 
     const offConnect = PlayerEvent.onConnect(({ player, next }) => {
       if (!player.isNpc()) return next();
-      const ip_addr_npc = GameMode.getConsoleVarAsString("network.bind").consoleVar;
-      let ip_addr_server = player.getIp().ip;
+      let ip_addr_server =
+        GameMode.getConsoleVarAsString("network.bind").consoleVar ||
+        GameMode.getConsoleVarAsString("bind").consoleVar;
+      const ip_addr_npc = player.getIp().ip;
 
-      if (!ip_addr_server) {
-        ip_addr_server = "127.0.0.1";
-      }
+      if (!ip_addr_server) ip_addr_server = "127.0.0.1";
 
-      if (ip_addr_npc === ip_addr_server) {
+      if (ip_addr_npc.toLowerCase() !== ip_addr_server.toLowerCase()) {
         // this bot is remote connecting
         samp.logprint(
           `NPC: Got a remote NPC connecting from ${ip_addr_npc} and I'm kicking it.`,

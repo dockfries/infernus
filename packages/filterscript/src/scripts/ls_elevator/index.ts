@@ -395,10 +395,11 @@ function callElevator(player: Player, floorId: number) {
 async function showElevatorDialog(player: Player) {
   let info = "";
   for (let i = 0; i < elevatorQueue.length; i++) {
-    if (floorRequestedBy[i] !== player) info += "{FF0000}";
+    if (floorRequestedBy[i] !== InvalidEnum.PLAYER_ID) info += "{FF0000}";
 
     info += constants.FloorNames[i] + "\n";
   }
+  let response: number;
   let listItem: number;
   try {
     const result = await new Dialog({
@@ -408,12 +409,15 @@ async function showElevatorDialog(player: Player) {
       button1: "Accept",
       button2: "Cancel",
     }).show(player);
+    response = result.response;
     listItem = result.listItem;
   } catch (err) {
     // dialog.show() rejects on timeout/disconnect; avoid an unhandled rejection
     samp.logprint(`ls_elevator: elevator dialog failed: ${err}`, LogLevelEnum.ERROR);
     return false;
   }
+
+  if (!response) return false;
 
   if (floorRequestedBy[listItem] !== InvalidEnum.PLAYER_ID || isFloorInQueue(listItem))
     new GameText("~r~The floor is already in the queue", 3500, 4).forPlayer(player);
@@ -506,6 +510,8 @@ export const LSElevator: IFilterScript = {
       return next();
     });
 
+    elevatorState = constants.ELEVATOR_STATE_IDLE;
+    elevatorFloor = 0;
     resetElevatorQueue();
     elevator_Initialize();
 

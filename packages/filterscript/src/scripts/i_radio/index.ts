@@ -49,7 +49,12 @@ export const IRadio: IFilterScript = {
       return next();
     });
 
-    return [onStateChange, onUpdate];
+    const onDisconnect = PlayerEvent.onDisconnect(({ player, next }) => {
+      alhambraSet.delete(player);
+      return next();
+    });
+
+    return [onStateChange, onUpdate, onDisconnect];
   },
   unload() {
     alhambraSet.clear();

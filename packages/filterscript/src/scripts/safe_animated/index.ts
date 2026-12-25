@@ -47,6 +47,8 @@ function removeBuilding(p: Player) {
 export const SafeAnimated: IFilterScript = {
   name: "safe_animated",
   load() {
+    safeDoorStatus = SAFE_DOOR_CLOSED;
+
     // Display information in the Server Console
     samp.logprint("\n", LogLevelEnum.INFO);
     samp.logprint("  |---------------------------------------------------", LogLevelEnum.INFO);

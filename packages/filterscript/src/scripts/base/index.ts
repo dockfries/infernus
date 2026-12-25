@@ -18,7 +18,8 @@ export const Base: IFilterScript = {
         return next();
       }
 
-      const [id, gMessage] = subcommand;
+      const [id, ...messageParts] = subcommand;
+      const gMessage = messageParts.join(" ");
 
       if (!gMessage) {
         player.sendClientMessage(ColorEnum.ADMINFS_MESSAGE, "Usage: /pm (id) (message)");
@@ -63,7 +64,8 @@ export const Base: IFilterScript = {
         return next();
       }
 
-      const [id, gMessage] = subcommand;
+      const [id, ...messageParts] = subcommand;
+      const gMessage = messageParts.join(" ");
 
       if (!Player.isConnected(+id)) {
         player.sendClientMessage(ColorEnum.ADMINFS_MESSAGE, "/kick : Bad player ID");
@@ -113,7 +115,8 @@ export const Base: IFilterScript = {
         return next();
       }
 
-      const [id, gMessage] = subcommand;
+      const [id, ...messageParts] = subcommand;
+      const gMessage = messageParts.join(" ");
 
       if (!Player.isConnected(+id)) {
         player.sendClientMessage(ColorEnum.ADMINFS_MESSAGE, "/ban : Bad player ID");

@@ -48,6 +48,8 @@ function startMovingTimer() {
 export const PirateShip: IPirateShipFS = {
   name: "pirate_ship",
   load(options) {
+    gShipCurrentPoint = 1;
+
     const onMoved = DynamicObjectEvent.onMoved(({ object, next }) => {
       if (object !== gMainShipObject) return next();
 

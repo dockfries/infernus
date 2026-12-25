@@ -1,4 +1,4 @@
-import { Player, PlayerEvent, SpecialActionsEnum, Vehicle } from "@infernus/core";
+import { GameMode, Player, PlayerEvent, SpecialActionsEnum, Vehicle } from "@infernus/core";
 
 const kickTimer = new Map<number, NodeJS.Timeout>();
 
@@ -82,7 +82,7 @@ export function createPlayerCommands() {
 
   const myfacingangle = PlayerEvent.onCommandText("myfacingangle", ({ player, next }) => {
     const angle = player.getFacingAngle().angle;
-    Player.sendClientMessageToAll(0x4499ccff, `Facing: ${angle}`);
+    player.sendClientMessage(0x4499ccff, `Facing: ${angle}`);
     return next();
   });
 
@@ -225,9 +225,11 @@ export function createPlayerCommands() {
     return next();
   });
 
-  const animindex = PlayerEvent.onCommandText("animindex", ({ player, next }) => {
-    const { animLib, animName } = player.getAnimationName();
-    const msg = `AnimIndex: ${player.getAnimationIndex()} is ${animLib}:${animName}`;
+  const animindex = PlayerEvent.onCommandText("animindex", ({ player, subcommand, next }) => {
+    const [animIndexArg] = subcommand;
+    const animIndex = animIndexArg ? +animIndexArg || 0 : 0;
+    const { animLib, animName } = GameMode.getAnimationName(animIndex);
+    const msg = `AnimIndex: ${animIndex} is ${animLib}:${animName}`;
     player.sendClientMessage(0xffffffff, msg);
     return next();
   });
@@ -285,7 +287,7 @@ export function createPlayerCommands() {
       if (p.id > higestPlayerId) higestPlayerId = p.id;
     });
     Vehicle.getInstances().forEach((v) => {
-      if (v.id > higestPlayerId) higestVehicleId = v.id;
+      if (v.id > higestVehicleId) higestVehicleId = v.id;
     });
     player.sendClientMessage(0xffffffff, `PlayerPoolSize: ${higestPlayerId}`);
     player.sendClientMessage(0xffffffff, `VehiclePoolSize: ${higestVehicleId}`);

@@ -242,13 +242,13 @@ function floor_OpenDoors(floorId: number) {
   obj_FloorDoors[floorId][0].move(
     constants.X_ELEVATOR_POS - 0.245,
     constants.Y_DOOR_L_OPENED,
-    getDoorsZCoordForFloor(floorId) + 0.05,
+    getDoorsZCoordForFloor(floorId),
     constants.DOORS_SPEED,
   );
   obj_FloorDoors[floorId][1].move(
     constants.X_ELEVATOR_POS - 0.245,
     constants.Y_DOOR_R_OPENED,
-    getDoorsZCoordForFloor(floorId) + 0.05,
+    getDoorsZCoordForFloor(floorId),
     constants.DOORS_SPEED,
   );
 
@@ -267,15 +267,15 @@ function floor_CloseDoors(floorId: number) {
   // Closes the doors at the specified floor.
 
   obj_FloorDoors[floorId][0].move(
-    constants.X_ELEVATOR_POS,
-    constants.Y_ELEVATOR_POS - 0.245,
-    getDoorsZCoordForFloor(floorId) + 0.05,
+    constants.X_ELEVATOR_POS - 0.245,
+    constants.Y_ELEVATOR_POS,
+    getDoorsZCoordForFloor(floorId),
     constants.DOORS_SPEED,
   );
   obj_FloorDoors[floorId][1].move(
-    constants.X_ELEVATOR_POS,
-    constants.Y_ELEVATOR_POS - 0.245,
-    getDoorsZCoordForFloor(floorId) + 0.05,
+    constants.X_ELEVATOR_POS - 0.245,
+    constants.Y_ELEVATOR_POS,
+    getDoorsZCoordForFloor(floorId),
     constants.DOORS_SPEED,
   );
 
@@ -545,7 +545,9 @@ export const LSApartments1: ILSApartments1FS = {
     // Display information in the Server Console
     samp.logprint("  |--  LS Apartments 1 Car Park object created", LogLevelEnum.INFO);
 
-    // Reset the elevator queue
+    // Reset the elevator state and queue
+    elevatorState = constants.ELEVATOR_STATE_IDLE;
+    elevatorFloor = 0;
     resetElevatorQueue();
 
     // Create the elevator object, the elevator doors and the floor doors

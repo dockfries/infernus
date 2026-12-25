@@ -35,8 +35,15 @@ let propTextInfo: Dynamic3DTextLabel[] = [];
 // 	[ Mass array of all the properties and info about them ]
 const properties = new Map<DynamicPickup, E_PROPERTIES>();
 
+// 	[ Map pickups to their zero-based property IDs ]
+const propertyIds = new Map<DynamicPickup, number>();
+let nextPropertyId = 0;
+
 //	[ The last pickup the player went through so they can do /enter command ]
 const lastPickup = new Map<Player, DynamicPickup>();
+
+//	[ Current property the player is in; absent when not in any property ]
+const currentInt = new Map<Player, DynamicPickup>();
 
 //	[ Player Position array to store the last place the player was before /view command so they can be teleported back ]
 const plPos = new Map<Player, [number, number, number]>();
@@ -51,7 +58,7 @@ const gLastPropertyEnterNotification = new Map<Player, DynamicPickup>();
  *   Interior Info Functions     *
  ********************************/
 function getInteriorExit(id: number) {
-  if (id > MAX_INTERIORS) return null;
+  if (id >= MAX_INTERIORS) return null;
   const data = interiorInfo.get(id);
   if (!data) return null;
   const x = data.inExitX;
@@ -77,7 +84,7 @@ function getInteriorExitInfo(uniqIntId: number) {
 
 function getInteriorIntID(id: number) {
   // Gets the interior id of a uniq Interior Id :S
-  if (id > MAX_INTERIORS) return -1;
+  if (id >= MAX_INTERIORS) return -1;
   return interiorInfo.get(id)?.inIntID;
 }
 
@@ -181,8 +188,9 @@ function putPlayerInProperty(player: Player, prop: DynamicPickup, propVW = 0) {
   player.setFacingAngle(a);
   const interior = getPropertyInteriorId(prop);
   player.setInterior(interior);
-  player.setVirtualWorld(propVW === 0 ? prop.id + PROP_VW : propVW);
+  player.setVirtualWorld(propVW === 0 ? propertyIds.get(prop)! + PROP_VW : propVW);
   const intFileId = getPropertyInteriorFileId(prop);
+  currentInt.set(player, prop);
 
   // const dbgString = `PutPlayerInProperty(${prop.id}): FileInt=${intFileId}`;
   // player.sendClientMessage(0xFFFFFFFF,dbgString);
@@ -216,9 +224,9 @@ function addProperty(
   pType: number,
   comment = "",
 ) {
-  const { inIntID: interiorId } = getInteriorExitInfo(uniqIntId)!;
+  const interior = getInteriorExitInfo(uniqIntId);
 
-  if (interiorId) {
+  if (interior) {
     const tmp = `${propIcons[pType][0]}, ${entX}, ${entY}, ${entZ}, ${entA}, ${uniqIntId}, ${pType} ; //${comment}\n`;
     samp.logprint(`PropDB - ${tmp}`, LogLevelEnum.DEBUG);
     const fullPath = path.resolve(process.cwd(), "scriptfiles", propFile[pType]);
@@ -250,6 +258,7 @@ function createProperty(
   });
   // samp.logprint(`CreateProperty(${uniqIntId}, ${iconId}, ${entX}, ${entY}, ${entZ}, ${entA}, ${p_type})`);
   pickup.create();
+  const propertyId = nextPropertyId++;
   propPickups.push(pickup);
   properties.set(pickup, {
     eEntX: entX,
@@ -262,6 +271,7 @@ function createProperty(
     eType: pType,
     ePname: name,
   });
+  propertyIds.set(pickup, propertyId);
   if (pType === TYPE_HOUSE) {
     const text_info = "{FFFFFF}[{88EE88}House{FFFFFF}]";
     const text_label = new Dynamic3DTextLabel({
@@ -319,7 +329,7 @@ function createProperty(
     text_label.create();
     propTextInfo.push(text_label);
   }
-  return pickup.id;
+  return propertyId;
 }
 
 function propertyCommand(player: Player, cmd: string, subcommand: string[], pType: number) {
@@ -343,7 +353,7 @@ function propertyCommand(player: Player, cmd: string, subcommand: string[], pTyp
 
   const uniqId = +subcommand[0];
 
-  if (uniqId > MAX_INTERIORS || uniqId < 0) {
+  if (uniqId >= MAX_INTERIORS || uniqId < 0) {
     player.sendClientMessage(0xffffcc, "Invalid Uniq Interior Id");
     return 1;
   }
@@ -376,7 +386,7 @@ async function loadProperties() {
       LogLevelEnum.ERROR,
     );
   }
-  for (let i = 0; i < propFile.length; i++) {
+  for (let i = 1; i < propFile.length; i++) {
     try {
       await readPropertyFile(propFile[i]);
     } catch (err) {
@@ -395,6 +405,8 @@ function unloadProperties() {
   });
   propPickups = [];
   properties.clear();
+  propertyIds.clear();
+  nextPropertyId = 0;
 
   interiorInfo.clear();
 
@@ -407,6 +419,7 @@ function unloadProperties() {
   propTextInfo = [];
 
   lastPickup.clear();
+  currentInt.clear();
 
   plPos.clear();
   plInt.clear();
@@ -421,6 +434,7 @@ export const GlProperty: IFilterScript = {
 
     const onInteriorChange = PlayerEvent.onInteriorChange(({ player, newInteriorId, next }) => {
       if (newInteriorId === 0) {
+        currentInt.delete(player);
         player.setVirtualWorld(0);
       }
       return next();
@@ -492,7 +506,7 @@ export const GlProperty: IFilterScript = {
 
     const exit = PlayerEvent.onCommandText("exit", ({ player, next }) => {
       // exit property
-      const pickup = lastPickup.get(player);
+      const pickup = currentInt.get(player);
       if (pickup === undefined) return next();
       if (player.getInterior() === getPropertyInteriorId(pickup)) {
         // make sure they're near the exit before allowing them to exit.
@@ -508,6 +522,7 @@ export const GlProperty: IFilterScript = {
         player.setInterior(0);
         player.setVirtualWorld(0);
       }
+      currentInt.delete(player);
       return next();
     });
 
@@ -556,7 +571,13 @@ export const GlProperty: IFilterScript = {
 
       const uniqId = +subcommand[0];
 
-      if (uniqId > MAX_INTERIORS || uniqId < 0) {
+      if (uniqId >= MAX_INTERIORS || uniqId < 0) {
+        player.sendClientMessage(0xffffcc, "Invalid Uniq Interior Id");
+        return next();
+      }
+      const exit = getInteriorExit(uniqId);
+      const interiorId = getInteriorIntID(uniqId);
+      if (!exit || interiorId === undefined) {
         player.sendClientMessage(0xffffcc, "Invalid Uniq Interior Id");
         return next();
       }
@@ -565,12 +586,12 @@ export const GlProperty: IFilterScript = {
         plPos.set(player, [pos.x, pos.y, pos.z]);
         plInt.set(player, 0);
       }
-      const { x, y, z, a } = getInteriorExit(uniqId)!;
-      player.setInterior(getInteriorIntID(uniqId)!);
+      const { x, y, z, a } = exit;
+      player.setInterior(interiorId);
       player.setPos(x, y, z);
       player.setFacingAngle(a);
       const string =
-        `UniqId: ${uniqId} InteriorId: ${getInteriorIntID(uniqId)}` +
+        `UniqId: ${uniqId} InteriorId: ${interiorId}` +
         ` Name: ${getInteriorName(uniqId)} | Use /return to go to last position`;
       player.sendClientMessage(0x556600ff, string);
       return next();

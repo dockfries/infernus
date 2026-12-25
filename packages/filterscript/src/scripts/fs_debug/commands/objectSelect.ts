@@ -260,6 +260,10 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
   });
 
   const objRate = PlayerEvent.onCommandText("object rrate", ({ player, subcommand, next }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
+      return next();
+    }
     const p_pObjectRate = pObjectRate.get(player) || ({} as I_OBJ_RATE);
     p_pObjectRate.OBJ_RATE_ROT = +subcommand[0] || 0;
     pObjectRate.set(player, p_pObjectRate);
@@ -271,6 +275,10 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
   });
 
   const objMoveRate = PlayerEvent.onCommandText("object mrate", ({ player, subcommand, next }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
+      return next();
+    }
     const p_pObjectRate = pObjectRate.get(player) || ({} as I_OBJ_RATE);
     p_pObjectRate.OBJ_RATE_MOVE = +subcommand[0] || 0;
     pObjectRate.set(player, p_pObjectRate);
@@ -282,6 +290,10 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
   });
 
   const objMode = PlayerEvent.onCommandText("object mode", ({ player, subcommand, next }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
+      return next();
+    }
     const mode = +subcommand[0] || 0;
     if (mode >= OBJECT_MODE_SELECTOR || mode <= OBJECT_MODE_ROTATOR) {
       const p_curPlayerObjM = curPlayerObjM.get(player) || ({} as I_OBJECT);
@@ -311,6 +323,10 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
   });
 
   const objFocus = PlayerEvent.onCommandText("object focus", ({ player, subcommand, next }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
+      return next();
+    }
     const objId = +subcommand[0] || -1;
     const obj = DynamicObject.getInstance(objId);
     if (!obj) {
@@ -329,9 +345,9 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
 
     const { rx, ry, rz } = obj.getRot();
 
-    p_curPlayerObjM.OBJ_X = rx;
-    p_curPlayerObjM.OBJ_Y = ry;
-    p_curPlayerObjM.OBJ_Z = rz;
+    p_curPlayerObjM.OBJ_RX = rx;
+    p_curPlayerObjM.OBJ_RY = ry;
+    p_curPlayerObjM.OBJ_RZ = rz;
 
     curPlayerObjM.set(player, p_curPlayerObjM);
 
@@ -360,6 +376,10 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
   });
 
   const objCamera = PlayerEvent.onCommandText("object camera", ({ player, subcommand, next }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
+      return next();
+    }
     const cameraId = +subcommand[0] || 0;
     if (cameraId >= 0 && cameraId < 4) {
       const p_curPlayerCamD = curPlayerCamD.get(player) || ({} as P_CAMERA_D);

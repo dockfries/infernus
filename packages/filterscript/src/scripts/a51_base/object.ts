@@ -340,6 +340,11 @@ export const unloadObjects = (options: ICommonOptions, i18n: I18n) => {
     log(options, `  |--  ${i18n?.$t("a51.objects.destroyed.gate.eastern")}`);
   }
 
+  gateInfo.north.status = GateStatusEnum.CLOSED;
+  gateInfo.east.status = GateStatusEnum.CLOSED;
+  gateInfo.north.instance = null;
+  gateInfo.east.instance = null;
+
   A51Buildings?.forEach((o, i) => {
     if (destroyValidObject(o)) {
       log(options, `  |--  ${i18n?.$t("a51.objects.destroyed.building", [i + 1])}`);

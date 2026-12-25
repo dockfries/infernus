@@ -51,6 +51,8 @@ function clearTimer() {
 export const CargoShip: IFilterScript = {
   name: "cargo_ship",
   load() {
+    gShipCurrentPoint = 1;
+
     const moved = DynamicObjectEvent.onMoved(({ object, next }) => {
       if (object !== gMainShipObject) return next();
 

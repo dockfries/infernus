@@ -532,6 +532,8 @@ export const SFZomboTech: ISFZomboTechFS = {
 
     // Reset the elevator queue
     resetElevatorQueue();
+    elevatorState = constants.ELEVATOR_STATE_IDLE;
+    elevatorFloor = 0;
 
     // Create the elevator object, the elevator doors and the floor doors
     elevator_Initialize();
