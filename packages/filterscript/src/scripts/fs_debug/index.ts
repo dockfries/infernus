@@ -34,6 +34,7 @@ import { registerWorldSelect } from "./commands/worldSelect";
 import { registerSkinSelect } from "./commands/skinSelect";
 import { registerObjectSelect } from "./commands/objectSelect";
 import { registerMiscCommands } from "./commands/miscCommands";
+import { registerDebugCommands } from "./commands/debug";
 
 export const FsDebug: IFsDebug = {
   name: "fs_debug",
@@ -171,6 +172,7 @@ export const FsDebug: IFsDebug = {
     const offSkinSelect = registerSkinSelect(options);
     const offObjectCommands = registerObjectSelect(options);
     const offMiscCommands = registerMiscCommands(options);
+    const offDebugCommands = registerDebugCommands();
 
     return [
       onCommandReceived,
@@ -183,6 +185,7 @@ export const FsDebug: IFsDebug = {
       ...offSkinSelect,
       ...offObjectCommands,
       ...offMiscCommands,
+      ...offDebugCommands,
     ];
   },
   unload() {
