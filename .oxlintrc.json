@@ -15,7 +15,7 @@
   "globals": {
     "samp": "writable"
   },
-  "ignorePatterns": ["docs/.vitepress/cache", "**/dist", "**/*.d.ts"],
+  "ignorePatterns": ["docs/.vitepress/cache", "**/dist", "**/*.d.ts", "**/*.d.mts", "**/*.d.cts"],
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",
