@@ -1,3 +1,37 @@
+## [0.16.3](https://github.com/dockfries/infernus/compare/v0.16.2...v0.16.3) (2026-12-25)
+
+### Features
+
+- **filterscript:** add missing built-in scripts ([b88ceb8](https://github.com/dockfries/infernus/commit/b88ceb86636753967a9aa1062198e7d5b4d983a2))
+
+### Bug Fixes
+
+- **cef:** consolidate native contract and event handling fixes ([933bbf4](https://github.com/dockfries/infernus/commit/933bbf4ac520e45dcb0beaf022bba7837e7c7a5e))
+- **cli:** consolidate path containment and removal safeguards ([5a6a1f7](https://github.com/dockfries/infernus/commit/5a6a1f7b2edd522b8cb0b2c3d39f7f64bc1338b5))
+- **colandreas:** consolidate collision and raycast fixes ([15c1e95](https://github.com/dockfries/infernus/commit/15c1e95004e239c2105dda8ede992bbf3a2bbbaa))
+- **core:** consolidate upstream audit fixes ([a4143de](https://github.com/dockfries/infernus/commit/a4143deeadf01de319149977a75bc4508a6c2e56))
+- **distance:** consolidate nearest-object and wrapper validation fixes ([7ec274e](https://github.com/dockfries/infernus/commit/7ec274e8649763388519366a5b11d2fa17ac0795))
+- **drift-detection:** consolidate upstream lifecycle and flag fixes ([375de16](https://github.com/dockfries/infernus/commit/375de16e2474e36c488bc3f2d23bb2907f55be28))
+- **e-selection:** consolidate menu state, paging and click handling fixes ([07c6fac](https://github.com/dockfries/infernus/commit/07c6fac5092627bb4224f65f1532d052ac251cab))
+- **fcnpc:** consolidate native, registry and lifecycle fixes ([d2e1722](https://github.com/dockfries/infernus/commit/d2e1722715fac4b15dacd032d8eb44023b0cd92a))
+- **filterscript:** align built-in scripts with original behaviors ([c1a3f3b](https://github.com/dockfries/infernus/commit/c1a3f3bbcddb5407e8c8171293953f927f1e916d))
+- **filterscript:** align remaining script edge behavior ([c3fae14](https://github.com/dockfries/infernus/commit/c3fae145c2d0cdeca45d30a96eb13f5dc0f9c7b7))
+- **gps:** consolidate path lookup and Waze lifecycle fixes ([cf2d016](https://github.com/dockfries/infernus/commit/cf2d0163f60b6d7b33f970ecf47cb40d0b1581cb))
+- **map-loader:** consolidate parser, conversion and export fixes ([d4818f6](https://github.com/dockfries/infernus/commit/d4818f6541a019661d997540c138b75957414359))
+- **mapandreas:** consolidate mode, coordinate and write-limit fixes ([9b3c31c](https://github.com/dockfries/infernus/commit/9b3c31cfa784599dd39ec5265448b5ab268ce2c7))
+- **mapfix:** consolidate upstream object creation and teardown fixes ([52d0f09](https://github.com/dockfries/infernus/commit/52d0f09a87d41d5405d95fc5f6c6e807d8639208))
+- **nex-ac:** consolidate upstream anti-cheat and hook fixes ([795a7b2](https://github.com/dockfries/infernus/commit/795a7b29835aadf667acc632acfaeda7a6f449be))
+- **ompp:** consolidate checkpoint ABI and callback compatibility fixes ([0d0a910](https://github.com/dockfries/infernus/commit/0d0a910a3f6c0790d3dcc107b5e8cfc1c1490e64))
+- **query:** consolidate signed score and socket handling fixes ([e217608](https://github.com/dockfries/infernus/commit/e21760801c62b81ec4cea1e3504c5ccaf79d84de))
+- **rec:** consolidate validation and union data integrity fixes ([8c4d7be](https://github.com/dockfries/infernus/commit/8c4d7be29c01a92e8b14adeda975422498aaabd8))
+- **rustext:** consolidate upstream RPC and state fixes ([70f6f72](https://github.com/dockfries/infernus/commit/70f6f725894b4d49b2bddbd40c2193e13010004a))
+- **s-art:** consolidate rotated block, pool race and image fixes ([00d48f5](https://github.com/dockfries/infernus/commit/00d48f551d3cec153e7768d04fa72c0b6b2d00de))
+- **samp-voice:** consolidate upstream stream and effect API fixes ([7282458](https://github.com/dockfries/infernus/commit/72824580b9f6cc671928a1f1b6f0406c12085966))
+- **streamer:** consolidate upstream wrapper and callback fixes ([065fc76](https://github.com/dockfries/infernus/commit/065fc766f58b6d7c8082deb4b788ead4a8f6d4b0))
+- **types:** consolidate listener and samp-node typing fixes ([5e5d197](https://github.com/dockfries/infernus/commit/5e5d1977a3d2c7663ad592017c4d68faa4653650))
+- **veh-para:** consolidate collision flag and numeric vehicle fixes ([9585b84](https://github.com/dockfries/infernus/commit/9585b84804b1c585f7f287d5a1c9808a14bc036a))
+- **weapon-config:** consolidate upstream hooks and damage flow fixes ([459a7f9](https://github.com/dockfries/infernus/commit/459a7f9d1cbaab8c8bea8dcc8438317b4bfe16a0))
+
 ## [0.16.2](https://github.com/dockfries/infernus/compare/v0.16.1...v0.16.2) (2026-12-24)
 
 ### ⚠ BREAKING CHANGES
