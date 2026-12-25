@@ -22,6 +22,8 @@ La conversión de color subyacente de `Infernus` utiliza el código fuente de [s
 
 Si un color no se renderiza como espera en ciertos contextos (por ejemplo, los textdraws aparecen en blanco o negro), pruebe con otro formato — cambie `#fff` por `(255, 255, 255, 255)` o use el formato numérico nativo.
 
+La mayoría de las API usan colores RGBA, pero algunos parámetros nativos usan ARGB: el color del material de un objeto (`SetObjectMaterial`), el texto que reemplaza la textura de un objeto (`SetObjectMaterialText`) y el color del material de los objetos adjuntos al jugador (`SetPlayerAttachedObject`). Para estas API, `Infernus` convierte los colores en cadena al orden de bytes que espera el nativo. Los colores numéricos se pasan sin cambios, por lo que ya deben estar en el formato nativo. También puede llamar a `rgba()` o `argb()` directamente para convertir un color de texto usted mismo.
+
 ## Atributos del jugador
 
 - `getFps()`: Devuelve la tasa de fotogramas actual del jugador (limitada a una actualización por segundo; puede devolver `0`).

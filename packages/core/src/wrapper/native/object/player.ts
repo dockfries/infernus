@@ -1,4 +1,4 @@
-import { rgba } from "core/utils/color";
+import { argb } from "core/utils/color";
 import type { IAttachedData, IMaterial, IObjectPos, IObjectRotPos } from "../interfaces/Object";
 import { ICommonRetVal } from "core/interfaces";
 
@@ -315,6 +315,6 @@ export const SetPlayerObjectMaterial = (
     modelId,
     txdName,
     textureName,
-    rgba(materialColor),
+    argb(materialColor),
   );
 };

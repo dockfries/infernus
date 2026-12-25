@@ -22,6 +22,8 @@ This approach comes from the [practical functions](./i18n.md#practical-functions
 
 If a color doesn't render as expected in certain contexts (e.g., textdraws appear black or white), try a different format — switch `#fff` to `(255, 255, 255, 255)`, or fall back to the native numeric format.
 
+Most APIs use RGBA colors, but some native parameters use ARGB: object material colors (`SetObjectMaterial`), material text that replaces an object's material texture (`SetObjectMaterialText`), and attached-object material colors (`SetPlayerAttachedObject`). For these APIs, `Infernus` converts string colors to the byte order the native expects. Numeric colors are passed through unchanged, so they must already use the native format. You can also call `rgba()` or `argb()` directly to convert a string color yourself.
+
 ## Player Attributes
 
 - `getFps()`: Returns the player's current frame rate (limited to one update per second; may return `0`).

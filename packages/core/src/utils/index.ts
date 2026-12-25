@@ -1,4 +1,4 @@
-export { rgba } from "./color";
+export { rgba, argb } from "./color";
 export * from "./key";
 export * from "./animate";
 export * from "./hook";

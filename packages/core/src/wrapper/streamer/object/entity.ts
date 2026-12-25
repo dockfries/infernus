@@ -2,7 +2,7 @@ import { InvalidEnum } from "core/enums";
 import type { IDynamicObject } from "core/interfaces";
 import type { Vehicle } from "core/components/vehicle";
 import type { Player } from "core/components/player";
-import { rgba } from "core/utils/color";
+import { argb } from "core/utils/color";
 import {
   GetDynamicObjectMaterial,
   GetDynamicObjectMaterialText,
@@ -345,7 +345,7 @@ export class DynamicObject {
       modelId,
       txdName,
       textureName,
-      rgba(materialColor),
+      argb(materialColor),
     );
   }
 
@@ -402,8 +402,8 @@ export class DynamicObject {
       fontFace,
       fontSize,
       bold,
-      rgba(fontColor),
-      rgba(backColor),
+      argb(fontColor),
+      argb(backColor),
       textAlignment,
     );
   }

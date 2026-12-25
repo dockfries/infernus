@@ -1,4 +1,4 @@
-import { rgba } from "core/utils/color";
+import { argb } from "core/utils/color";
 import type {
   IAttachedData,
   IAttachedObject,
@@ -298,7 +298,7 @@ export const SetObjectMaterial = (
     modelId,
     txdName,
     textureName,
-    rgba(materialColor),
+    argb(materialColor),
   );
 };
 
@@ -377,8 +377,8 @@ export const SetPlayerAttachedObject = (
     fScaleX,
     fScaleY,
     fScaleZ,
-    rgba(materialColor1),
-    rgba(materialColor2),
+    argb(materialColor1),
+    argb(materialColor2),
   );
 };
 

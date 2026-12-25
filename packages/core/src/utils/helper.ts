@@ -3,7 +3,7 @@ import type { ICommonRetVal, IDialog } from "../interfaces";
 import type { IMaterialText } from "core/wrapper/native/interfaces";
 import { I18n } from "core/utils/i18n";
 import { LimitsEnum } from "../enums";
-import { rgba } from "./color";
+import { argb, rgba } from "./color";
 
 type processTuple = [string, string | number[]];
 
@@ -215,8 +215,8 @@ export const SetDynamicObjectMaterialText = (
   fontFace: string,
   fontsize: number,
   bold: number,
-  fontColor: number,
-  backColor: number,
+  fontColor: string | number,
+  backColor: string | number,
   textAlignment: number,
 ): number => {
   const textBuf = I18n.encodeToBuf(text, charset);
@@ -231,8 +231,8 @@ export const SetDynamicObjectMaterialText = (
     fontFaceBuf,
     fontsize,
     bold,
-    fontColor,
-    backColor,
+    argb(fontColor),
+    argb(backColor),
     textAlignment,
   );
 };
@@ -332,8 +332,8 @@ export const SetObjectMaterialText = (
     fontFaceBuf,
     fontSize,
     bold,
-    rgba(fontColor),
-    rgba(backColor),
+    argb(fontColor),
+    argb(backColor),
     textAlignment,
   );
 };
@@ -403,8 +403,8 @@ export const SetPlayerObjectMaterialText = (
     fontFaceBuf,
     fontsize,
     bold,
-    rgba(fontColor),
-    rgba(backColor),
+    argb(fontColor),
+    argb(backColor),
     textAlignment,
   );
 };

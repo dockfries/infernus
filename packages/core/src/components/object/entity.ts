@@ -2,7 +2,7 @@ import { InvalidEnum, LimitsEnum, MaterialTextSizes } from "core/enums";
 import { IObjectMp } from "core/interfaces";
 import { INTERNAL_FLAGS } from "core/components/gamemode/event";
 import { objectMpPool, playerObjectPool } from "core/utils/pools";
-import { rgba } from "core/utils/color";
+import { argb } from "core/utils/color";
 import * as o from "core/wrapper/native";
 import { Player } from "../player/entity";
 import { Vehicle } from "../vehicle/entity";
@@ -442,7 +442,7 @@ export class ObjectMp {
     modelId: number,
     txdName: string,
     textureName: string,
-    materialColor: string | number = "#000",
+    materialColor: string | number = 0,
   ): boolean {
     if (this.id === InvalidEnum.OBJECT_ID)
       throw new ObjectMpException("Cannot set material before create");
@@ -453,7 +453,7 @@ export class ObjectMp {
         modelId,
         txdName,
         textureName,
-        rgba(materialColor),
+        argb(materialColor),
       );
     }
     return ObjectMp.__inject__.setMaterialPlayer(
@@ -463,7 +463,7 @@ export class ObjectMp {
       modelId,
       txdName,
       textureName,
-      rgba(materialColor),
+      argb(materialColor),
     );
   }
 
@@ -500,7 +500,7 @@ export class ObjectMp {
     fontSize = 24,
     bold = true,
     fontColor: string | number = "#fff",
-    backColor: string | number = "#000",
+    backColor: string | number = 0,
     textAlignment = 0,
   ): boolean {
     if (this.id === InvalidEnum.OBJECT_ID)
@@ -518,8 +518,8 @@ export class ObjectMp {
         fontFace,
         fontSize,
         bold,
-        rgba(fontColor),
-        rgba(backColor),
+        argb(fontColor),
+        argb(backColor),
         textAlignment,
       );
     }
@@ -533,8 +533,8 @@ export class ObjectMp {
       fontFace,
       fontSize,
       bold,
-      rgba(fontColor),
-      rgba(backColor),
+      argb(fontColor),
+      argb(backColor),
       textAlignment,
     );
   }
