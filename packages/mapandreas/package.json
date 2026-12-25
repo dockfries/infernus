@@ -1,6 +1,6 @@
 {
   "name": "@infernus/mapandreas",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "A pure TypeScript heightmap query implementation for SA-MP / open.mp, no native plugin required.",
   "keywords": [
     "samp",
