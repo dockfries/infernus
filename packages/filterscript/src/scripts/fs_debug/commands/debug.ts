@@ -13,7 +13,7 @@ import {
 } from "../constants";
 
 export function registerDebugCommands() {
-  const debugHelp = PlayerEvent.onCommandText("debug help", ({ player, next }) => {
+  const debugHelp = PlayerEvent.onCommandText("debug help", ({ player }) => {
     player.sendClientMessage(COLOR_BLUE, "[DEBUG]: Debug Mode 0.2 - HELP");
     player.sendClientMessage(
       COLOR_CYAN,
@@ -29,20 +29,20 @@ export function registerDebugCommands() {
       "[DEBUG]: This filterscript was designed for SA:MP version 0.2",
     );
     player.sendClientMessage(COLOR_PINK, '[DEBUG]: For the command list type "/debug commands"');
-    return next();
+    return true;
   });
 
-  const debugCommands = PlayerEvent.onCommandText("debug commands", ({ player, next }) => {
+  const debugCommands = PlayerEvent.onCommandText("debug commands", ({ player }) => {
     player.sendClientMessage(COLOR_BLUE, "[DEBUG]: Debug Mode 0.2 - COMMANDS");
     player.sendClientMessage(COLOR_CYAN, "[WORLD]: /w, /weather, /t, /time, /wsel, /g, /gravity");
     player.sendClientMessage(COLOR_CYAN, "[VEHICLES]: /v, /vehicle, /vsel");
     player.sendClientMessage(COLOR_CYAN, "[PLAYER]: /s, /skin, /ssel, /weapon, /w2");
     player.sendClientMessage(COLOR_CYAN, "[PLAYER]: /goto, /warpto, /bring, /setloc");
     player.sendClientMessage(COLOR_CYAN, "[CAMERA]: /camera, /csel");
-    return next();
+    return true;
   });
 
-  const debugDump = PlayerEvent.onCommandText("debug dump", ({ player, next }) => {
+  const debugDump = PlayerEvent.onCommandText("debug dump", ({ player }) => {
     player.sendClientMessage(COLOR_GREEN, "[SUCCESS]: All current server data dumped to a file.");
 
     const now = new Date();
@@ -63,7 +63,7 @@ export function registerDebugCommands() {
     } catch {
       samp.logprint('** Failed to create the file "DEBUG-DUMP.txt".\n', LogLevelEnum.ERROR);
     }
-    return next();
+    return true;
   });
 
   return [debugHelp, debugCommands, debugDump];

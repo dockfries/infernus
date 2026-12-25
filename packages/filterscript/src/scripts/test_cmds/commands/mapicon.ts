@@ -1,26 +1,31 @@
-import { DynamicMapIcon, PlayerEvent, DynamicCheckpoint, MapIconStyles } from "@infernus/core";
+import { Checkpoint, DynamicMapIcon, MapIconStyles, PlayerEvent } from "@infernus/core";
+import type { Player } from "@infernus/core";
 
-const mapIconArr: (DynamicMapIcon | undefined)[] = [];
+const mapIconArr = new WeakMap<Player, (DynamicMapIcon | undefined)[]>();
+const getPlayerMapIcons = (player: Player) => {
+  let icons = mapIconArr.get(player);
+  if (!icons) {
+    icons = [];
+    mapIconArr.set(player, icons);
+  }
+  return icons;
+};
 
 export function createMapIconCommands() {
-  const replaceMapIcon = (slot: number, icon: DynamicMapIcon) => {
-    const old = mapIconArr[slot];
+  const replaceMapIcon = (player: Player, slot: number, icon: DynamicMapIcon) => {
+    const icons = getPlayerMapIcons(player);
+    const old = icons[slot];
     if (old?.isValid()) old.destroy();
-    mapIconArr[slot] = icon.create();
+    icons[slot] = icon.create();
   };
 
   const mapicontest = PlayerEvent.onCommandText("mapicontest", ({ player, next }) => {
     const pos = player.getPos();
     if (!pos.ret) return next();
     const { x, y, z } = pos;
-    new DynamicCheckpoint({
-      playerId: player.id,
-      x,
-      y,
-      z,
-      size: 5.0,
-    }).create();
+    Checkpoint.set(player, x, y, z, 5.0);
     replaceMapIcon(
+      player,
       1,
       new DynamicMapIcon({
         playerId: player.id,
@@ -33,6 +38,7 @@ export function createMapIconCommands() {
       }),
     );
     replaceMapIcon(
+      player,
       2,
       new DynamicMapIcon({
         playerId: player.id,
@@ -45,6 +51,7 @@ export function createMapIconCommands() {
       }),
     );
     replaceMapIcon(
+      player,
       3,
       new DynamicMapIcon({
         playerId: player.id,
@@ -57,6 +64,7 @@ export function createMapIconCommands() {
       }),
     );
     replaceMapIcon(
+      player,
       4,
       new DynamicMapIcon({
         playerId: player.id,
@@ -69,6 +77,7 @@ export function createMapIconCommands() {
       }),
     );
     replaceMapIcon(
+      player,
       5,
       new DynamicMapIcon({
         playerId: player.id,
@@ -82,11 +91,13 @@ export function createMapIconCommands() {
     return next();
   });
 
-  const mapicondel = PlayerEvent.onCommandText("mapicondel", ({ next }) => {
+  const mapicondel = PlayerEvent.onCommandText("mapicondel", ({ player, next }) => {
+    const icons = mapIconArr.get(player);
+    if (!icons) return next();
     for (let slot = 1; slot <= 5; slot++) {
-      const icon = mapIconArr[slot];
+      const icon = icons[slot];
       if (icon?.isValid()) icon.destroy();
-      mapIconArr[slot] = undefined;
+      icons[slot] = undefined;
     }
     return next();
   });
@@ -96,6 +107,7 @@ export function createMapIconCommands() {
     if (!pos.ret) return next();
     const { x, y, z } = pos;
     replaceMapIcon(
+      player,
       0,
       new DynamicMapIcon({
         playerId: player.id,
@@ -108,6 +120,7 @@ export function createMapIconCommands() {
       }),
     );
     replaceMapIcon(
+      player,
       2,
       new DynamicMapIcon({
         playerId: player.id,

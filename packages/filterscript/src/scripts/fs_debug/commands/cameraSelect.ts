@@ -170,30 +170,35 @@ function cameraSelect(player: Player) {
 export function registerCameraSelect(options?: IFsDebugOptions) {
   if (options?.cameraSelect === false) return [];
 
-  const camera = PlayerEvent.onCommandText("camera", ({ player, next }) => {
-    player.sendClientMessage(COLOR_RED, "[USAGE]: /camera [RATE/MODE] [RATE/MODEID]");
-    return next();
+  const camera = PlayerEvent.onCommandText("camera", ({ player, subcommand }) => {
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_RED, "[USAGE]: /camera [RATE/MODE] [RATE/MODEID]");
+    }
+    return true;
   });
 
-  const cameraRate = PlayerEvent.onCommandText("camera rate", ({ player, subcommand, next }) => {
+  const cameraRate = PlayerEvent.onCommandText("camera rate", ({ player, subcommand }) => {
     const p_curPlayerCamD = curPlayerCamD.get(player) || ({} as P_CAMERA_D);
-    p_curPlayerCamD.RATE = +subcommand[0] || 0;
+    p_curPlayerCamD.RATE = Number.parseFloat(subcommand[0]) || 0;
     curPlayerCamD.set(player, p_curPlayerCamD);
-    return next();
+    return true;
   });
 
-  const cameraMode = PlayerEvent.onCommandText("camera mode", ({ player, subcommand, next }) => {
+  const cameraMode = PlayerEvent.onCommandText("camera mode", ({ player, subcommand }) => {
     const p_curPlayerCamD = curPlayerCamD.get(player) || ({} as P_CAMERA_D);
-    p_curPlayerCamD.MODE = +subcommand[0] || 0;
+    p_curPlayerCamD.MODE = Number.parseInt(subcommand[0], 10) || 0;
     curPlayerCamD.set(player, p_curPlayerCamD);
-    return next();
+    return true;
   });
 
-  const cameraSel = PlayerEvent.onCommandText("csel", ({ player, next }) => {
+  const cameraSel = PlayerEvent.onCommandText("csel", ({ player }) => {
     const status = gPlayerStatus.get(player);
     if (status) {
-      player.sendClientMessage(COLOR_RED, `[ERROR]: You are already using "${aSelNames[status]}".`);
-      return next();
+      player.sendClientMessage(
+        COLOR_RED,
+        `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
+      );
+      return true;
     }
     gPlayerStatus.set(player, SelStatEnum.CAMERA);
     player.toggleControllable(false);

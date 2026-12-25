@@ -139,57 +139,57 @@ function worldSelect(player: Player) {
 export function registerWorldSelect(options?: IFsDebugOptions) {
   if (options?.worldSelect === false) return [];
 
-  const gravity = PlayerEvent.onCommandText(["g", "gravity"], ({ player, subcommand, next }) => {
+  const gravity = PlayerEvent.onCommandText(["g", "gravity"], ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /g GRAVITY or /gravity GRAVITY");
-      return next();
+      return true;
     }
-    const gravity = +subcommand[0] || 0;
+    const gravity = Number.parseFloat(subcommand[0]) || 0;
     GameMode.setGravity(gravity);
     player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: World gravity changed to ${gravity}`);
-    return next();
+    return true;
   });
 
-  const weather = PlayerEvent.onCommandText(["w", "weather"], ({ player, subcommand, next }) => {
+  const weather = PlayerEvent.onCommandText(["w", "weather"], ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /w WEATHERID or /weather WEATHERID");
-      return next();
+      return true;
     }
-    const idx = +subcommand[0] || 0;
+    const idx = Number.parseInt(subcommand[0], 10) || 0;
     if (idx < MIN_WEATHER_ID || idx > MAX_WEATHER_ID) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid WEATHERID");
-      return next();
+      return true;
     }
     gWorldStatus[1] = idx;
     GameMode.setWeather(idx);
     player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: Weather has changed to WEATHERID ${idx}`);
-    return next();
+    return true;
   });
 
-  const time = PlayerEvent.onCommandText(["t", "time"], ({ player, subcommand, next }) => {
+  const time = PlayerEvent.onCommandText(["t", "time"], ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /t HOUR or /time HOUR");
-      return next();
+      return true;
     }
-    const idx = +subcommand[0] || 0;
+    const idx = Number.parseInt(subcommand[0], 10) || 0;
     if (idx < MIN_TIME_ID || idx > MAX_TIME_ID) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid HOUR");
-      return next();
+      return true;
     }
     gWorldStatus[0] = idx;
     GameMode.setWorldTime(idx);
     player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: Time has changed to HOUR ${idx}`);
-    return next();
+    return true;
   });
 
-  const worldSel = PlayerEvent.onCommandText("wsel", ({ player, next }) => {
+  const worldSel = PlayerEvent.onCommandText("wsel", ({ player }) => {
     const status = gPlayerStatus.get(player);
     if (status) {
       player.sendClientMessage(
         COLOR_RED,
         `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
       );
-      return next();
+      return true;
     }
     gPlayerStatus.set(player, SelStatEnum.WORLD);
     const pos = player.getPos();
@@ -208,7 +208,7 @@ export function registerWorldSelect(options?: IFsDebugOptions) {
       }, 200),
     );
     new GameText("WorldSelect", 1500, 3).forPlayer(player);
-    return next();
+    return true;
   });
 
   return [gravity, weather, time, worldSel];

@@ -26,6 +26,7 @@ import {
   gPlayerTimers,
   pObjectRate,
   OBJECT_MODE_SELECTOR,
+  gWorldStatus,
 } from "./constants";
 import { IFsDebug, I_OBJECT, I_OBJ_RATE } from "./interfaces";
 import { registerCameraSelect } from "./commands/cameraSelect";
@@ -39,6 +40,9 @@ import { registerDebugCommands } from "./commands/debug";
 export const FsDebug: IFsDebug = {
   name: "fs_debug",
   load(options) {
+    gWorldStatus[0] = 12;
+    gWorldStatus[1] = 4;
+
     samp.logprint("\n  *********************\n  * SA:MP DEBUG 0.2   *", LogLevelEnum.INFO);
     samp.logprint("  * By Simon Campbell *\n  *********************", LogLevelEnum.INFO);
     samp.logprint(
@@ -104,7 +108,7 @@ export const FsDebug: IFsDebug = {
         "object",
         "debug",
       ];
-      const mainCmd = command.split(" ")[0];
+      const mainCmd = command.split(" ")[0].toLowerCase();
       if (mainCmd && injectCommands.includes(mainCmd)) {
         if (options?.adminsOnly && !player.isAdmin()) return false;
         return next();

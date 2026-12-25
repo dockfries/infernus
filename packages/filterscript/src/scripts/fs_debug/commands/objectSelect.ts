@@ -254,47 +254,47 @@ function objectSelect(player: Player) {
 export function registerObjectSelect(options?: IFsDebugOptions) {
   if (options?.objectSelect === false) return [];
 
-  const obj = PlayerEvent.onCommandText("object", ({ player, next }) => {
+  const obj = PlayerEvent.onCommandText("object", ({ player }) => {
     player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-    return next();
+    return true;
   });
 
-  const objRate = PlayerEvent.onCommandText("object rrate", ({ player, subcommand, next }) => {
+  const objRate = PlayerEvent.onCommandText("object rrate", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-      return next();
+      return true;
     }
     const p_pObjectRate = pObjectRate.get(player) || ({} as I_OBJ_RATE);
-    p_pObjectRate.OBJ_RATE_ROT = +subcommand[0] || 0;
+    p_pObjectRate.OBJ_RATE_ROT = Number.parseFloat(subcommand[0]) || 0;
     pObjectRate.set(player, p_pObjectRate);
     player.sendClientMessage(
       COLOR_GREEN,
       `[SUCCESS]: Object rotation rate changed to ${p_pObjectRate.OBJ_RATE_ROT}.`,
     );
-    return next();
+    return true;
   });
 
-  const objMoveRate = PlayerEvent.onCommandText("object mrate", ({ player, subcommand, next }) => {
+  const objMoveRate = PlayerEvent.onCommandText("object mrate", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-      return next();
+      return true;
     }
     const p_pObjectRate = pObjectRate.get(player) || ({} as I_OBJ_RATE);
-    p_pObjectRate.OBJ_RATE_MOVE = +subcommand[0] || 0;
+    p_pObjectRate.OBJ_RATE_MOVE = Number.parseFloat(subcommand[0]) || 0;
     pObjectRate.set(player, p_pObjectRate);
     player.sendClientMessage(
       COLOR_GREEN,
       `[SUCCESS]: Object movement rate changed to ${p_pObjectRate.OBJ_RATE_MOVE}.`,
     );
-    return next();
+    return true;
   });
 
-  const objMode = PlayerEvent.onCommandText("object mode", ({ player, subcommand, next }) => {
+  const objMode = PlayerEvent.onCommandText("object mode", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-      return next();
+      return true;
     }
-    const mode = +subcommand[0] || 0;
+    const mode = Number.parseInt(subcommand[0], 10) || 0;
     if (mode >= OBJECT_MODE_SELECTOR || mode <= OBJECT_MODE_ROTATOR) {
       const p_curPlayerObjM = curPlayerObjM.get(player) || ({} as I_OBJECT);
       p_curPlayerObjM.OBJ_MOD = mode;
@@ -316,22 +316,22 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
           );
           break;
       }
-      return next();
+      return true;
     }
     player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid modeId.");
-    return next();
+    return true;
   });
 
-  const objFocus = PlayerEvent.onCommandText("object focus", ({ player, subcommand, next }) => {
+  const objFocus = PlayerEvent.onCommandText("object focus", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-      return next();
+      return true;
     }
-    const objId = +subcommand[0] || -1;
+    const objId = Number.parseInt(subcommand[0], 10) || -1;
     const obj = DynamicObject.getInstance(objId);
     if (!obj) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Enter a valid objectid.");
-      return next();
+      return true;
     }
     curPlayerObjI.set(player, objId);
 
@@ -372,15 +372,15 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
         CameraCutStylesEnum.CUT,
       );
     }
-    return next();
+    return true;
   });
 
-  const objCamera = PlayerEvent.onCommandText("object camera", ({ player, subcommand, next }) => {
+  const objCamera = PlayerEvent.onCommandText("object camera", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_WHITE, "[USAGE]: /object [RRATE/MRATE/CAMERA] [RATE/ID]");
-      return next();
+      return true;
     }
-    const cameraId = +subcommand[0] || 0;
+    const cameraId = Number.parseInt(subcommand[0], 10) || 0;
     if (cameraId >= 0 && cameraId < 4) {
       const p_curPlayerCamD = curPlayerCamD.get(player) || ({} as P_CAMERA_D);
       const p_curPlayerObjM = curPlayerObjM.get(player) || ({} as I_OBJECT);
@@ -422,13 +422,13 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
         CameraCutStylesEnum.CUT,
       );
 
-      return next();
+      return true;
     }
     player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid object camera id.");
-    return next();
+    return true;
   });
 
-  const objSel = PlayerEvent.onCommandText("osel", ({ player, next }) => {
+  const objSel = PlayerEvent.onCommandText("osel", ({ player }) => {
     const status = gPlayerStatus.get(player);
 
     if (status) {
@@ -436,7 +436,7 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
         COLOR_RED,
         `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
       );
-      return next();
+      return true;
     }
 
     gPlayerStatus.set(player, SelStatEnum.OBJECT);
@@ -497,7 +497,7 @@ export function registerObjectSelect(options?: IFsDebugOptions) {
         objectSelect(player);
       }, 200),
     );
-    return next();
+    return true;
   });
 
   return [obj, objRate, objMoveRate, objMode, objFocus, objCamera, objSel];

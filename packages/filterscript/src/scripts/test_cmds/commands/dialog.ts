@@ -95,16 +95,17 @@ export function createDialogCommands() {
   });
 
   function tabListDialogTest(player: Player) {
-    const listItems = [
-      "Deagle\t$5000\t100",
-      "Sawnoff\t$5000\t100",
-      "Pistol\t$1000\t50",
-      "M4\t$10000\t100",
-      "MP5\t$7500\t200",
-      "Grenade\t$500\t1",
-      "Parachute\t$10000\t1",
-      "Lorikeet\t$50000\t500",
-    ].join("\n");
+    const listItems =
+      [
+        "Deagle\t$5000\t100",
+        "Sawnoff\t$5000\t100",
+        "Pistol\t$1000\t50",
+        "M4\t$10000\t100",
+        "MP5\t$7500\t200",
+        "Grenade\t$500\t1",
+        "Parachute\t$10000\t1",
+        "Lorikeet\t$50000\t500",
+      ].join("\n") + "\n";
 
     return new Dialog({
       style: DialogStylesEnum.TABLIST,
@@ -128,17 +129,18 @@ export function createDialogCommands() {
   });
 
   function tabListHeadersDialogTest(player: Player) {
-    const listItems = [
-      "Weapon\tPrice\tAmmo",
-      "Deagle\t$5000\t100",
-      "Sawnoff\t$5000\t100",
-      "Pistol\t$1000\t50",
-      "M4\t$10000\t100",
-      "MP5\t$7500\t200",
-      "Grenade\t$500\t1",
-      "Parachute\t$10000\t1",
-      "Lorikeet\t$50000\t500",
-    ].join("\n");
+    const listItems =
+      [
+        "Weapon\tPrice\tAmmo",
+        "Deagle\t$5000\t100",
+        "Sawnoff\t$5000\t100",
+        "Pistol\t$1000\t50",
+        "M4\t$10000\t100",
+        "MP5\t$7500\t200",
+        "Grenade\t$500\t1",
+        "Parachute\t$10000\t1",
+        "Lorikeet\t$50000\t500",
+      ].join("\n") + "\n";
 
     return new Dialog({
       style: DialogStylesEnum.TABLIST_HEADERS,

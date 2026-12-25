@@ -6,15 +6,15 @@ import { getXYInFrontOfPlayer, getWeaponModelIDFromName } from "../utils";
 export function registerMiscCommands(options?: IFsDebugOptions) {
   if (options?.miscCommands === false) return [];
 
-  const goto = PlayerEvent.onCommandText(["goto", "warpto"], ({ player, subcommand, next }) => {
+  const goto = PlayerEvent.onCommandText(["goto", "warpto"], ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /goto PLAYERID (X_OFFSET Y_OFFSET Z_OFFSET)");
-      return next();
+      return true;
     }
-    const id = +subcommand[0] || 0;
+    const id = Number.parseInt(subcommand[0], 10) || 0;
     if (!Player.isConnected(id)) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Not connected PLAYERID.");
-      return next();
+      return true;
     }
     const pInstance = Player.getInstance(id)!;
     const interior = pInstance.getInterior();
@@ -30,14 +30,14 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
       player.setPos(x, y, z);
       const pName = pInstance.getName().name;
       player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: You have warped to ${pName} (ID: ${id}).`);
-      return next();
+      return true;
     }
-    x += +subcommand[1] || 0;
+    x += Number.parseFloat(subcommand[1]) || 0;
     if (subcommand[2]) {
-      y += +subcommand[2] || 0;
+      y += Number.parseFloat(subcommand[2]) || 0;
     }
     if (subcommand[3]) {
-      z += +subcommand[3] || 0;
+      z += Number.parseFloat(subcommand[3]) || 0;
     }
     const pVeh = player.getVehicle();
     if (pVeh) {
@@ -49,18 +49,18 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
     player.setInterior(interior);
     const pName = pInstance.getName().name;
     player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: You have warped to ${pName} (ID: ${id}).`);
-    return next();
+    return true;
   });
 
-  const setLocation = PlayerEvent.onCommandText("setloc", ({ player, subcommand, next }) => {
+  const setLocation = PlayerEvent.onCommandText("setloc", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /setloc X Y Z INTERIOR");
-      return next();
+      return true;
     }
-    const x = +subcommand[0] || 0;
-    const y = +subcommand[1] || 0;
-    const z = +subcommand[2] || 0;
-    const interior = +subcommand[3] || 0;
+    const x = Number.parseFloat(subcommand[0]) || 0;
+    const y = Number.parseFloat(subcommand[1]) || 0;
+    const z = Number.parseFloat(subcommand[2]) || 0;
+    const interior = Number.parseInt(subcommand[3], 10) || 0;
     const pVeh = player.getVehicle();
     if (pVeh) {
       pVeh.setPos(x, y, z);
@@ -69,18 +69,18 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
       player.setPos(x, y, z);
     }
     player.setInterior(interior);
-    return next();
+    return true;
   });
 
-  const bring = PlayerEvent.onCommandText("bring", ({ player, subcommand, next }) => {
+  const bring = PlayerEvent.onCommandText("bring", ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /bring PLAYERID (X_OFFSET Y_OFFSET Z_OFFSET)");
-      return next();
+      return true;
     }
-    const id = +subcommand[0] || 0;
+    const id = Number.parseInt(subcommand[0], 10) || 0;
     if (!Player.isConnected(id)) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Not connected PLAYERID.");
-      return next();
+      return true;
     }
     const pInstance = Player.getInstance(id)!;
     const interior = player.getInterior();
@@ -99,14 +99,14 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
         COLOR_GREEN,
         `[SUCCESS]: You have brought ${pName} (ID: ${id}) to you.`,
       );
-      return next();
+      return true;
     }
-    x += +subcommand[1] || 0;
+    x += Number.parseFloat(subcommand[1]) || 0;
     if (subcommand[2]) {
-      y += +subcommand[2] || 0;
+      y += Number.parseFloat(subcommand[2]) || 0;
     }
     if (subcommand[3]) {
-      z += +subcommand[3] || 0;
+      z += Number.parseFloat(subcommand[3]) || 0;
     }
     const pVeh = pInstance.getVehicle();
     if (pVeh) {
@@ -121,23 +121,23 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
       COLOR_GREEN,
       `[SUCCESS]: You have brought ${pName} (ID: ${id}) to you.`,
     );
-    return next();
+    return true;
   });
 
-  const weapon = PlayerEvent.onCommandText(["weapon", "w2"], ({ player, subcommand, next }) => {
+  const weapon = PlayerEvent.onCommandText(["weapon", "w2"], ({ player, subcommand }) => {
     if (!subcommand[0]) {
       player.sendClientMessage(
         COLOR_RED,
         "[USAGE]: /w2 WEAPONID/NAME (AMMO) or /weapon WEAPONID/NAME (AMMO)",
       );
-      return next();
+      return true;
     }
     let weaponId = getWeaponModelIDFromName(subcommand[0]);
     if (weaponId === -1) {
-      weaponId = +subcommand[0] || 0;
+      weaponId = Number.parseInt(subcommand[0], 10) || 0;
       if (weaponId < 0 || weaponId > 47) {
         player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid WEAPONID/NAME");
-        return next();
+        return true;
       }
     }
     if (!subcommand[1]) {
@@ -146,15 +146,15 @@ export function registerMiscCommands(options?: IFsDebugOptions) {
         COLOR_GREEN,
         `[SUCCESS]: You were given weapon ${aWeaponNames[weaponId]} (ID: ${weaponId}) with 500 ammo.`,
       );
-      return next();
+      return true;
     }
-    const idx = +subcommand[1] || 0;
+    const idx = Number.parseInt(subcommand[1], 10) || 0;
     player.giveWeapon(weaponId, idx);
     player.sendClientMessage(
       COLOR_GREEN,
       `[SUCCESS]: You were given weapon ${aWeaponNames[weaponId]} (ID: ${weaponId}) with ${idx} ammo.`,
     );
-    return next();
+    return true;
   });
 
   return [goto, setLocation, bring, weapon];

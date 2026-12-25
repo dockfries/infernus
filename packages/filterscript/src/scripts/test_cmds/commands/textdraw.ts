@@ -4,7 +4,8 @@ export function createTextDrawCommands() {
   const longtd = PlayerEvent.onCommandText("longtd", ({ player, next }) => {
     const st4 =
       "0123456789012345678901234567890123456789~n~012345678901234567890123456789~n~01234567890123456789~n~0123456789~n~0123456789012345678901234567890123456789~n~01234567890123456789~n~01234567890123456789~n~01234567890123456789~n~";
-    const st7 = `${st4} ${st4} ${st4}~n~LEN(${st4.length * 3})`;
+    const st6 = st4.slice(0, -3);
+    const st7 = `${st4} ${st4} ${st6}~n~LEN(${st4.length * 2 + st6.length})`;
     const stats = new TextDraw({
       x: 10.0,
       y: 10.0,

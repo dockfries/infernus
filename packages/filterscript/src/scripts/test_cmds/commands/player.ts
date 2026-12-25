@@ -1,24 +1,22 @@
 import { GameMode, Player, PlayerEvent, SpecialActionsEnum, Vehicle } from "@infernus/core";
 
 const kickTimer = new Map<number, NodeJS.Timeout>();
+const toInt = (value: string | undefined) => Number.parseInt(value ?? "", 10) || 0;
 
 export function createPlayerCommands() {
   const weap = PlayerEvent.onCommandText("weap", ({ player, subcommand, next }) => {
     const [weaponId] = subcommand;
-    if (!weaponId) return next();
-    player.giveWeapon(+weaponId, 9999);
+    player.giveWeapon(toInt(weaponId), 9999);
     return next();
   });
 
   const goto = PlayerEvent.onCommandText("goto", ({ player, subcommand, next }) => {
     const [pId] = subcommand;
-    const p = Player.getInstance(+pId);
-    if (!p) return next();
-
-    const pos = p.getPos();
-    if (!pos.ret) return next();
-
-    const { x, y, z } = pos;
+    const p = Player.getInstance(toInt(pId));
+    const pos = p?.getPos();
+    const x = pos?.ret ? pos.x : 0;
+    const y = pos?.ret ? pos.y : 0;
+    const z = pos?.ret ? pos.z : 0;
 
     const veh = player.getVehicle();
     if (veh) {
@@ -31,7 +29,7 @@ export function createPlayerCommands() {
 
   const bring = PlayerEvent.onCommandText("bring", ({ player, subcommand, next }) => {
     const [pId] = subcommand;
-    const p = Player.getInstance(+pId);
+    const p = Player.getInstance(toInt(pId));
     if (!p) return next();
 
     const pos = player.getPos();
@@ -52,9 +50,7 @@ export function createPlayerCommands() {
 
   const me2v = PlayerEvent.onCommandText("me2v", ({ player, subcommand, next }) => {
     const [vehId] = subcommand;
-    const veh = Vehicle.getInstance(+vehId);
-    if (!veh) return next();
-    veh.putPlayerIn(player, 0);
+    samp.callNative("PutPlayerInVehicle", "iii", player.id, toInt(vehId), 0);
     return next();
   });
 
@@ -68,15 +64,19 @@ export function createPlayerCommands() {
 
   const myvw = PlayerEvent.onCommandText("myvw", ({ player, subcommand, next }) => {
     const [worldId] = subcommand;
-    player.setVirtualWorld(+worldId);
+    player.setVirtualWorld(toInt(worldId));
     return next();
   });
 
   const fight = PlayerEvent.onCommandText("fight", ({ player, subcommand, next }) => {
     const [style] = subcommand;
-    player.setFightingStyle(+style);
+    const fightingStyle = toInt(style);
+    player.setFightingStyle(fightingStyle);
     const name = player.getName().name;
-    Player.sendClientMessageToAll(0x4499ccff, `(${name}) fighting style changed to ${style}`);
+    Player.sendClientMessageToAll(
+      0x4499ccff,
+      `(${name}) fighting style changed to ${fightingStyle}`,
+    );
     return next();
   });
 
@@ -88,15 +88,13 @@ export function createPlayerCommands() {
 
   const crime = PlayerEvent.onCommandText("crime", ({ player, subcommand, next }) => {
     const [suspectId, crimeId] = subcommand;
-    const suspect = Player.getInstance(+suspectId);
-    if (!suspect) return next();
-    player.playCrimeReport(suspect, +crimeId);
+    samp.callNative("PlayCrimeReportForPlayer", "iii", player.id, toInt(suspectId), toInt(crimeId));
     return next();
   });
 
   const weapskill = PlayerEvent.onCommandText("weapskill", ({ player, subcommand, next }) => {
     const [skill, level] = subcommand;
-    player.setSkillLevel(+skill, +level);
+    player.setSkillLevel(toInt(skill), toInt(level));
     return next();
   });
 
@@ -107,7 +105,7 @@ export function createPlayerCommands() {
 
   const setskin = PlayerEvent.onCommandText("setskin", ({ player, subcommand, next }) => {
     const [skinId] = subcommand;
-    player.setSkin(+skinId);
+    player.setSkin(toInt(skinId));
     return next();
   });
 
@@ -123,7 +121,7 @@ export function createPlayerCommands() {
 
   const setweap = PlayerEvent.onCommandText("setweap", ({ player, subcommand, next }) => {
     const [weaponId] = subcommand;
-    player.setArmedWeapon(+weaponId);
+    player.setArmedWeapon(toInt(weaponId));
     return next();
   });
 
@@ -227,7 +225,7 @@ export function createPlayerCommands() {
 
   const animindex = PlayerEvent.onCommandText("animindex", ({ player, subcommand, next }) => {
     const [animIndexArg] = subcommand;
-    const animIndex = animIndexArg ? +animIndexArg || 0 : 0;
+    const animIndex = toInt(animIndexArg);
     const { animLib, animName } = GameMode.getAnimationName(animIndex);
     const msg = `AnimIndex: ${animIndex} is ${animLib}:${animName}`;
     player.sendClientMessage(0xffffffff, msg);
@@ -265,7 +263,7 @@ export function createPlayerCommands() {
     const pos = player.getPos();
     if (pos.ret) {
       const { x, y, z } = pos;
-      createExplosionEx(x + 10.0, y + 10.0, z + 10.0, 1, 2.0, +radius);
+      createExplosionEx(x + 10.0, y + 10.0, z + 10.0, 1, 2.0, toInt(radius));
     }
     return next();
   });

@@ -77,7 +77,7 @@ function skinSelect(player: Player) {
 export function registerSkinSelect(options?: IFsDebugOptions) {
   if (options?.skinSelect === false) return [];
 
-  const skinSel = PlayerEvent.onCommandText("ssel", ({ player, next }) => {
+  const skinSel = PlayerEvent.onCommandText("ssel", ({ player }) => {
     // /ssel allows players to select a skin using playerkeys.
     const status = gPlayerStatus.get(player);
     if (status) {
@@ -85,7 +85,7 @@ export function registerSkinSelect(options?: IFsDebugOptions) {
         COLOR_RED,
         `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
       );
-      return next();
+      return true;
     }
     gPlayerStatus.set(player, SelStatEnum.SKIN);
     const pos = player.getPos();
@@ -103,24 +103,24 @@ export function registerSkinSelect(options?: IFsDebugOptions) {
         skinSelect(player);
       }, 200),
     );
-    return next();
+    return true;
   });
 
-  const skin = PlayerEvent.onCommandText(["s", "skin"], ({ player, subcommand, next }) => {
+  const skin = PlayerEvent.onCommandText(["s", "skin"], ({ player, subcommand }) => {
     // /s SKINID allows players to directly select a skin using it's ID.
     if (!subcommand[0]) {
       player.sendClientMessage(COLOR_RED, "[USAGE]: /s SKINID");
-      return next();
+      return true;
     }
-    const idx = +subcommand[0] || 0;
+    const idx = Number.parseInt(subcommand[0], 10) || 0;
     if (isInvalidSkin(idx) || idx < MIN_SKIN_ID || idx > MAX_SKIN_ID) {
       player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid SKINID");
-      return next();
+      return true;
     }
     player.setSkin(idx);
     curPlayerSkin.set(player, idx);
     player.sendClientMessage(COLOR_GREEN, `[SUCCESS]: Changed skin to SKINID ${idx}`);
-    return next();
+    return true;
   });
 
   return [skinSel, skin];

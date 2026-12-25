@@ -14,6 +14,7 @@ import {
 import type { E_INTERIORS, E_PROPERTIES } from "./interfaces";
 import {
   MAX_INTERIORS,
+  MAX_PROPERTIES,
   PROP_VW,
   TYPE_BANK,
   TYPE_BUSINESS,
@@ -136,11 +137,14 @@ function readInteriorInfo(fileName: string) {
         // samp.logprint(`Could Not Read Interiors file ( ${fileName} )`);
         return reject(err);
       }
-      const lines = data.replaceAll("\r\n", "\n").replaceAll(" ;", "").split("\n");
+      const lines = data.replaceAll("\r\n", "\n").split("\n");
       for (let i = 0; i < lines.length; i++) {
         const lineStr = lines[i];
         if (!lineStr) continue;
-        const lineArr = lineStr.split(" ");
+        const semicolonIndex = lineStr.indexOf(";");
+        if (semicolonIndex === -1) continue;
+        const lineArr = lineStr.slice(0, semicolonIndex).split(" ");
+        if (lineArr.length < 6) continue;
         const [uniqId, inIntID, inExitX, inExitY, inExitZ, inExitA] = lineArr;
         const inName = lineArr.slice(6).join(" ");
         interiorInfo.set(+uniqId, {
@@ -171,11 +175,19 @@ function readPropertyFile(fileName: string) {
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         if (!line) continue;
-        const [pIcon, enX, enY, enZ, enA, uniqIntId, others] = line.split(", ");
-        if (!others) samp.logprint(line, LogLevelEnum.DEBUG);
-        const p_type = others.split(" ;")[0];
-        // const comment = others.split(' ;')[1];
-        createProperty(+uniqIntId, +pIcon, +enX, +enY, +enZ, +enA, +p_type);
+        const fields = line.split(",").map((field) => field.trim());
+        if (fields.length < 7) continue;
+        const [pIcon, enX, enY, enZ, enA, uniqIntId, typeAndComment] = fields;
+        const semicolonIndex = typeAndComment.indexOf(";");
+        if (semicolonIndex === -1) continue;
+        const pTypeField = typeAndComment.slice(0, semicolonIndex).trim();
+        if (!pTypeField) continue;
+        const values = [pIcon, enX, enY, enZ, enA, uniqIntId, pTypeField].map((value) =>
+          value ? Number(value) : NaN,
+        );
+        if (values.some((value) => !Number.isFinite(value))) continue;
+        const [iconId, entX, entY, entZ, entA, uniqIntIdValue, pType] = values;
+        createProperty(uniqIntIdValue, iconId, entX, entY, entZ, entA, pType);
       }
       resolve(data);
     });
@@ -227,10 +239,14 @@ function addProperty(
   const interior = getInteriorExitInfo(uniqIntId);
 
   if (interior) {
-    const tmp = `${propIcons[pType][0]}, ${entX}, ${entY}, ${entZ}, ${entA}, ${uniqIntId}, ${pType} ; //${comment}\n`;
+    const tmp = `${propIcons[pType][0]}, ${entX.toFixed(6)}, ${entY.toFixed(6)}, ${entZ.toFixed(6)}, ${entA.toFixed(6)}, ${uniqIntId}, ${pType} ; //${comment}\r\n`;
     samp.logprint(`PropDB - ${tmp}`, LogLevelEnum.DEBUG);
     const fullPath = path.resolve(process.cwd(), "scriptfiles", propFile[pType]);
-    fs.writeFile(fullPath, tmp, { flag: "a" }, () => {});
+    try {
+      fs.appendFileSync(fullPath, tmp);
+    } catch {
+      return -1;
+    }
     return createProperty(uniqIntId, propIcons[pType][0], entX, entY, entZ, entA, pType);
   }
   return -1;
@@ -248,6 +264,10 @@ function createProperty(
   owner = -1,
   price = 0,
 ) {
+  if (nextPropertyId + 1 >= MAX_PROPERTIES) {
+    samp.logprint("Property Limit Reached", LogLevelEnum.INFO);
+    return -1;
+  }
   const pickup = new DynamicPickup({
     modelId: iconId,
     type: 23,
@@ -342,11 +362,11 @@ function propertyCommand(player: Player, cmd: string, subcommand: string[], pTyp
   const a = player.getFacingAngle().angle;
 
   if (!subcommand[0]) {
-    const string = `Usage: ${cmd} [uniqInteriorId] [optional-comment]`;
+    const string = `Usage: /${cmd} [uniqInteriorId] [optional-comment]`;
     player.sendClientMessage(0xff00cc, string);
     return 1;
   }
-  if (Number.isNaN(+subcommand[0])) {
+  if (!/^[+-]?\d+$/.test(subcommand[0])) {
     player.sendClientMessage(0x550000, "Uniq Interior Id must be a number");
     return 1;
   }
@@ -358,7 +378,7 @@ function propertyCommand(player: Player, cmd: string, subcommand: string[], pTyp
     return 1;
   }
 
-  const comment = subcommand[1];
+  const comment = subcommand.length > 1 ? ` ${subcommand.slice(1).join(" ")}` : "";
   let id: number;
   if (comment) {
     id = addProperty(uniqId, x, y, z, a, pType, comment);
@@ -561,10 +581,10 @@ export const GlProperty: IFilterScript = {
       if (!player.isAdmin()) return false;
       //Basically lets you view an interior from the interiors.txt file by id
       if (!subcommand[0]) {
-        player.sendClientMessage(0xff00cc, `Usage: view [uniqInteriorId]`);
+        player.sendClientMessage(0xff00cc, `Usage: /view [uniqInteriorId]`);
         return next();
       }
-      if (Number.isNaN(+subcommand[0])) {
+      if (!/^[+-]?\d+$/.test(subcommand[0])) {
         player.sendClientMessage(0x550000, "Uniq Interior Id must be a number");
         return next();
       }
@@ -600,10 +620,8 @@ export const GlProperty: IFilterScript = {
     const retCmd = PlayerEvent.onCommandText("return", ({ player, next }) => {
       if (!player.isAdmin()) return false;
       // return from /view command to last position
-      const pos = plPos.get(player);
-      if (!pos) return;
-      const interior = plInt.get(player);
-      if (interior === undefined) return;
+      const pos = plPos.get(player) ?? [0, 0, 0];
+      const interior = plInt.get(player) ?? 0;
       player.setPos(pos[0], pos[1], pos[2]);
       player.setInterior(interior);
       return next();

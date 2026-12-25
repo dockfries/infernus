@@ -1,4 +1,4 @@
-import { Dynamic3DTextLabel, Player, PlayerEvent } from "@infernus/core";
+import { Dynamic3DTextLabel, PlayerEvent } from "@infernus/core";
 
 export function createLabelCommands() {
   let lastTextLabel: Dynamic3DTextLabel | null = null;
@@ -6,7 +6,6 @@ export function createLabelCommands() {
 
   const labelonvehicle = PlayerEvent.onCommandText("labelonvehicle", ({ player, next }) => {
     const veh = player.getVehicle();
-    if (!veh) return next();
     lastTextLabel = new Dynamic3DTextLabel({
       text: "My Vehicle\nOwned by me\nNo Fuel\nRunning on vapour",
       color: 0xeeeeee50,
@@ -15,7 +14,7 @@ export function createLabelCommands() {
       z: -0.35,
       drawDistance: 15.0,
       testLOS: false,
-      attachedVehicle: veh.id,
+      attachedVehicle: veh?.id ?? 0,
     });
     // tail of the vehicle toward the ground
     lastTextLabel.create();
@@ -90,7 +89,6 @@ export function createLabelCommands() {
 
   const playerlabelveh = PlayerEvent.onCommandText("playerlabelveh", ({ player, next }) => {
     const veh = player.getVehicle();
-    if (!veh) return next();
 
     lastPlayerLabel = new Dynamic3DTextLabel({
       text: "im in your vehicles\nand hiding behind the walls",
@@ -99,7 +97,7 @@ export function createLabelCommands() {
       y: -1.6,
       z: -0.35,
       drawDistance: 20.0,
-      attachedVehicle: veh.id,
+      attachedVehicle: veh?.id ?? 0,
       playerId: player.id,
       testLOS: true,
     });
@@ -112,11 +110,7 @@ export function createLabelCommands() {
     "playerlabelpl",
     ({ player, subcommand, next }) => {
       const [attachPlayerId] = subcommand;
-      if (!attachPlayerId) return next();
-
-      if (!Player.getInstance(+attachPlayerId)) {
-        return next();
-      }
+      const attachedPlayer = Number.parseInt(attachPlayerId ?? "", 10) || 0;
 
       lastPlayerLabel = new Dynamic3DTextLabel({
         text: "Hello Testing",
@@ -125,7 +119,7 @@ export function createLabelCommands() {
         y: 0.0,
         z: 0.0,
         drawDistance: 30.0,
-        attachedPlayer: +attachPlayerId,
+        attachedPlayer,
         playerId: player.id,
         testLOS: false,
       });

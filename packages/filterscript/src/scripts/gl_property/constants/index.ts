@@ -1,5 +1,6 @@
 export const PROP_VW = 10000;
 export const MAX_INTERIORS = 146;
+export const MAX_PROPERTIES = 1000;
 
 export const TYPE_EMPTY = 0;
 export const TYPE_HOUSE = 1;

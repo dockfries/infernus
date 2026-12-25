@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   Player,
   PlayerEvent,
+  InvalidEnum,
   Vehicle,
   VehicleEvent,
   VehicleModelInfoEnum,
@@ -11,21 +12,23 @@ import {
 import { spawnVehicleInFrontOfPlayer } from "filterscript/utils/gl_common";
 
 const timedVdTimer = new Map<number, NodeJS.Timeout>();
+const toInt = (value: string | undefined) => Number.parseInt(value ?? "", 10) || 0;
 
 export function createVehCommands() {
   const player2v = PlayerEvent.onCommandText("player2v", ({ subcommand, next }) => {
     const [pId, vId] = subcommand;
-    const veh = Vehicle.getInstance(+vId);
-    const putPlayer = Player.getInstance(+pId);
-    if (!veh || !putPlayer) return next();
-    veh.putPlayerIn(putPlayer, 0);
+    samp.callNative("PutPlayerInVehicle", "iii", toInt(pId), toInt(vId), 0);
     return next();
   });
 
   const vc = PlayerEvent.onCommandText("vc", ({ player, subcommand, next }) => {
     const [vModelId] = subcommand;
-    if (!vModelId) return next();
-    const created_vehicle_id = spawnVehicleInFrontOfPlayer(player, +vModelId, -1, -1);
+    let created_vehicle_id: number;
+    try {
+      created_vehicle_id = spawnVehicleInFrontOfPlayer(player, toInt(vModelId), -1, -1).id;
+    } catch {
+      created_vehicle_id = InvalidEnum.VEHICLE_ID;
+    }
     const msg = `Created vehicle: ${created_vehicle_id}`;
     player.sendClientMessage(0xaaaaaaaa, msg);
     return next();
@@ -33,10 +36,10 @@ export function createVehCommands() {
 
   const dvehicle = PlayerEvent.onCommandText("dvehicle", ({ player, subcommand, next }) => {
     const [vehId] = subcommand;
-    const veh = Vehicle.getInstance(+vehId);
-    if (!veh) return;
-    veh.destroy();
-    const msg = `Destroyed vehicle: ${vehId}`;
+    const vehicleId = toInt(vehId);
+    const veh = Vehicle.getInstance(vehicleId);
+    if (veh?.isValid()) veh.destroy();
+    const msg = `Destroyed vehicle: ${vehicleId}`;
     player.sendClientMessage(0xaaaaaaaa, msg);
     return next();
   });
@@ -50,20 +53,10 @@ export function createVehCommands() {
   const bv = PlayerEvent.onCommandText("bv", ({ player, subcommand, next }) => {
     const [vehicleId] = subcommand;
     if (!vehicleId) return player.sendClientMessage(0xffffffff, "DO: /bv [vehicleid]");
-    fs.writeFile(
-      path.resolve("scriptfiles", "badvehicles.txt"),
-      vehicleId + "\n",
-      {
-        mode: "a",
-      },
-      () => {
-        const name = player.getName().name;
-        Player.sendClientMessageToAll(
-          0xffffffff,
-          `Veh ID ${vehicleId} marked as bad vehicle by ${name}`,
-        );
-      },
-    );
+    const iCar = toInt(vehicleId);
+    fs.appendFileSync(path.resolve("badvehicles.txt"), `${iCar}\r\n`);
+    const name = player.getName().name;
+    Player.sendClientMessageToAll(0xffffffff, `Veh ID ${iCar} marked as bad vehicle by ${name}`);
     return next();
   });
 
@@ -156,8 +149,8 @@ export function createVehCommands() {
   const paintjob = PlayerEvent.onCommandText("paintjob", ({ player, subcommand, next }) => {
     const [jobId] = subcommand;
     const vid = player.getVehicle();
-    if (jobId && vid) {
-      vid.changePaintjob(+jobId);
+    if (vid) {
+      vid.changePaintjob(toInt(jobId));
     }
     return next();
   });
@@ -275,10 +268,7 @@ export function createVehCommands() {
 
   const respawn_veh = PlayerEvent.onCommandText("respawn_veh", ({ subcommand, next }) => {
     const [vehId] = subcommand;
-    const veh = Vehicle.getInstance(+vehId);
-    if (veh) {
-      veh.setRespawn();
-    }
+    samp.callNative("SetVehicleToRespawn", "i", toInt(vehId));
     return next();
   });
 

@@ -174,28 +174,29 @@ function vehicleSelect(player: Player) {
 export function registerVehicleSelect(options?: IFsDebugOptions) {
   if (options?.vehicleSelect === false) return [];
 
-  const vehicle = PlayerEvent.onCommandText(["v", "vehicle"], ({ player, subcommand, next }) => {
+  const vehicle = PlayerEvent.onCommandText(["v", "vehicle"], ({ player, subcommand }) => {
     const status = gPlayerStatus.get(player);
     if (status) {
       player.sendClientMessage(
         COLOR_RED,
         `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
       );
-      return next();
+      return true;
     }
-    if (!subcommand[0])
-      return player.sendClientMessage(
-        COLOR_RED,
-        "[USAGE]: /v MODELID/NAME or /vehicle MODELID/NAME",
-      );
+    if (!subcommand[0]) {
+      player.sendClientMessage(COLOR_RED, "[USAGE]: /v MODELID/NAME or /vehicle MODELID/NAME");
+      return true;
+    }
     //***************
     // Fix by Mike! *
     //***************
     let idx = getVehicleModelIDFromName(subcommand.join(" "));
     if (idx === -1) {
-      idx = +subcommand[0] || 0;
-      if (idx < MIN_VEHICLE_ID || idx > MAX_VEHICLE_ID)
-        return player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid MODELID/NAME");
+      idx = Number.parseInt(subcommand[0], 10) || 0;
+      if (idx < MIN_VEHICLE_ID || idx > MAX_VEHICLE_ID) {
+        player.sendClientMessage(COLOR_RED, "[ERROR]: Invalid MODELID/NAME");
+        return true;
+      }
     }
     const { z } = player.getPos();
     const { x, y } = getXYInFrontOfPlayer(player, VEHICLE_DISTANCE);
@@ -224,10 +225,10 @@ export function registerVehicleSelect(options?: IFsDebugOptions) {
       COLOR_GREEN,
       `[SUCCESS]: Spawned a "${aVehicleNames[idx - MIN_VEHICLE_ID]}" (MODELID: ${idx}, VEHICLEID: ${veh.id})`,
     );
-    return next();
+    return true;
   });
 
-  const vehicleSel = PlayerEvent.onCommandText("vsel", ({ player, next }) => {
+  const vehicleSel = PlayerEvent.onCommandText("vsel", ({ player }) => {
     // /vsel allows players to select a vehicle using playerkeys.
     const status = gPlayerStatus.get(player);
     if (status) {
@@ -235,7 +236,7 @@ export function registerVehicleSelect(options?: IFsDebugOptions) {
         COLOR_RED,
         `[ERROR]: You are already using "${aSelNames[status - 1]}".`,
       );
-      return next();
+      return true;
     }
     gPlayerStatus.set(player, SelStatEnum.VEHICLE);
     const pos = player.getPos();
@@ -288,7 +289,7 @@ export function registerVehicleSelect(options?: IFsDebugOptions) {
         vehicleSelect(player);
       }, 200),
     );
-    return next();
+    return true;
   });
 
   return [vehicle, vehicleSel];

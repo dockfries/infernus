@@ -23,7 +23,7 @@ export function createActorCommands() {
   });
 
   const actorground = PlayerEvent.onCommandText("actorground", ({ next }) => {
-    test_actor_id?.applyAnimation("BEACH", "ParkSit_M_loop", 4.0, true, true, true, true);
+    test_actor_id?.applyAnimation("BEACH", "ParkSit_M_loop", 4.0, true, true, true, true, -1);
     return next();
   });
 
