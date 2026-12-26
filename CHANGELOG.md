@@ -1,3 +1,9 @@
+## [0.16.4](https://github.com/dockfries/infernus/compare/v0.16.3...v0.16.4) (2026-12-26)
+
+### Bug Fixes
+
+- **core:** convert material string colors to ARGB ([e286c92](https://github.com/dockfries/infernus/commit/e286c922091b61c1fec7e9f43e91a55ac25ba11f))
+
 ## [0.16.3](https://github.com/dockfries/infernus/compare/v0.16.2...v0.16.3) (2026-12-25)
 
 ### Features
