@@ -15,6 +15,7 @@ export class InCarSync extends BitStream implements IPacketListSync {
     const data: Partial<IInCarSync> = {
       trainSpeed: 0.0,
       trailerId: 0,
+      additionalKey: 0,
     };
 
     const _outgoing = outgoing || !this.bs.isIncoming();

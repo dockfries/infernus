@@ -18,6 +18,8 @@ export class OnFootSync extends BitStream implements IPacketListSync {
       lrKey: 0,
       udKey: 0,
       surfingVehicleId: 0,
+      surfingOffsets: [0, 0, 0],
+      additionalKey: 0,
       animationId: 0,
       animationFlags: 0,
     };

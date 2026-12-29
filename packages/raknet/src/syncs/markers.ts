@@ -14,11 +14,11 @@ export class MarkersSync extends BitStream implements IPacketListSync {
   readSync() {
     const data: Partial<IMarkersSync> = {};
 
-    data.playerPositionX = [];
-    data.playerPositionY = [];
-    data.playerPositionZ = [];
-    data.playerIsParticipant = [];
-    data.playerIsActive = [];
+    data.playerPositionX = new Array(LimitsEnum.MAX_PLAYERS).fill(0);
+    data.playerPositionY = new Array(LimitsEnum.MAX_PLAYERS).fill(0);
+    data.playerPositionZ = new Array(LimitsEnum.MAX_PLAYERS).fill(0);
+    data.playerIsParticipant = new Array(LimitsEnum.MAX_PLAYERS).fill(false);
+    data.playerIsActive = new Array(LimitsEnum.MAX_PLAYERS).fill(false);
 
     const [numberOfPlayers] = this.bs.readInt32();
 

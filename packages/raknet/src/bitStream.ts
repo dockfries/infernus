@@ -1,15 +1,51 @@
 import { PacketRpcValueType } from "./enums";
 import { PacketRpcPriority, PacketRpcReliability } from "./enums";
 import type { BitStreamRaw, Vector3, Vector4, ReadValueResult, WriteTuple } from "./types";
-import { VALUE_KIND, TYPE_TO_KIND, BOOL_TYPES } from "./types";
 import { PR_MAX_WEAPON_SLOTS } from "./defines";
 import type { IRconCommand, IStatsUpdate, IWeaponsUpdate } from "./interfaces";
 import type { Vehicle, Player } from "@infernus/core";
 import { InvalidEnum, I18n } from "@infernus/core";
 import { RakNetException } from "./exceptions";
+import {
+  BOOL_TYPES,
+  DEFAULT_STRING32_MAX_BYTES,
+  DEFAULT_STRING8_MAX_BYTES,
+  getFixedReadBits,
+  getStringLabel,
+  getValueCodec,
+  isExactStringType,
+  isStringType,
+  validateBitsSize,
+} from "./valueCodec";
+
+type ReadItem = readonly [PacketRpcValueType] | readonly [PacketRpcValueType, number];
+
+type NativeReadResult = {
+  values: unknown[];
+  nativeReturn: number;
+};
+
+type ReadBatch = {
+  format: string;
+  nativeArgs: unknown[];
+  outputCount: number;
+  boolPositions: number[];
+  requiredBits: number;
+  nextIndex: number;
+};
+
+type WriteBatch = {
+  format: string;
+  nativeArgs: unknown[];
+  nextIndex: number;
+};
+
+// samp-node keeps native arguments in fixed 32-slot arrays. The leading stream
+// handle and the `ir[...]` wrapper leave 28 format characters for batch items.
+const MAX_BATCH_FORMAT_LENGTH = 28;
 
 export class BitStream {
-  public readonly id: BitStreamRaw;
+  public id: BitStreamRaw;
 
   constructor(from?: BitStreamRaw | BitStream) {
     if (!from) this.id = samp.callNative("BS_New", "") as BitStreamRaw;
@@ -18,6 +54,13 @@ export class BitStream {
     } else {
       this.id = from;
     }
+  }
+
+  private get handle(): BitStreamRaw {
+    if (this.id === 0) {
+      throw new RakNetException("BitStream has been deleted");
+    }
+    return this.id;
   }
 
   sendPacket(
@@ -30,7 +73,7 @@ export class BitStream {
     return samp.callNative(
       "PR_SendPacket",
       "iiiii",
-      this.id,
+      this.handle,
       id,
       priority,
       reliability,
@@ -49,7 +92,7 @@ export class BitStream {
     return samp.callNative(
       "PR_SendRPC",
       "iiiiii",
-      this.id,
+      this.handle,
       id,
       rpcId,
       priority,
@@ -60,59 +103,67 @@ export class BitStream {
 
   emulateIncomingPacket(player: number | Player) {
     const pid = typeof player === "number" ? player : player.id;
-    return samp.callNative("PR_EmulateIncomingPacket", "ii", this.id, pid) as number;
+    return samp.callNative("PR_EmulateIncomingPacket", "ii", this.handle, pid) as number;
   }
 
   emulateIncomingRPC(player: number | Player, rpcId: number) {
     const pid = typeof player === "number" ? player : player.id;
-    return samp.callNative("PR_EmulateIncomingRPC", "iii", this.id, pid, rpcId) as number;
+    return samp.callNative("PR_EmulateIncomingRPC", "iii", this.handle, pid, rpcId) as number;
   }
 
   newCopy() {
-    const newId = samp.callNative("BS_NewCopy", "i", this.id) as BitStreamRaw;
+    const newId = samp.callNative("BS_NewCopy", "i", this.handle) as BitStreamRaw;
     return this.isIncoming() ? new IncomingBitStream(newId) : new BitStream(newId);
   }
 
   delete() {
-    return samp.callNative("BS_Delete", "i", this.id) as number;
+    if (this.id === 0) return 1;
+
+    const ret = samp.callNative("BS_Delete", "i", this.id) as number;
+    if (ret) this.id = 0;
+    return ret;
   }
 
   reset() {
-    return samp.callNative("BS_Reset", "i", this.id) as number;
+    return samp.callNative("BS_Reset", "i", this.handle) as number;
   }
 
   resetReadPointer() {
-    return samp.callNative("BS_ResetReadPointer", "i", this.id) as number;
+    return samp.callNative("BS_ResetReadPointer", "i", this.handle) as number;
   }
 
   resetWritePointer() {
-    return samp.callNative("BS_ResetWritePointer", "i", this.id) as number;
+    return samp.callNative("BS_ResetWritePointer", "i", this.handle) as number;
   }
 
   ignoreBits(numberOfBits: number) {
-    return samp.callNative("BS_IgnoreBits", "ii", this.id, numberOfBits) as number;
+    return samp.callNative("BS_IgnoreBits", "ii", this.handle, numberOfBits) as number;
   }
 
   setWriteOffset(offset: number) {
-    return samp.callNative("BS_SetWriteOffset", "ii", this.id, offset) as number;
+    return samp.callNative("BS_SetWriteOffset", "ii", this.handle, offset) as number;
   }
 
   getWriteOffset() {
-    const [offset, ret]: [number, number] = samp.callNative("BS_GetWriteOffset", "iI", this.id);
+    const [offset, ret]: [number, number] = samp.callNative("BS_GetWriteOffset", "iI", this.handle);
     return { offset, ret };
   }
 
   setReadOffset(offset: number) {
-    return samp.callNative("BS_SetReadOffset", "ii", this.id, offset) as number;
+    return samp.callNative("BS_SetReadOffset", "ii", this.handle, offset) as number;
   }
 
   getReadOffset() {
-    const [offset, ret]: [number, number] = samp.callNative("BS_GetReadOffset", "iI", this.id);
+    const [offset, ret]: [number, number] = samp.callNative("BS_GetReadOffset", "iI", this.handle);
     return { offset, ret };
   }
 
   getNumberOfBitsUsed() {
-    const [bits, ret]: [number, number] = samp.callNative("BS_GetNumberOfBitsUsed", "iI", this.id);
+    const [bits, ret]: [number, number] = samp.callNative(
+      "BS_GetNumberOfBitsUsed",
+      "iI",
+      this.handle,
+    );
     return { bits, ret };
   }
 
@@ -120,7 +171,7 @@ export class BitStream {
     const [bytes, ret]: [number, number] = samp.callNative(
       "BS_GetNumberOfBytesUsed",
       "iI",
-      this.id,
+      this.handle,
     );
     return { bytes, ret };
   }
@@ -129,7 +180,7 @@ export class BitStream {
     const [bits, ret]: [number, number] = samp.callNative(
       "BS_GetNumberOfUnreadBits",
       "iI",
-      this.id,
+      this.handle,
     );
     return { bits, ret };
   }
@@ -138,13 +189,13 @@ export class BitStream {
     const [bits, ret]: [number, number] = samp.callNative(
       "BS_GetNumberOfBitsAllocated",
       "iI",
-      this.id,
+      this.handle,
     );
     return { bits, ret };
   }
 
   /**
-   * @throws {RakNetException} When reading/writing a `Bits` or `String` value without the required size.
+   * @throws {RakNetException} When a `Bits` or `String` value has a missing or invalid size.
    */
   readValue(type: PacketRpcValueType.Int8): [number, number];
   readValue(type: PacketRpcValueType.Int16): [number, number];
@@ -154,7 +205,7 @@ export class BitStream {
   readValue(type: PacketRpcValueType.UInt32): [number, number];
   readValue(type: PacketRpcValueType.Float): [number, number];
   readValue(type: PacketRpcValueType.Bool): [boolean, number];
-  readValue(type: PacketRpcValueType.String, length?: number): [string, number];
+  readValue(type: PacketRpcValueType.String, length: number): [string, number];
   readValue(type: PacketRpcValueType.CInt8): [number, number];
   readValue(type: PacketRpcValueType.CInt16): [number, number];
   readValue(type: PacketRpcValueType.CInt32): [number, number];
@@ -176,14 +227,19 @@ export class BitStream {
   ): [...ReadValueResult<T>, number];
   readValue(...args: any[]) {
     const isBatch = Array.isArray(args[0]);
-    const normalized: Array<readonly [PacketRpcValueType] | readonly [PacketRpcValueType, number]> =
-      isBatch ? args : args[1] !== undefined ? [[args[0], args[1]]] : [[args[0]]];
+    const normalized: ReadItem[] = isBatch
+      ? args
+      : args[1] !== undefined
+        ? [[args[0], args[1]]]
+        : [[args[0]]];
     const result = this.readMany(normalized);
-    return isBatch ? result : [result[0], result[result.length - 1]];
+    return isBatch
+      ? [...result.values, result.nativeReturn]
+      : [result.values[0], result.nativeReturn];
   }
 
   /**
-   * @throws {RakNetException} When reading/writing a `Bits` or `String` value without the required size.
+   * @throws {RakNetException} When a `Bits` value has no size, or a string contains NUL or exceeds its encoded size.
    */
   writeValue(type: PacketRpcValueType.Int8, value: number): number;
   writeValue(type: PacketRpcValueType.Int16, value: number): number;
@@ -213,122 +269,206 @@ export class BitStream {
   writeValue(...tuples: WriteTuple[]): number;
   writeValue(...args: any[]): number {
     const isBatch = Array.isArray(args[0]);
-    const normalized: WriteTuple[] = isBatch ? args : [args as any];
+    const normalized: WriteTuple[] = isBatch
+      ? (args as WriteTuple[])
+      : [args as unknown as WriteTuple];
     return this.writeMany(normalized);
   }
 
-  private readMany(
-    items: Array<readonly [PacketRpcValueType] | readonly [PacketRpcValueType, number]>,
-  ) {
-    const BATCH_LIMIT = 28;
-    const outputs: any[] = [];
-    let lastReturn = 0;
+  private readMany(items: ReadItem[]): NativeReadResult {
+    this.validateReadItems(items);
+
+    const values: unknown[] = [];
+    let nativeReturn = 0;
     let index = 0;
 
     while (index < items.length) {
-      const firstInfo = VALUE_KIND[TYPE_TO_KIND[items[index][0]]!];
-      const batchReadFormat = firstInfo.r;
+      const [type, size] = items[index];
 
-      const formatParts: string[] = [];
-      const nativeArgs: any[] = [this.id];
-      let formatCharCount = 1;
-      const batchBoolPositions: number[] = [];
-      const batchStart = index;
-      let prStringOverread = 0;
-
-      for (; index < items.length; index++) {
-        const [type, userSize] = items[index];
-        const info = VALUE_KIND[TYPE_TO_KIND[type]!];
-        const readFormat = info.r;
-        const fixedCount = "n" in info ? info.n : undefined;
-        const isSizeRequired = "sr" in info && info.sr;
-
-        if (readFormat !== batchReadFormat) break;
-        if (formatCharCount + readFormat.length > BATCH_LIMIT) break;
-
-        if (BOOL_TYPES.has(type)) {
-          batchBoolPositions.push(index - batchStart);
-        }
-
-        formatParts.push(readFormat);
-        nativeArgs.push(type);
-
-        const needsSize = readFormat.length > 2;
-        if (needsSize) {
-          if (typeof fixedCount !== "undefined") {
-            nativeArgs.push((userSize ?? fixedCount) + 1);
-          } else if (isSizeRequired) {
-            if (typeof userSize === "undefined" || userSize <= 0)
-              throw new RakNetException("Bits requires size");
-            nativeArgs.push(userSize);
-          } else {
-            if (type === PacketRpcValueType.String) {
-              if (typeof userSize === "undefined" || userSize <= 0)
-                throw new RakNetException("String requires size");
-              nativeArgs.push(userSize + 1);
-              prStringOverread += 8;
-            } else {
-              const s = userSize ?? (type === PacketRpcValueType.String8 ? 256 : 4096);
-              nativeArgs.push(s + 1);
-            }
-          }
-        }
-
-        formatCharCount += readFormat.length;
+      if (isExactStringType(type)) {
+        const [bytes, ret] = this.readExactStringBytes(type, size);
+        values.push(I18n.decodeFromBuf(bytes));
+        nativeReturn = ret;
+        index++;
+        continue;
       }
 
-      const format = `ir[${formatParts.join("")}]`;
-      const result = samp.callNative("BS_ReadValue", format, ...nativeArgs) as any[];
-      const ret = result.pop()!;
-      lastReturn = ret;
-      for (const pos of batchBoolPositions) result[pos] = !!result[pos];
-      outputs.push(...result);
-
-      if (prStringOverread > 0) {
-        this.setReadOffset(this.getReadOffset().offset - prStringOverread);
-      }
+      const batch = this.planReadBatch(items, index);
+      const result = this.executeReadBatch(batch);
+      values.push(...result.values);
+      nativeReturn = result.nativeReturn;
+      index = batch.nextIndex;
     }
 
-    return [...outputs, lastReturn];
+    return { values, nativeReturn };
+  }
+
+  private validateReadItems(items: ReadItem[]) {
+    for (const [type, size] of items) {
+      getValueCodec(type);
+
+      if (type === PacketRpcValueType.Bits) {
+        validateBitsSize(size);
+        continue;
+      }
+
+      if (type === PacketRpcValueType.String) {
+        if (typeof size === "undefined" || !Number.isInteger(size) || size <= 0) {
+          throw new RakNetException("String requires size");
+        }
+        continue;
+      }
+
+      if (isExactStringType(type) || type === PacketRpcValueType.CString) {
+        if (typeof size !== "undefined" && (!Number.isInteger(size) || size <= 0)) {
+          throw new RakNetException(`${getStringLabel(type)} requires size`);
+        }
+      }
+    }
+  }
+
+  private planReadBatch(items: ReadItem[], startIndex: number): ReadBatch {
+    const firstCodec = getValueCodec(items[startIndex][0]);
+    const batchFormat = firstCodec.read.format;
+    const formatParts: string[] = [];
+    const nativeArgs: unknown[] = [this.handle];
+    const boolPositions: number[] = [];
+    let formatLength = 1;
+    let requiredBits = 0;
+    let index = startIndex;
+
+    for (; index < items.length; index++) {
+      const [type, userSize] = items[index];
+      if (isExactStringType(type)) break;
+
+      const readSpec = getValueCodec(type).read;
+      if (readSpec.format !== batchFormat) break;
+      if (formatLength + readSpec.format.length > MAX_BATCH_FORMAT_LENGTH) break;
+
+      if (BOOL_TYPES.has(type)) {
+        boolPositions.push(formatParts.length);
+      }
+
+      formatParts.push(readSpec.format);
+      nativeArgs.push(type);
+
+      switch (readSpec.sizeMode) {
+        case "none":
+          break;
+        case "fixed":
+          nativeArgs.push(readSpec.fixedCount);
+          break;
+        case "required":
+          validateBitsSize(userSize);
+          nativeArgs.push(userSize);
+          break;
+        case "capacity":
+          nativeArgs.push((userSize ?? readSpec.defaultCapacity ?? 0) + 1);
+          break;
+      }
+
+      const fixedBits = getFixedReadBits(type, userSize);
+      if (fixedBits !== undefined) requiredBits += fixedBits;
+      formatLength += readSpec.format.length;
+    }
+
+    return {
+      format: `ir[${formatParts.join("")}]`,
+      nativeArgs,
+      outputCount: formatParts.length,
+      boolPositions,
+      requiredBits,
+      nextIndex: index,
+    };
+  }
+
+  private executeReadBatch(batch: ReadBatch): NativeReadResult {
+    if (batch.requiredBits > 0) {
+      this.ensureUnreadBits(batch.requiredBits, "Value read");
+    }
+
+    const result = samp.callNative("BS_ReadValue", batch.format, ...batch.nativeArgs);
+    if (!Array.isArray(result)) {
+      throw new RakNetException("BS_ReadValue returned an invalid result");
+    }
+
+    const values: unknown[] = [...result];
+    const nativeReturn = values.pop();
+    if (typeof nativeReturn !== "number" || values.length !== batch.outputCount) {
+      throw new RakNetException("BS_ReadValue returned an unexpected result");
+    }
+
+    for (const position of batch.boolPositions) {
+      values[position] = !!values[position];
+    }
+
+    return { values, nativeReturn };
+  }
+
+  private validateWriteItems(items: WriteTuple[]) {
+    for (const [type, value, userSize] of items) {
+      getValueCodec(type);
+
+      if (type === PacketRpcValueType.Bits) {
+        validateBitsSize(userSize);
+      }
+      if (isStringType(type)) {
+        const stringValue = value as string;
+        BitStream.assertNoNul(stringValue);
+        if (type === PacketRpcValueType.String8 && Buffer.byteLength(stringValue, "utf8") > 255) {
+          throw new RakNetException("String8 value exceeds 255 bytes");
+        }
+      }
+    }
+  }
+
+  private planWriteBatch(items: WriteTuple[], startIndex: number): WriteBatch {
+    const batchFormat = getValueCodec(items[startIndex][0]).write.format;
+    const formatParts: string[] = [];
+    const nativeArgs: unknown[] = [this.handle];
+    let formatLength = 1;
+    let index = startIndex;
+
+    for (; index < items.length; index++) {
+      const [type, value, userSize] = items[index];
+      const writeSpec = getValueCodec(type).write;
+      if (writeSpec.format !== batchFormat) break;
+      if (formatLength + writeSpec.format.length > MAX_BATCH_FORMAT_LENGTH) break;
+
+      formatParts.push(writeSpec.format);
+      nativeArgs.push(type, value);
+      if (writeSpec.sizeMode === "required") {
+        validateBitsSize(userSize);
+        nativeArgs.push(userSize);
+      }
+      formatLength += writeSpec.format.length;
+    }
+
+    return {
+      format: `ir[${formatParts.join("")}]`,
+      nativeArgs,
+      nextIndex: index,
+    };
+  }
+
+  private executeWriteBatch(batch: WriteBatch) {
+    const result = samp.callNative("BS_WriteValue", batch.format, ...batch.nativeArgs);
+    if (typeof result !== "number") {
+      throw new RakNetException("BS_WriteValue returned an invalid result");
+    }
+    return result;
   }
 
   private writeMany(items: WriteTuple[]): number {
-    const BATCH_LIMIT = 28;
+    this.validateWriteItems(items);
+
     let result = 0;
     let index = 0;
 
     while (index < items.length) {
-      const formatParts: string[] = [];
-      const nativeArgs: any[] = [this.id];
-      let formatCharCount = 1;
-
-      for (; index < items.length; index++) {
-        const item = items[index];
-        const [type, value, userSize] = item;
-        const info = VALUE_KIND[TYPE_TO_KIND[type]!];
-        const writeFormat = info.w;
-        const fixedCount = "n" in info ? info.n : undefined;
-        const isSizeRequired = "sr" in info && info.sr;
-
-        const formatLen = writeFormat.length;
-        if (formatCharCount + formatLen > BATCH_LIMIT) break;
-
-        let size: number | undefined = userSize;
-        if (typeof fixedCount !== "undefined") {
-          size = fixedCount;
-        } else if (isSizeRequired) {
-          if (typeof size === "undefined" || size <= 0)
-            throw new RakNetException("Bits requires size");
-        }
-
-        formatParts.push(writeFormat);
-        nativeArgs.push(type, value);
-        if (formatLen > 2) nativeArgs.push(size);
-        formatCharCount += formatLen;
-      }
-
-      const format = `ir[${formatParts.join("")}]`;
-      result = samp.callNative("BS_WriteValue", format, ...nativeArgs) as number;
+      const batch = this.planWriteBatch(items, index);
+      result = this.executeWriteBatch(batch);
+      index = batch.nextIndex;
     }
 
     return result;
@@ -339,13 +479,96 @@ export class BitStream {
     return _charset !== "utf8" && _charset !== "utf-8";
   }
 
-  private readRawBytes(type: PacketRpcValueType, size: number): [number[], number] {
-    const result = samp.callNative("BS_ReadValue", "ir[iAi]", this.id, type, size);
-    return [result[0] as number[], result[1] as number];
+  private static assertNoNul(value: string) {
+    if (value.includes("\0")) {
+      throw new RakNetException("String cannot contain NUL");
+    }
+  }
+
+  private readRawValue(
+    type: PacketRpcValueType,
+    outputCapacity: number,
+    nativeSize: number,
+  ): [number[], number] {
+    // `iAii` lets samp-node allocate `outputCapacity` cells while forwarding
+    // `nativeSize` (not the capacity) to BS_ReadValue.
+    const result = samp.callNative(
+      "BS_ReadValue",
+      "ir[iAii]",
+      this.handle,
+      type,
+      outputCapacity,
+      nativeSize,
+    ) as [number[], number];
+    return [result[0], result[1]];
+  }
+
+  private ensureUnreadBits(requiredBits: number, label: string) {
+    const unreadBits = this.getNumberOfUnreadBits().bits;
+    if (unreadBits < requiredBits) {
+      throw new RakNetException(
+        `${label} requires ${requiredBits} bits, but only ${Math.max(0, unreadBits)} are unread`,
+      );
+    }
+  }
+
+  private ensureUnreadBytes(size: number, label: string) {
+    const unreadBits = this.getNumberOfUnreadBits().bits;
+    if (unreadBits < size * 8) {
+      throw new RakNetException(
+        `${label} requires ${size} bytes, but only ${Math.floor(unreadBits / 8)} are unread`,
+      );
+    }
+  }
+
+  private readLengthPrefixedStringBytes(
+    type: PacketRpcValueType.String8 | PacketRpcValueType.String32,
+    maxSize: number,
+  ): [number[], number] {
+    const label = getStringLabel(type);
+    if (!Number.isInteger(maxSize) || maxSize <= 0) {
+      throw new RakNetException(`${label} requires size`);
+    }
+
+    const prefixBytes = type === PacketRpcValueType.String8 ? 1 : 4;
+    this.ensureUnreadBytes(prefixBytes, label);
+
+    const [declaredSize, ret] =
+      type === PacketRpcValueType.String8 ? this.readUint8() : this.readUint32();
+
+    if (!Number.isSafeInteger(declaredSize) || declaredSize < 0) {
+      throw new RakNetException(`${label} has an invalid length`);
+    }
+    if (declaredSize > maxSize) {
+      throw new RakNetException(`${label} length ${declaredSize} exceeds max size ${maxSize}`);
+    }
+    if (declaredSize === 0) return [[], ret];
+
+    this.ensureUnreadBytes(declaredSize, label);
+    return this.readRawValue(PacketRpcValueType.String, declaredSize + 1, declaredSize);
+  }
+
+  private readExactStringBytes(
+    type: PacketRpcValueType.String | PacketRpcValueType.String8 | PacketRpcValueType.String32,
+    size: number | undefined,
+  ): [number[], number] {
+    if (type === PacketRpcValueType.String8 || type === PacketRpcValueType.String32) {
+      const defaultSize =
+        type === PacketRpcValueType.String8
+          ? DEFAULT_STRING8_MAX_BYTES
+          : DEFAULT_STRING32_MAX_BYTES;
+      return this.readLengthPrefixedStringBytes(type, size ?? defaultSize);
+    }
+
+    if (typeof size === "undefined" || !Number.isInteger(size) || size <= 0) {
+      throw new RakNetException("String requires size");
+    }
+    this.ensureUnreadBytes(size, "String");
+    return this.readRawValue(PacketRpcValueType.String, size + 1, size);
   }
 
   private writeRawBytes(type: PacketRpcValueType, data: number[]): number {
-    return samp.callNative("BS_WriteValue", "ir[ia]", this.id, type, data);
+    return samp.callNative("BS_WriteValue", "ir[ia]", this.handle, type, data);
   }
 
   readInt8() {
@@ -373,15 +596,8 @@ export class BitStream {
     return this.readValue(PacketRpcValueType.Bool);
   }
   readString(size: number, charset?: string) {
-    if (charset && BitStream.isNotUtf8(charset)) {
-      const items: [PacketRpcValueType.UInt8][] = [];
-      for (let i = 0; i < size; i++) items.push([PacketRpcValueType.UInt8]);
-      const result = this.readValue(...(items as any)) as number[];
-      const ret = result[result.length - 1];
-      return [I18n.decodeFromBuf(result.slice(0, -1), charset), ret] as const;
-    }
-
-    return this.readValue(PacketRpcValueType.String, size);
+    const [bytes, ret] = this.readExactStringBytes(PacketRpcValueType.String, size);
+    return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
   }
   readCompressedInt8() {
     return this.readValue(PacketRpcValueType.CInt8);
@@ -409,7 +625,7 @@ export class BitStream {
   }
   readCompressedString(size: number, charset?: string) {
     if (charset && BitStream.isNotUtf8(charset)) {
-      const [bytes, ret] = this.readRawBytes(PacketRpcValueType.CString, size);
+      const [bytes, ret] = this.readRawValue(PacketRpcValueType.CString, size + 1, size + 1);
       return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
     }
     return this.readValue(PacketRpcValueType.CString, size);
@@ -430,20 +646,12 @@ export class BitStream {
     return this.readValue(PacketRpcValueType.NormQuat);
   }
   readString8(size?: number, charset?: string) {
-    if (charset && BitStream.isNotUtf8(charset)) {
-      const s = size ?? 256;
-      const [bytes, ret] = this.readRawBytes(PacketRpcValueType.String8, s);
-      return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
-    }
-    return this.readValue(PacketRpcValueType.String8, size ?? 256);
+    const [bytes, ret] = this.readExactStringBytes(PacketRpcValueType.String8, size);
+    return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
   }
   readString32(size?: number, charset?: string) {
-    if (charset && BitStream.isNotUtf8(charset)) {
-      const s = size ?? 4096;
-      const [bytes, ret] = this.readRawBytes(PacketRpcValueType.String32, s);
-      return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
-    }
-    return this.readValue(PacketRpcValueType.String32, size ?? 4096);
+    const [bytes, ret] = this.readExactStringBytes(PacketRpcValueType.String32, size);
+    return [I18n.decodeFromBuf(bytes, charset), ret] as [string, number];
   }
 
   writeInt8(value: number) {
@@ -471,6 +679,7 @@ export class BitStream {
     return this.writeValue(PacketRpcValueType.Bool, value);
   }
   writeString(value: string, charset?: string) {
+    BitStream.assertNoNul(value);
     if (charset && BitStream.isNotUtf8(charset)) {
       return this.writeRawBytes(PacketRpcValueType.String, I18n.encodeToBuf(value, charset));
     }
@@ -501,6 +710,7 @@ export class BitStream {
     return this.writeValue(PacketRpcValueType.CBool, value);
   }
   writeCompressedString(value: string, charset?: string) {
+    BitStream.assertNoNul(value);
     if (charset && BitStream.isNotUtf8(charset)) {
       return this.writeRawBytes(PacketRpcValueType.CString, I18n.encodeToBuf(value, charset));
     }
@@ -522,12 +732,18 @@ export class BitStream {
     return this.writeValue(PacketRpcValueType.NormQuat, value);
   }
   writeString8(value: string, charset?: string) {
+    BitStream.assertNoNul(value);
+    const encoded = I18n.encodeToBuf(value, charset ?? "utf8");
+    if (encoded.length - 1 > 255) {
+      throw new RakNetException("String8 value exceeds 255 bytes");
+    }
     if (charset && BitStream.isNotUtf8(charset)) {
-      return this.writeRawBytes(PacketRpcValueType.String8, I18n.encodeToBuf(value, charset));
+      return this.writeRawBytes(PacketRpcValueType.String8, encoded);
     }
     return this.writeValue(PacketRpcValueType.String8, value);
   }
   writeString32(value: string, charset?: string) {
+    BitStream.assertNoNul(value);
     if (charset && BitStream.isNotUtf8(charset)) {
       return this.writeRawBytes(PacketRpcValueType.String32, I18n.encodeToBuf(value, charset));
     }
@@ -588,10 +804,12 @@ export class BitStream {
   }
 
   readWeaponsUpdate() {
-    const data: Partial<IWeaponsUpdate> = {
-      slotWeaponId: [],
-      slotWeaponAmmo: [],
-      slotUpdated: [],
+    const data: IWeaponsUpdate = {
+      targetId: 0,
+      targetActorId: 0,
+      slotWeaponId: new Array(PR_MAX_WEAPON_SLOTS).fill(0),
+      slotWeaponAmmo: new Array(PR_MAX_WEAPON_SLOTS).fill(0),
+      slotUpdated: new Array(PR_MAX_WEAPON_SLOTS).fill(false),
     };
 
     const [targetId, targetActorId] = this.readValue(
@@ -603,7 +821,7 @@ export class BitStream {
     data.targetActorId = targetActorId;
 
     const bytes = this.getNumberOfBytesUsed().bytes;
-    const slots = bytes > 5 ? (bytes - 5) / 4 : 0;
+    const slots = bytes > 5 ? Math.trunc((bytes - 5) / 4) : 0;
 
     for (let i = 0; i < slots; i++) {
       const [slotId, weaponId, ammo] = this.readValue(
@@ -619,7 +837,7 @@ export class BitStream {
       }
     }
 
-    return data as IWeaponsUpdate;
+    return data;
   }
 
   readStatsUpdate() {

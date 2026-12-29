@@ -1,54 +1,36 @@
 import { PacketRpcValueType } from "../enums";
+import { VALUE_CODECS } from "../valueCodec";
 
 export type BitStreamRaw = number;
 export type Vector3<T> = [T, T, T];
 export type Vector4<T> = [T, T, T, T];
 
-const R = PacketRpcValueType;
+export { BOOL_TYPES, TYPE_TO_KIND } from "../valueCodec";
+export type { ValueKind } from "../valueCodec";
 
+/**
+ * Legacy shape kept for backward compatibility. Internal code uses the
+ * semantic codec metadata from the runtime codec module.
+ */
 export const VALUE_KIND = {
-  INT: { r: "iI", w: "ii" },
-  FLOAT: { r: "iF", w: "if" },
-  STRING: { r: "iSi", w: "is" },
-  CSTRING: { r: "iSi", w: "is" },
-  BITS: { r: "iIi", w: "iii", sr: true },
-  VEC3: { r: "iVi", w: "iv", n: 3 },
-  VEC4: { r: "iVi", w: "iv", n: 4 },
-  STR8: { r: "iSi", w: "is" },
-  STR32: { r: "iSi", w: "is" },
+  INT: { r: VALUE_CODECS.INT.read.format, w: VALUE_CODECS.INT.write.format },
+  FLOAT: { r: VALUE_CODECS.FLOAT.read.format, w: VALUE_CODECS.FLOAT.write.format },
+  STRING: { r: VALUE_CODECS.STRING.read.format, w: VALUE_CODECS.STRING.write.format },
+  CSTRING: { r: VALUE_CODECS.CSTRING.read.format, w: VALUE_CODECS.CSTRING.write.format },
+  BITS: { r: VALUE_CODECS.BITS.read.format, w: VALUE_CODECS.BITS.write.format, sr: true },
+  VEC3: {
+    r: VALUE_CODECS.VEC3.read.format,
+    w: VALUE_CODECS.VEC3.write.format,
+    n: VALUE_CODECS.VEC3.read.fixedCount,
+  },
+  VEC4: {
+    r: VALUE_CODECS.VEC4.read.format,
+    w: VALUE_CODECS.VEC4.write.format,
+    n: VALUE_CODECS.VEC4.read.fixedCount,
+  },
+  STR8: { r: VALUE_CODECS.STR8.read.format, w: VALUE_CODECS.STR8.write.format },
+  STR32: { r: VALUE_CODECS.STR32.read.format, w: VALUE_CODECS.STR32.write.format },
 } as const;
-
-export type ValueKind = keyof typeof VALUE_KIND;
-
-export const TYPE_TO_KIND: Record<number, ValueKind> = {
-  [R.Int8]: "INT",
-  [R.Int16]: "INT",
-  [R.Int32]: "INT",
-  [R.UInt8]: "INT",
-  [R.UInt16]: "INT",
-  [R.UInt32]: "INT",
-  [R.Bool]: "INT",
-  [R.Float]: "FLOAT",
-  [R.String]: "STRING",
-  [R.CInt8]: "INT",
-  [R.CInt16]: "INT",
-  [R.CInt32]: "INT",
-  [R.CUInt8]: "INT",
-  [R.CUInt16]: "INT",
-  [R.CUInt32]: "INT",
-  [R.CFloat]: "FLOAT",
-  [R.CBool]: "INT",
-  [R.CString]: "CSTRING",
-  [R.Bits]: "BITS",
-  [R.Float3]: "VEC3",
-  [R.Float4]: "VEC4",
-  [R.Vector]: "VEC3",
-  [R.NormQuat]: "VEC4",
-  [R.String8]: "STR8",
-  [R.String32]: "STR32",
-};
-
-export const BOOL_TYPES = new Set([R.Bool, R.CBool]);
 
 export type WriteTuple =
   | readonly [type: PacketRpcValueType.Int8, value: number]
