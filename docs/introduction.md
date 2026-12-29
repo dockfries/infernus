@@ -92,7 +92,7 @@ Furthermore, the Pawn language ecosystem has notable limitations:
 
 1.  **Weak Asynchronous Support**: It natively lacks modern asynchronous paradigms like `Promise`/`async` found in JavaScript.
 2.  **Internationalization Challenges**: Since the SA-MP Pawn compiler was built before Unicode was standard, its character encoding depends on the operating system locale:
-    - Western systems typically use `ISO-8859-1`.
+    - Western systems typically use `cp28591` (strict ISO-8859-1).
     - Chinese systems rely on `GBK`.
     - This creates incompatibility with the universal `UTF-8` standard.
 

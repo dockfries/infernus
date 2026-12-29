@@ -12,11 +12,11 @@ pnpm add @infernus/core @infernus/raknet @infernus/rustext
 
 ## Charset — the one thing that silently breaks
 
-The glyph table is indexed by **cp1251** bytes, so the text must reach the RPC already encoded as cp1251. `GameText` defaults to `win1252` and `TextDraw` defaults to `ISO-8859-1`, and both turn Cyrillic into `?` (`0x3F`) _before_ this package can see it — nothing to convert, nothing recoverable:
+The glyph table is indexed by **cp1251** bytes, so the text must reach the RPC already encoded as cp1251. `GameText` defaults to `win1252` and `TextDraw` defaults to `cp28591`, and both turn Cyrillic into `?` (`0x3F`) _before_ this package can see it — nothing to convert, nothing recoverable:
 
 | charset used for the call | `"Привет"` becomes                    |
 | ------------------------- | ------------------------------------- |
-| `win1252`, `ISO-8859-1`   | `63,63,63,63,63,63` (`??????`) — dead |
+| `win1252`, `cp28591`      | `63,63,63,63,63,63` (`??????`) — dead |
 | `cp1251`                  | `207,240,232,226,229,242` — correct   |
 
 Pass `"cp1251"` explicitly:

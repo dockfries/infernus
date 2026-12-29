@@ -114,8 +114,8 @@ export class Player {
   static MAX_CHECK_ANDROID_DELAY = 10; // 10s
   static SKIP_CHECK_ANDROID = false;
 
-  private _inputCharset = "ISO-8859-1";
-  private _outputCharset = "ISO-8859-1";
+  private _inputCharset = "cp28591";
+  private _outputCharset = "cp28591";
   private _locale = "en_US";
 
   [internalPlayerProps]: IInnerPlayerProps = {

@@ -92,7 +92,7 @@ Además, el ecosistema de Pawn tiene limitaciones notables:
 
 1. **Soporte asíncrono débil**: Carece de paradigmas asíncronos modernos como `Promise`/`async` presentes en JavaScript.
 2. **Problemas de internacionalización**: Dado que el compilador de Pawn de SA-MP se creó antes de que Unicode fuera estándar, su codificación de caracteres depende de la configuración regional del sistema operativo:
-   - Los sistemas occidentales suelen usar `ISO-8859-1`.
+   - Los sistemas occidentales suelen usar `cp28591` (ISO-8859-1 estricto).
    - Los sistemas chinos dependen de `GBK`.
    - Esto genera incompatibilidad con el estándar universal UTF-8.
 

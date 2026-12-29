@@ -50,7 +50,7 @@ export class Menu {
     if (this._id !== InvalidEnum.MENU) {
       throw new MenuException("Cannot be created twice");
     }
-    const { title, columns, x, y, colWidth, charset = "ISO-8859-1" } = this.sourceInfo!;
+    const { title, columns, x, y, colWidth, charset = "cp28591" } = this.sourceInfo!;
     const [col1Width, col2Width] = colWidth;
     this._id = Menu.__inject__.create(title, columns, x, y, col1Width, col2Width, charset);
     if (this.id === InvalidEnum.MENU || Menu.getInstances().length === LimitsEnum.MAX_MENUS) {
@@ -79,7 +79,7 @@ export class Menu {
   addItem(column: number, title: string): this {
     if (this._id === InvalidEnum.MENU) throw new MenuException("Cannot addItem before create");
     if (column !== 0 && column !== 1) throw new MenuException("Wrong number of columns");
-    Menu.__inject__.addItem(this.id, column, title, this.sourceInfo?.charset || "ISO-8859-1");
+    Menu.__inject__.addItem(this.id, column, title, this.sourceInfo?.charset || "cp28591");
     return this;
   }
 
@@ -90,12 +90,7 @@ export class Menu {
     if (this._id === InvalidEnum.MENU)
       throw new MenuException("Cannot setColumnHeader before create");
     if (column !== 0 && column !== 1) throw new MenuException("Wrong number of columns");
-    Menu.__inject__.setColumnHeader(
-      this.id,
-      column,
-      header,
-      this.sourceInfo?.charset || "ISO-8859-1",
-    );
+    Menu.__inject__.setColumnHeader(this.id, column, header, this.sourceInfo?.charset || "cp28591");
     return this;
   }
 
@@ -171,11 +166,7 @@ export class Menu {
   getColumnHeader(column: number) {
     if (this._id === InvalidEnum.MENU)
       throw new MenuException("Cannot get column header before create");
-    return Menu.__inject__.getColumnHeader(
-      this.id,
-      column,
-      this.sourceInfo?.charset || "ISO-8859-1",
-    );
+    return Menu.__inject__.getColumnHeader(this.id, column, this.sourceInfo?.charset || "cp28591");
   }
 
   /**
@@ -185,7 +176,7 @@ export class Menu {
     if (this._id === InvalidEnum.MENU) throw new MenuException("Cannot get item before create");
     if (item < 0 || item > this.getItems(column) - 1)
       throw new MenuException("invalid getItem range");
-    return Menu.__inject__.getItem(this.id, column, item, this.sourceInfo?.charset || "ISO-8859-1");
+    return Menu.__inject__.getItem(this.id, column, item, this.sourceInfo?.charset || "cp28591");
   }
 
   static isValid(menuId: number) {

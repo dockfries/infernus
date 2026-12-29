@@ -101,6 +101,7 @@ export class I18n {
       normalized === "win1252" ||
       normalized === "windows1252" ||
       normalized === "cp1252" ||
+      normalized === "cp28591" ||
       normalized === "iso88591" ||
       normalized === "latin1"
     );

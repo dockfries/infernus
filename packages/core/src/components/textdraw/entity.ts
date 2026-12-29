@@ -59,7 +59,7 @@ export class TextDraw {
       y,
       text,
       player,
-      charset = "ISO-8859-1",
+      charset = "cp28591",
       convertSpecialChars = I18n.needsSpecialCharConversion(charset),
     } = this.sourceInfo;
     const _text = I18n.encodeToBuf(
@@ -273,10 +273,8 @@ export class TextDraw {
     if (text.length === 0 || text.length > 1024) {
       throw new TextDrawException("Invalid text length");
     }
-    const {
-      charset = "ISO-8859-1",
-      convertSpecialChars = I18n.needsSpecialCharConversion(charset),
-    } = this.sourceInfo || {};
+    const { charset = "cp28591", convertSpecialChars = I18n.needsSpecialCharConversion(charset) } =
+      this.sourceInfo || {};
     const _text = I18n.encodeToBuf(
       convertSpecialChars ? I18n.convertSpecialChar(text) : text,
       charset,

@@ -14,12 +14,12 @@ pnpm add @infernus/core @infernus/raknet @infernus/rustext
 
 ## Charset
 
-The conversion table is indexed by **cp1251** bytes, so the text must reach the RPC already encoded as cp1251. `GameText` defaults to `win1252` and `TextDraw` defaults to `ISO-8859-1`, and both silently replace Cyrillic with `?` (`0x3F`) before this package can see it:
+The conversion table is indexed by **cp1251** bytes, so the text must reach the RPC already encoded as cp1251. `GameText` defaults to `win1252` and `TextDraw` defaults to `cp28591`, and both silently replace Cyrillic with `?` (`0x3F`) before this package can see it:
 
-| charset                 | `"Привет"` becomes                                  |
-| ----------------------- | --------------------------------------------------- |
-| `win1252`, `ISO-8859-1` | `63,63,63,63,63,63` — unrecoverable, nothing to fix |
-| `cp1251`                | `207,240,232,226,229,242` — correct                 |
+| charset              | `"Привет"` becomes                                  |
+| -------------------- | --------------------------------------------------- |
+| `win1252`, `cp28591` | `63,63,63,63,63,63` — unrecoverable, nothing to fix |
+| `cp1251`             | `207,240,232,226,229,242` — correct                 |
 
 So pass `"cp1251"` explicitly. This is **not** `player.inputCharset` / `player.outputCharset` — the two APIs above read their own `charset`.
 
@@ -115,4 +115,4 @@ TextDrawEvent.onPlayerClickGlobal(({ player, textDraw, next }) => {
 - Only RPCs sent to a specific player are rewritten. Broadcast RPCs (`GameText.forAll`, …) carry no player id and cannot be converted — use the per-player variants.
 - The default switch only applies to players who never made a choice: `setPlayerRussifierType(player, RussifierType.Disabled)` disables that player even while the default is on. Use `setDefaultRussifierType(RussifierType.Disabled)` or `toggleDefaultRussifier(false)` to turn it off for everyone who has not set their own.
 - A player who never set a type is converted while the default is on, using the current default type, and `getPlayerRussifierType` reports `RussifierType.Disabled` for them until they set one.
-- `@infernus/core` chooses its `convertSpecialChar` default from the text encoding (`win1252`/`cp1252`/`iso8859-1`/`latin1`), not from whether this package was imported. Pass the explicit `convertSpecialChars` argument to per-player `GameText`/`TextDraw` calls when core's charset mapping should be disabled.
+- `@infernus/core` chooses its `convertSpecialChar` default from the text encoding (`win1252`/`cp1252`/`cp28591`), not from whether this package was imported. Pass the explicit `convertSpecialChars` argument to per-player `GameText`/`TextDraw` calls when core's charset mapping should be disabled.
